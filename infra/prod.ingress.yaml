@@ -13,7 +13,7 @@ spec:
     http:
       paths:
       - pathType: ImplementationSpecific
-        path: "/equipo-prod(/|$)(.*)"
+        path: "/parana-prod(/|$)(.*)"
         backend:
           service:
             name: restapi
