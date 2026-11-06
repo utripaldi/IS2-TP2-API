@@ -5,6 +5,9 @@ Como usuario
 Quiero registrarme con mi mail
 Para acceder a las funcionalidades del bot desde Telegram
 	
+	Background:
+		Dado un usuario que interactúa desde la cuenta de Telegram "@usuario123" con Chat ID "123456789"
+
 	@wip
 	Escenario: R1 - Registro exitoso con datos válidos
 		Dado que no hay ningun usuario registrado en el sistema
