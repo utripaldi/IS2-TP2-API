@@ -31,4 +31,24 @@ describe 'RepositorioUsuarios', :integration do
     expect(encontrado.chat_id).to eq('123456')
     expect(encontrado.username).to eq('@juan')
   end
+
+  it 'deberia encontrar un usuario por chat_id' do
+    repositorio = RepositorioUsuarios.new
+    juan = Usuario.new('juan_chat@test.com', 'Juan', '987654', '@juan')
+    repositorio.save(juan)
+
+    encontrado = repositorio.buscar_por_chat_id('987654')
+
+    expect(encontrado).not_to be_nil
+    expect(encontrado.id).to eq(juan.id)
+    expect(encontrado.email).to eq('juan_chat@test.com')
+    expect(encontrado.chat_id).to eq('987654')
+  end
+
+  it 'deberia devolver nil si no encuentra un usuario por chat_id' do
+    repositorio = RepositorioUsuarios.new
+    encontrado = repositorio.buscar_por_chat_id('chat_id_inexistente')
+
+    expect(encontrado).to be_nil
+  end
 end

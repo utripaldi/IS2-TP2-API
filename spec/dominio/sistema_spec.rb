@@ -36,4 +36,25 @@ describe 'Sistema' do
 
     expect(usuario_repositorio).not_to have_received(:save)
   end
+
+  it 'deberia buscar un usuario por chat_id' do
+    usuario = Usuario.new('juan@mail.com', 'Juan', '123456', '@juan')
+    allow(usuario_repositorio).to receive(:buscar_por_chat_id)
+      .with('123456')
+      .and_return(usuario)
+
+    resultado = sistema.buscar_usuario_por_chat_id('123456')
+
+    expect(resultado).to eq(usuario)
+  end
+
+  it 'deberia devolver nil si el usuario no existe por chat_id' do
+    allow(usuario_repositorio).to receive(:buscar_por_chat_id)
+      .with('inexistente')
+      .and_return(nil)
+
+    resultado = sistema.buscar_usuario_por_chat_id('inexistente')
+
+    expect(resultado).to be_nil
+  end
 end

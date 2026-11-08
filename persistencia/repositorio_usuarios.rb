@@ -9,6 +9,11 @@ class RepositorioUsuarios < AbstractRepository
     usuario.nil? ? nil : load_object(usuario)
   end
 
+  def buscar_por_chat_id(chat_id)
+    usuario = dataset.first(chat_id: chat_id.to_s)
+    usuario.nil? ? nil : load_object(usuario)
+  end
+
   protected
 
   def load_object(a_hash)

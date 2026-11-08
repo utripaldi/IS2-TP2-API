@@ -73,11 +73,16 @@ end
 
 get '/usuarios' do
   logger.debug("GET /usuarios: #{@params}")
-  usuarios = sistema.usuarios
-  respuesta = []
-  usuarios.map { |u| respuesta << { email: u.email, id: u.id } }
+  usuarios = if params[:chat_id]
+               usuario = sistema.buscar_usuario_por_chat_id(params[:chat_id])
+               usuario ? [usuario] : []
+             else
+               sistema.usuarios
+             end
   status 200
-  json(respuesta)
+  json(usuarios.map do |u|
+    { id: u.id, nombre: u.nombre, email: u.email, chat_id: u.chat_id, username: u.username }
+  end)
 end
 
 post '/usuarios' do

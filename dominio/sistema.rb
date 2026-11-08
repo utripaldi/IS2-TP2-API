@@ -15,6 +15,10 @@ class Sistema
     usuario
   end
 
+  def buscar_usuario_por_chat_id(chat_id)
+    @repositorio_usuarios.buscar_por_chat_id(chat_id)
+  end
+
   def usuarios
     @repositorio_usuarios.all
   end
