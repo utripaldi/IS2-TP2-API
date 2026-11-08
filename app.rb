@@ -51,7 +51,7 @@ def servir_swagger
 end
 
 get '/version' do
-  json({ version: Version.current, equipo: "parana" })
+  json({ version: Version.current, equipo: 'parana' })
 end
 
 get '/openapi.json' do
@@ -80,7 +80,13 @@ end
 
 post '/usuarios' do
   logger.debug("POST /usuarios: #{@params}")
-  usuario = sistema.crear_usuario(@params[:email])
+
+  usuario = sistema.crear_usuario(@params[:email], @params[:nombre], @params[:chat_id],
+                                  @params[:username])
   status 201
-  { id: usuario.id, email: usuario.email }.to_json
+  { email: usuario.email, nombre: usuario.nombre, chat_id: usuario.chat_id,
+    username: usuario.username }.to_json
+rescue DatoInvalidoError, EmailInvalidoError => e
+  logger.error("Error al crear usuario: #{e.message}")
+  halt 400, { error: 'No se pudo crear el usuario' }.to_json
 end

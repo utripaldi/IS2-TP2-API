@@ -7,12 +7,15 @@ class RepositorioUsuarios < AbstractRepository
   protected
 
   def load_object(a_hash)
-    Usuario.new(a_hash[:email], a_hash[:id])
+    Usuario.new(a_hash[:email], a_hash[:nombre], a_hash[:chat_id], a_hash[:username], a_hash[:id])
   end
 
   def changeset(usuario)
     {
-      email: usuario.email
+      email: usuario.email,
+      nombre: usuario.nombre,
+      chat_id: usuario.chat_id,
+      username: usuario.username
     }
   end
 end

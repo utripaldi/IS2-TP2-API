@@ -1,9 +1,43 @@
+require_relative './errores'
+
 class Usuario
-  attr_reader :email, :updated_on, :created_on
+  EMAIL_REGEX = /\A[\w.+-]+@[\w-]+(\.[\w-]+)+\z/
+
+  attr_reader :email, :nombre, :chat_id, :username, :updated_on, :created_on
   attr_accessor :id
 
-  def initialize(email, id = nil)
+  def initialize(email, nombre, chat_id, username, id = nil)
     @email = email
+    @nombre = nombre
+    @chat_id = chat_id
+    @username = username
     @id = id
+
+    validar_parametros
+  end
+
+  private
+
+  def validar_email(email)
+    raise EmailInvalidoError unless !email.nil? && email =~ EMAIL_REGEX
+  end
+
+  def validar_nombre(nombre)
+    raise DatoInvalidoError unless !nombre.nil? && !nombre.strip.empty?
+  end
+
+  def validar_chat_id(chat_id)
+    raise DatoInvalidoError unless !chat_id.nil? && !chat_id.strip.empty?
+  end
+
+  def validar_username(username)
+    raise DatoInvalidoError unless !username.nil? && !username.strip.empty?
+  end
+
+  def validar_parametros
+    validar_email(@email)
+    validar_nombre(@nombre)
+    validar_chat_id(@chat_id)
+    validar_username(@username)
   end
 end
