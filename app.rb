@@ -66,6 +66,8 @@ get '/swagger' do
 end
 
 post '/reset' do
+  logger.debug('POST /reset')
+  sistema.reset
   status 200
 end
 
@@ -89,4 +91,7 @@ post '/usuarios' do
 rescue DatoInvalidoError, EmailInvalidoError => e
   logger.error("Error al crear usuario: #{e.message}")
   halt 400, { error: 'No se pudo crear el usuario' }.to_json
+rescue UsuarioExistenteError => e
+  logger.error("Error al crear usuario: #{e.message}")
+  halt 409, { error: 'El usuario ya existe' }.to_json
 end

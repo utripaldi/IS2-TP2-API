@@ -4,6 +4,11 @@ class RepositorioUsuarios < AbstractRepository
   self.table_name = :usuarios
   self.model_class = 'Usuario'
 
+  def buscar_por_email(email)
+    usuario = dataset.first(email: email)
+    usuario.nil? ? nil : load_object(usuario)
+  end
+
   protected
 
   def load_object(a_hash)

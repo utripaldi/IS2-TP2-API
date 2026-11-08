@@ -10,6 +10,9 @@ describe 'Sistema' do
 
   it 'deberia crear un usuario con nombre, email, chat_id y username' do
     allow(usuario_repositorio).to receive(:save).and_return(true)
+    allow(usuario_repositorio).to receive(:buscar_por_email)
+      .with('juan@mail.com')
+      .and_return(nil)
 
     usuario = sistema.crear_usuario('juan@mail.com', 'Juan', '123456', '@juan')
 
@@ -18,5 +21,19 @@ describe 'Sistema' do
     expect(usuario.chat_id).to eq('123456')
     expect(usuario.username).to eq('@juan')
     expect(usuario_repositorio).to have_received(:save).with(usuario)
+  end
+
+  it 'deberia rechazar el registro si el mail ya existe' do
+    usuario_existente = Usuario.new('juan@mail.com', 'Juan', '123456', '@juan')
+    allow(usuario_repositorio).to receive(:buscar_por_email)
+      .with('juan@mail.com')
+      .and_return(usuario_existente)
+    allow(usuario_repositorio).to receive(:save)
+
+    expect do
+      sistema.crear_usuario('juan@mail.com', 'Juan', '123456', '@juan')
+    end.to raise_error(UsuarioExistenteError)
+
+    expect(usuario_repositorio).not_to have_received(:save)
   end
 end

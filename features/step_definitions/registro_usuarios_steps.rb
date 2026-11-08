@@ -20,8 +20,8 @@ Cuando('me registro con el mail {string} y el nombre {string}') do |email, nombr
   request_body = {
     email: email,
     nombre: nombre,
-    username: @username,
-    chat_id: @chat_id
+    chat_id: @chat_id,
+    username: @username
   }.to_json
   @response = Faraday.post('/usuarios', request_body, { 'Content-Type' => 'application/json' })
 end
@@ -35,6 +35,6 @@ Entonces('se crea el usuario {string} asociado al mail {string}') do |nombre, em
 end
 
 Entonces('no se crea el usuario') do
-  expect(@response.status).to eq(400)
+  expect(@response.status).to be >= 400
   expect(RepositorioUsuarios.new.all.size).to eq(@usuarios_antes_del_registro)
 end
