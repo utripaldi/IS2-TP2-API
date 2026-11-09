@@ -57,24 +57,22 @@ Característica: Gestión del catálogo de contenidos
         | MS1              | EP1             | 1      | Chernobyl        | Drama  | 2019 |
       Entonces se crea el capítulo "1" con codigo "EP1" para la miniserie con codigo "MS1", titulo "Chernobyl", genero "Drama" y año "2019"
 
-    @wip
     Escenario: MS2 - Incorporar un capítulo a una miniserie ya existente
       Dado que existe la miniserie "MS1" registrada en el catálogo
       Y el capítulo "EP2" no está registrado
       Cuando se ingresa el capítulo "2" con codigo "EP2" para la miniserie "MS1"
       Entonces se crea el capítulo "2" con codigo "EP2" para la miniserie con codigo "MS1"
 
-    @wip
     Escenario: MS3 - Rechazar un capítulo con codigo duplicado dentro de una misma miniserie
       Dado que ya existe el capítulo con codigo "EP1" en la miniserie "MS1"
       Cuando se intenta registrar un capítulo con el codigo "EP1" en la miniserie "MS1"
-      Entonces el sistema rechaza la incorporación
+      Entonces el sistema rechaza la incorporación del capitulo de la miniserie
 
     @wip
     Escenario: MS4 - Rechazar un capítulo con codigo duplicado
       Dado que ya existe el capítulo con codigo "EP1"
       Cuando se intenta registrar un capítulo con el codigo "EP1"
-      Entonces el sistema rechaza la incorporación
+      Entonces el sistema rechaza la incorporación del capitulo de la miniserie
 
     @wip
     Escenario: MS5 - Incorporar capítulos de varias miniseries
@@ -94,7 +92,7 @@ Característica: Gestión del catálogo de contenidos
       Cuando se registra un capítulo con los siguientes datos:
         | Codigo Miniserie | Codigo Capítulo | Número |
         | MS1              | EP1             | 1      | 
-      Entonces el sistema rechaza la incorporación
+      Entonces el sistema rechaza la incorporación del capitulo de la miniserie
     
     @wip
     Escenario: MS7 - Incorporar un capítulo de una miniserie con datos faltantes
@@ -102,7 +100,7 @@ Característica: Gestión del catálogo de contenidos
       Cuando se registra un capítulo con los siguientes datos:
         | Codigo Miniserie   | Codigo Capítulo   | Número   | Título Miniserie   | Género   | Año    |
         | <Codigo Miniserie> | <Codigo Capítulo> | <Número> | <Título Miniserie> | <Género> | <Año>  |
-      Entonces el sistema rechaza la incorporación
+      Entonces el sistema rechaza la incorporación del capitulo de la miniserie
 
       Ejemplos:
         | Codigo Miniserie | Codigo Capítulo | Número | Título Miniserie | Género | Año  |

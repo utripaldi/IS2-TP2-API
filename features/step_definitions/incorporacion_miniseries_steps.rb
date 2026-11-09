@@ -35,7 +35,7 @@ def guardar_miniserie_con_capitulo(cod_miniserie, datos_miniserie, datos_capitul
     datos_miniserie[:genero],
     datos_miniserie[:anio]
   )
-  capitulo = Capitulo.new(datos_capitulo[:codigo], datos_capitulo[:numero])
+  capitulo = Capitulo.new(datos_capitulo[:codigo], cod_miniserie, datos_capitulo[:numero])
   miniserie.agregar_capitulo(capitulo)
 
   RepositorioMiniseries.new.save(miniserie)
@@ -166,4 +166,8 @@ Entonces(
   miniserie = buscar_miniserie(cod_ms)
   expect(miniserie).not_to be_nil
   expect(miniserie.capitulos.size).to eq(cantidad_capitulos.to_i)
+end
+
+Entonces('el sistema rechaza la incorporación del capitulo de la miniserie') do
+  expect(@status_incorporacion).to be_between(400, 499)
 end
