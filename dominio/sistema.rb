@@ -41,4 +41,8 @@ class Sistema
   def usuarios
     @repositorio_usuarios.all
   end
+
+  def peliculas
+    @repositorio_peliculas.all
+  end
 end

@@ -114,3 +114,14 @@ post '/peliculas' do
     halt 400, { error: 'No se pudieron cargar las películas' }.to_json
   end
 end
+
+get '/peliculas' do
+  logger.debug('GET /peliculas')
+
+  peliculas = sistema.peliculas
+
+  status 200
+  json(peliculas.map do |p|
+    { :codigo => p.codigo, :titulo => p.titulo, :genero => p.genero, :año => p.anio }
+  end)
+end

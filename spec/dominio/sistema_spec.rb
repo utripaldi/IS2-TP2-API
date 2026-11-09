@@ -101,4 +101,20 @@ describe 'Sistema' do
 
     expect(cargadas).to eq(['P1'])
   end
+
+  it 'deberia devolver todos los usuarios' do
+    usuario1 = Usuario.new('juan@mail.com', 'Juan', '123456', '@juan')
+    usuario2 = Usuario.new('carlos@mail.com', 'Carlos', '8392839', '@carlos')
+    allow(usuario_repositorio).to receive(:all).and_return([usuario1, usuario2])
+    usuarios_recuperados = sistema.usuarios
+    expect(usuarios_recuperados).to contain_exactly(usuario1, usuario2)
+  end
+
+  it 'deberia devolver todas las peliculas' do
+    pelicula1 = Pelicula.new('P1', 'Titanic', 'Drama', 2000)
+    pelicula2 = Pelicula.new('P2', 'Inception', 'Drama', 2010)
+    allow(pelicula_repositorio).to receive(:all).and_return([pelicula1, pelicula2])
+    peliculas_recuperadas = sistema.peliculas
+    expect(peliculas_recuperadas).to contain_exactly(pelicula1, pelicula2)
+  end
 end
