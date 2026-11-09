@@ -141,3 +141,14 @@ post '/miniseries' do
     halt 400, { error: 'No se pudieron cargar las miniseries' }.to_json
   end
 end
+
+get '/miniseries' do
+  logger.debug('GET /miniseries')
+
+  miniseries = sistema.miniseries
+
+  status 200
+  json(miniseries.map do |m|
+    { :codigo => m.codigo, :titulo => m.titulo, :genero => m.genero, :año => m.anio }
+  end)
+end

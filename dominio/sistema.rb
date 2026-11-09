@@ -62,6 +62,10 @@ class Sistema
     @repositorio_peliculas.all
   end
 
+  def miniseries
+    @repositorio_miniseries.all
+  end
+
   private
 
   def procesar_capitulo(datos)
