@@ -26,32 +26,22 @@
     "tags": [
         {
             "name": "usuarios",
-            "description": "Operaciones sobre las usuarios"
+            "description": "Operaciones sobre los usuarios"
+        },
+        {
+            "name": "peliculas",
+            "description": "Operaciones sobre las películas del catálogo"
         }
     ],
     "paths": {
         "/usuarios": {
             "post": {
                 "summary": "Crear nuevo usuario",
-                "description": "Crear nuevo usuario",
+                "description": "Registra un nuevo usuario en la plataforma",
                 "parameters": [],
                 "operationId": "Crear usuario",
-                "responses": {
-                    "201": {
-                        "description": "Creación exitosa",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Response201CrearUsuario"
-                                }
-                            }
-                        }
-                    }
-                },
-                "tags": [
-                    "usuarios"
-                ],
                 "requestBody": {
+                    "description": "Datos del nuevo usuario a registrar",
                     "content": {
                         "application/json": {
                             "schema": {
@@ -60,16 +50,67 @@
                         }
                     },
                     "required": true
-                }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Usuario creado exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response201CrearUsuario"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Datos de usuario inválidos o formato de email incorrecto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response400Error"
+                                },
+                                "example": {
+                                    "error": "No se pudo crear el usuario"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "El usuario ya existe con ese email",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response409Error"
+                                },
+                                "example": {
+                                    "error": "El usuario ya existe"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "usuarios"
+                ]
             },
             "get": {
-                "summary": "Obtener todos los usuarios",
-                "description": "Obtener todos los usuarios",
-                "parameters": [],
-                "operationId": "Obtener todos los usuarios",
+                "summary": "Obtener usuarios",
+                "description": "Obtiene la lista de usuarios, opcionalmente filtrada por chat_id de Telegram",
+                "parameters": [
+                    {
+                        "name": "chat_id",
+                        "in": "query",
+                        "description": "Filtrar por chat_id de Telegram (opcional, dejar vacío para traer todos)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "operationId": "Obtener usuarios",
                 "responses": {
                     "200": {
-                        "description": "Todos traídos exitosamente",
+                        "description": "Lista de usuarios obtenida exitosamente",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -83,6 +124,99 @@
                     "usuarios"
                 ]
             }
+        },
+        "/peliculas": {
+            "post": {
+                "summary": "Incorporar películas al catálogo",
+                "description": "Incorpora una película individual o un lote de películas al catálogo",
+                "parameters": [],
+                "operationId": "Incorporar películas",
+                "tags": [
+                    "peliculas"
+                ],
+                "requestBody": {
+                    "description": "Película o lote de películas a incorporar",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestCrearPeliculas"
+                            },
+                            "examples": {
+                                "peliculaIndividual": {
+                                    "summary": "Película individual",
+                                    "value": {
+                                        "codigo": "P1",
+                                        "titulo": "Inception",
+                                        "genero": "Ficción",
+                                        "anio": 2010
+                                    }
+                                },
+                                "lotePeliculas": {
+                                    "summary": "Lote de películas",
+                                    "value": [
+                                        {
+                                            "codigo": "P1",
+                                            "titulo": "Matrix",
+                                            "genero": "Ficción",
+                                            "anio": 1999
+                                        },
+                                        {
+                                            "codigo": "P2",
+                                            "titulo": "Titanic",
+                                            "genero": "Drama",
+                                            "anio": 1997
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Películas incorporadas exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response201CrearPeliculas"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "No se pudieron cargar las películas (datos inválidos o todas duplicadas)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response400Error"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "summary": "Obtener todas las películas",
+                "description": "Obtiene la lista de todas las películas disponibles en el catálogo",
+                "parameters": [],
+                "operationId": "Obtener películas",
+                "responses": {
+                    "200": {
+                        "description": "Lista de películas obtenida exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response200TodasPeliculas"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "peliculas"
+                ]
+            }
         }
     },
     "components": {
@@ -90,25 +224,48 @@
             "RequestCrearUsuario": {
                 "type": "object",
                 "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "example": "Juan Pérez"
+                    },
                     "email": {
                         "type": "string",
                         "example": "juan.perez@mail.com"
+                    },
+                    "chat_id": {
+                        "type": "string",
+                        "example": "123456789"
+                    },
+                    "username": {
+                        "type": "string",
+                        "example": "juanperez"
                     }
                 },
                 "required": [
-                    "email"
+                    "nombre",
+                    "email",
+                    "chat_id",
+                    "username"
                 ]
             },
             "Response201CrearUsuario": {
                 "type": "object",
                 "properties": {
-                    "id": {
+                    "nombre": {
                         "type": "string",
-                        "example": 1
+                        "example": "Juan Pérez"
                     },
                     "email": {
                         "type": "string",
                         "example": "juan.perez@mail.com"
+                    },
+                    "chat_id": {
+                        "type": "string",
+                        "example": "123456789"
+                    },
+                    "username": {
+                        "type": "string",
+                        "example": "juanperez"
                     }
                 }
             },
@@ -121,9 +278,119 @@
                             "type": "integer",
                             "example": 1
                         },
+                        "nombre": {
+                            "type": "string",
+                            "example": "Juan Pérez"
+                        },
                         "email": {
                             "type": "string",
                             "example": "juan.perez@mail.com"
+                        },
+                        "chat_id": {
+                            "type": "string",
+                            "example": "123456789"
+                        },
+                        "username": {
+                            "type": "string",
+                            "example": "juanperez"
+                        }
+                    }
+                }
+            },
+            "Response409Error": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "El usuario ya existe"
+                    }
+                }
+            },
+            "Pelicula": {
+                "type": "object",
+                "properties": {
+                    "codigo": {
+                        "type": "string",
+                        "example": "P1"
+                    },
+                    "titulo": {
+                        "type": "string",
+                        "example": "Inception"
+                    },
+                    "genero": {
+                        "type": "string",
+                        "example": "Ficción"
+                    },
+                    "anio": {
+                        "type": "integer",
+                        "example": 2010
+                    }
+                },
+                "required": [
+                    "codigo",
+                    "titulo",
+                    "genero",
+                    "anio"
+                ]
+            },
+            "RequestCrearPeliculas": {
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/Pelicula",
+                        "title": "Película individual"
+                    },
+                    {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Pelicula"
+                        },
+                        "title": "Lote de películas"
+                    }
+                ]
+            },
+            "Response201CrearPeliculas": {
+                "type": "object",
+                "properties": {
+                    "cargadas": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "P1"
+                        ]
+                    }
+                }
+            },
+            "Response400Error": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "No se pudieron cargar las películas"
+                    }
+                }
+            },
+            "Response200TodasPeliculas": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "codigo": {
+                            "type": "string",
+                            "example": "P1"
+                        },
+                        "titulo": {
+                            "type": "string",
+                            "example": "Inception"
+                        },
+                        "genero": {
+                            "type": "string",
+                            "example": "Ficción"
+                        },
+                        "año": {
+                            "type": "integer",
+                            "example": 2010
                         }
                     }
                 }
