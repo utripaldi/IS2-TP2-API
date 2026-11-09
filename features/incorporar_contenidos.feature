@@ -39,7 +39,8 @@ Característica: Gestión del catálogo de contenidos
         | Codigo | Título  | Género  | Año  |
         | P1     | Matrix  | Ficción | 1999 |
         | P2     | Titanic | Drama   | 1997 |
-      Entonces el sistema guarda ambas películas en el catálogo exitosamente
+      Entonces la película "P1" se guarda exitosamente en el catálogo
+      Y la película "P2" se guarda exitosamente en el catálogo
 
     Escenario: P5 - Carga múltiple con una pelicula existente
       Dado que el catálogo contiene la película con codigo "P1"
