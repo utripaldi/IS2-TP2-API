@@ -17,5 +17,6 @@ RSpec.configure do |config|
     RepositorioUsuarios.new.delete_all
     RepositorioPeliculas.new.delete_all
     RepositorioCapitulos.new.delete_all
+    RepositorioMiniseries.new.delete_all
   end
 end
