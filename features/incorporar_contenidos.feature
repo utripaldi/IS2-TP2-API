@@ -64,12 +64,17 @@ Característica: Gestión del catálogo de contenidos
       Cuando se ingresa el capítulo "2" con codigo "EP2" para la miniserie "MS1"
       Entonces se crea el capítulo "2" con codigo "EP2" para la miniserie con codigo "MS1"
 
-    Escenario: MS3 - Rechazar un capítulo con codigo duplicado
+    Escenario: MS3 - Rechazar un capítulo con codigo duplicado dentro de una misma miniserie
       Dado que ya existe el capítulo con codigo "EP1" en la miniserie "MS1"
       Cuando se intenta registrar un capítulo con el codigo "EP1" en la miniserie "MS1"
       Entonces el sistema rechaza la incorporación
 
-    Escenario: MS4 - Incorporar capítulos de varias miniseries
+    Escenario: MS4 - Rechazar un capítulo con codigo duplicado
+      Dado que ya existe el capítulo con codigo "EP1"
+      Cuando se intenta registrar un capítulo con el codigo "EP1"
+      Entonces el sistema rechaza la incorporación
+
+    Escenario: MS5 - Incorporar capítulos de varias miniseries
       Dado que no existen los codigos de miniserie "MS1" y "MS2"
       Cuando se registra varios capítulos y varias miniseries con los siguientes datos:
         | Codigo Miniserie | Codigo Capítulo | Número | Título Miniserie | Género | Año  |
@@ -80,14 +85,14 @@ Característica: Gestión del catálogo de contenidos
       Entonces el sistema crea la miniserie "MS1" con "2" capítulos
       Y el sistema crea la miniserie "MS2" con "2" capítulos
 
-    Escenario: MS5 - Incorporar un capítulo de una miniserie inexistente con falta de parámetros de miniserie
+    Escenario: MS6 - Incorporar un capítulo de una miniserie inexistente con falta de parámetros de miniserie
       Dado que la miniserie con codigo "MS1" no existe en el catálogo
       Cuando se registra un capítulo con los siguientes datos:
         | Codigo Miniserie | Codigo Capítulo | Número |
         | MS1              | EP1             | 1      | 
       Entonces el sistema rechaza la incorporación
 
-    Escenario: MS6 - Incorporar un capítulo de una miniserie con datos faltantes
+    Escenario: MS7 - Incorporar un capítulo de una miniserie con datos faltantes
       Dado que la miniserie con codigo <Codigo Miniserie> no existe en el catálogo
       Cuando se registra un capítulo con los siguientes datos:
         | Codigo Miniserie   | Codigo Capítulo   | Número   | Título Miniserie   | Género   | Año    |
@@ -103,7 +108,7 @@ Característica: Gestión del catálogo de contenidos
         | MS1              | EP1             | 1      |Chernobyl         |        | 2019 |
         | MS1              | EP1             | 1      |Chernobyl         | Drama  |      |
 
-    Escenario: MS7 - Incorporar capítulos de varias miniseries con algunas con algunas con campos faltantes
+    Escenario: MS8 - Incorporar capítulos de varias miniseries con algunas con algunas con campos faltantes
       Dado que no existen los codigos de miniserie "MS1" y "MS2"
       Cuando se registra varios capítulos y varias miniseries con los siguientes datos:
         | Codigo Miniserie | Codigo Capítulo | Número | Título Miniserie | Género | Año  |
