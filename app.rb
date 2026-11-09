@@ -149,6 +149,7 @@ get '/miniseries' do
 
   status 200
   json(miniseries.map do |m|
-    { :codigo => m.codigo, :titulo => m.titulo, :genero => m.genero, :año => m.anio }
+    { :codigo => m.codigo, :titulo => m.titulo, :genero => m.genero, :año => m.anio,
+      :capitulos => m.capitulos.values.map { |c| { :numero => c.numero, :codigo => c.codigo } } }
   end)
 end
