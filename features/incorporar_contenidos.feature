@@ -31,7 +31,7 @@ Característica: Gestión del catálogo de contenidos
         | P1     |           | Ficción | 2016 |
         | P1     | Inception |         | 2016 |
         | P1     | Inception | Ficción |      |
-    @wip
+
     Escenario: P4 - Carga múltiple de películas en el catálogo
       Dado que el catálogo no contiene los codigos "P1" ni "P2"
       Cuando se incorporan las siguientes películas:
@@ -41,7 +41,6 @@ Característica: Gestión del catálogo de contenidos
       Entonces la película "P1" se guarda exitosamente en el catálogo
       Y la película "P2" se guarda exitosamente en el catálogo
     
-    @wip
     Escenario: P5 - Carga múltiple con una pelicula existente
       Dado que el catálogo contiene la película con codigo "P1"
       Cuando se incorporan las siguientes películas:
