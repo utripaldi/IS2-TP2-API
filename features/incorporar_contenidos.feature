@@ -68,13 +68,11 @@ Característica: Gestión del catálogo de contenidos
       Cuando se intenta registrar un capítulo con el codigo "EP1" en la miniserie "MS1"
       Entonces el sistema rechaza la incorporación del capitulo de la miniserie
 
-    @wip
     Escenario: MS4 - Rechazar un capítulo con codigo duplicado
       Dado que ya existe el capítulo con codigo "EP1"
       Cuando se intenta registrar un capítulo con el codigo "EP1"
       Entonces el sistema rechaza la incorporación del capitulo de la miniserie
 
-    @wip
     Escenario: MS5 - Incorporar capítulos de varias miniseries
       Dado que no existen los codigos de miniserie "MS1" y "MS2"
       Cuando se registra varios capítulos y varias miniseries con los siguientes datos:
@@ -86,7 +84,6 @@ Característica: Gestión del catálogo de contenidos
       Entonces el sistema crea la miniserie "MS1" con "2" capítulos
       Y el sistema crea la miniserie "MS2" con "2" capítulos
 
-    @wip
     Escenario: MS6 - Incorporar un capítulo de una miniserie inexistente con falta de parámetros de miniserie
       Dado que la miniserie con codigo "MS1" no existe en el catálogo
       Cuando se registra un capítulo con los siguientes datos:
@@ -94,7 +91,6 @@ Característica: Gestión del catálogo de contenidos
         | MS1              | EP1             | 1      | 
       Entonces el sistema rechaza la incorporación del capitulo de la miniserie
     
-    @wip
     Escenario: MS7 - Incorporar un capítulo de una miniserie con datos faltantes
       Dado que la miniserie con codigo <Codigo Miniserie> no existe en el catálogo
       Cuando se registra un capítulo con los siguientes datos:
@@ -111,7 +107,6 @@ Característica: Gestión del catálogo de contenidos
         | MS1              | EP1             | 1      |Chernobyl         |        | 2019 |
         | MS1              | EP1             | 1      |Chernobyl         | Drama  |      |
 
-    @wip
     Escenario: MS8 - Incorporar capítulos de varias miniseries con algunas con algunas con campos faltantes
       Dado que no existen los codigos de miniserie "MS1" y "MS2"
       Cuando se registra varios capítulos y varias miniseries con los siguientes datos:

@@ -131,10 +131,10 @@ describe 'Sistema' do
     allow(miniserie_repositorio).to receive(:buscar_por_codigo).with('M2')
 
     lista = [
-      {codigo_miniserie: 'M1', codigo_capitulo: 'CAP1', titulo: 'Miniserie 1', genero: 'Drama',
-       anio: 2020},
-      {codigo_miniserie: 'M2', codigo_capitulo: 'CAP2', titulo: 'Miniserie 2', genero: 'Drama',
-       anio: 2020}
+      {codigo_miniserie: 'M1', codigo_capitulo: 'CAP1', numero: 1, titulo: 'Miniserie 1',
+       genero: 'Drama', anio: 2020},
+      {codigo_miniserie: 'M2', codigo_capitulo: 'CAP2', numero: 1, titulo: 'Miniserie 2',
+       genero: 'Drama', anio: 2020}
     ]
     cargadas = sistema.registrar_capitulos_miniserie(lista)
 

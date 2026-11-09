@@ -8,9 +8,11 @@ class Miniserie
     @codigo = codigo
     @titulo = titulo
     @genero = genero
-    @anio = anio
+    @anio = anio.to_s.strip.empty? ? nil : anio.to_i
     @id = id
     @capitulos = {}
+
+    validar_parametros
   end
 
   def agregar_capitulo(capitulo)
@@ -24,5 +26,28 @@ class Miniserie
     end
 
     @capitulos[capitulo.codigo] = capitulo
+  end
+
+  def validar_codigo(codigo)
+    raise DatoInvalidoError if codigo.nil? || codigo.strip.empty?
+  end
+
+  def validar_titulo(titulo)
+    raise DatoInvalidoError if titulo.nil? || titulo.strip.empty?
+  end
+
+  def validar_genero(genero)
+    raise DatoInvalidoError if genero.nil? || genero.strip.empty?
+  end
+
+  def validar_anio(anio)
+    raise DatoInvalidoError if anio.nil? || !anio.is_a?(Integer)
+  end
+
+  def validar_parametros
+    validar_codigo(@codigo)
+    validar_titulo(@titulo)
+    validar_genero(@genero)
+    validar_anio(@anio)
   end
 end

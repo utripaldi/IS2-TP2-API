@@ -84,7 +84,7 @@ class Sistema
     unless miniserie_obj
       miniserie_obj = Miniserie.new(
         datos[:codigo_miniserie],
-        datos[:titulo_miniserie],
+        datos[:titulo],
         datos[:genero],
         datos[:anio]
       )

@@ -8,10 +8,10 @@ def datos_capitulo(fila)
   {
     codigo_miniserie: fila['Codigo Miniserie'],
     codigo_capitulo: fila['Codigo Capítulo'],
-    numero: fila['Número']&.to_i,
-    titulo_miniserie: fila['Título Miniserie'],
+    numero: fila['Número'],
+    titulo: fila['Título Miniserie'],
     genero: fila['Género'],
-    anio: fila['Año']&.to_i
+    anio: fila['Año']
   }.compact
 end
 
