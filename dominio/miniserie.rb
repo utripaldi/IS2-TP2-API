@@ -8,7 +8,7 @@ class Miniserie
     @codigo = codigo
     @titulo = titulo
     @genero = genero
-    @anio = anio.to_s.strip.empty? ? nil : anio.to_i
+    @anio = Integer(anio, exception: false)
     @id = id
     @capitulos = {}
 

@@ -6,7 +6,7 @@ class Capitulo
 
   def initialize(codigo, codigo_miniserie, numero, id = nil)
     @codigo = codigo
-    @numero = numero.to_s.strip.empty? ? nil : numero.to_i
+    @numero = Integer(numero, exception: false)
     @codigo_miniserie = codigo_miniserie
     @id = id
 
