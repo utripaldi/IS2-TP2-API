@@ -6,11 +6,11 @@
             "description": ""
         },
         {
-            "url": "https://api.9521.com.ar/NOMBRE_EQUIPO-test",
+            "url": "https://api.9521.com.ar/parana-test",
             "description": ""
         },
         {
-            "url": "https://api.9521.com.ar/NOMBRE_EQUIPO-prod",
+            "url": "https://api.9521.com.ar/parana-prod",
             "description": ""
         }
     ],
