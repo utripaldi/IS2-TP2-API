@@ -16,5 +16,6 @@ RSpec.configure do |config|
   config.after :each do
     RepositorioUsuarios.new.delete_all
     RepositorioPeliculas.new.delete_all
+    RepositorioCapitulos.new.delete_all
   end
 end
