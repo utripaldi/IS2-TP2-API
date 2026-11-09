@@ -17,7 +17,7 @@ Característica: Gestión del catálogo de contenidos
       Dado que ya existe en el catálogo la película con el codigo "P1"
       Cuando se intenta agregar una película con el codigo "P1"
       Entonces el sistema rechaza la incorporación
-    @wip
+
     Escenario: P3 - Rechazar la incorporación de una película con datos incompletos
       Dado que se desea agregar una película al catálogo
       Cuando se ingresa la película con los siguientes datos:

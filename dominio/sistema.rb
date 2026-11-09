@@ -21,12 +21,15 @@ class Sistema
     cargadas = []
 
     lista_peliculas.each do |pelicula|
-      next if @repositorio_peliculas.buscar_por_codigo(pelicula[:codigo])
-
       pelicula_obj = Pelicula.new(pelicula[:codigo], pelicula[:titulo], pelicula[:genero],
                                   pelicula[:anio])
+
+      next if @repositorio_peliculas.buscar_por_codigo(pelicula_obj.codigo)
+
       @repositorio_peliculas.save(pelicula_obj)
-      cargadas << pelicula[:codigo]
+      cargadas << pelicula_obj.codigo
+    rescue DatoInvalidoError
+      next
     end
     cargadas
   end

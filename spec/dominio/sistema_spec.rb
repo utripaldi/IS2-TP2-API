@@ -84,4 +84,21 @@ describe 'Sistema' do
 
     expect(cargadas).to eq(['P2'])
   end
+
+  it 'deberia omitir peliculas con datos incompletos' do
+    allow(pelicula_repositorio).to receive(:save).and_return(true)
+    allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('P1')
+    allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('P2')
+
+    lista = [
+      {codigo: 'P1', titulo: 'Inception', genero: 'Drama', anio: 2010},
+      {codigo: '', titulo: 'Inception', genero: 'Sci-Fi', anio: 1999},
+      {codigo: 'P2', titulo: '', genero: 'Sci-Fi', anio: 1999},
+      {codigo: 'P2', titulo: 'Inception', genero: '', anio: 1999},
+      {codigo: 'P2', titulo: 'Inception', genero: 'Sci-Fi', anio: nil}
+    ]
+    cargadas = sistema.crear_peliculas(lista)
+
+    expect(cargadas).to eq(['P1'])
+  end
 end
