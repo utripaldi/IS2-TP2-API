@@ -61,10 +61,27 @@ describe 'Sistema' do
 
   it 'deberia crear una pelicula con codigo, titulo, genero y año' do
     allow(pelicula_repositorio).to receive(:save).and_return(true)
+    allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('P1')
 
     lista = [{codigo: 'P1', titulo: 'Inception', genero: 'Drama', anio: 2010}]
     cargadas = sistema.crear_peliculas(lista)
 
     expect(cargadas[0]).to eq('P1')
+  end
+
+  it 'deberia omitir peliculas con codigo duplicado' do
+    allow(pelicula_repositorio).to receive(:save).and_return(true)
+    allow(pelicula_repositorio).to receive(:buscar_por_codigo)
+      .with('P1')
+      .and_return(Pelicula.new('P1', 'Inception', 'Drama', 2010))
+    allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('P2')
+
+    lista = [
+      {codigo: 'P1', titulo: 'Inception', genero: 'Drama', anio: 2010},
+      {codigo: 'P2', titulo: 'The Matrix', genero: 'Sci-Fi', anio: 1999}
+    ]
+    cargadas = sistema.crear_peliculas(lista)
+
+    expect(cargadas).to eq(['P2'])
   end
 end

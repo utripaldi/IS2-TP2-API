@@ -106,6 +106,11 @@ post '/peliculas' do
 
   lista = @params.is_a?(Array) ? @params : [@params]
   cargadas = sistema.crear_peliculas(lista)
-  status 201
-  { cargadas: cargadas }.to_json
+
+  if cargadas.any?
+    status 201
+    { cargadas: cargadas }.to_json
+  else
+    halt 400, { error: 'No se pudieron cargar las películas' }.to_json
+  end
 end

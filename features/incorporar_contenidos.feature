@@ -13,7 +13,6 @@ Característica: Gestión del catálogo de contenidos
         | P1     | Inception | Ficción | 2010 |
       Entonces la película "P1" se guarda exitosamente en el catálogo
 
-    @wip
     Escenario: P2 - Rechazar la incorporación de una película duplicada
       Dado que ya existe en el catálogo la película con el codigo "P1"
       Cuando se intenta agregar una película con el codigo "P1"
