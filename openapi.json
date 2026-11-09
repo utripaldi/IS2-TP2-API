@@ -31,6 +31,10 @@
         {
             "name": "peliculas",
             "description": "Operaciones sobre las películas del catálogo"
+        },
+        {
+            "name": "miniseries",
+            "description": "Operaciones sobre las miniseries y sus capítulos del catálogo"
         }
     ],
     "paths": {
@@ -217,6 +221,102 @@
                     "peliculas"
                 ]
             }
+        },
+        "/miniseries": {
+            "post": {
+                "summary": "Incorporar capítulos de miniseries al catálogo",
+                "description": "Incorpora un capítulo individual o un lote de capítulos de miniseries al catálogo. Si la miniserie no existe, se crea con los datos indicados.",
+                "parameters": [],
+                "operationId": "Incorporar capítulos de miniseries",
+                "tags": [
+                    "miniseries"
+                ],
+                "requestBody": {
+                    "description": "Capítulo o lote de capítulos de miniseries a incorporar",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestCrearCapitulosMiniserie"
+                            },
+                            "examples": {
+                                "capituloIndividual": {
+                                    "summary": "Capítulo individual",
+                                    "value": {
+                                        "codigo_miniserie": "MS1",
+                                        "codigo_capitulo": "EP1",
+                                        "numero": 1,
+                                        "titulo": "Chernobyl",
+                                        "genero": "Drama",
+                                        "anio": 2019
+                                    }
+                                },
+                                "loteCapitulos": {
+                                    "summary": "Lote de capítulos",
+                                    "value": [
+                                        {
+                                            "codigo_miniserie": "MS1",
+                                            "codigo_capitulo": "EP1",
+                                            "numero": 1,
+                                            "titulo": "Chernobyl",
+                                            "genero": "Drama",
+                                            "anio": 2019
+                                        },
+                                        {
+                                            "codigo_miniserie": "MS1",
+                                            "codigo_capitulo": "EP2",
+                                            "numero": 2
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Capítulos de miniseries incorporados exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response201CrearCapitulosMiniserie"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "No se pudieron cargar las miniseries (datos inválidos o todos los capítulos duplicados)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response400ErrorMiniseries"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "summary": "Obtener todas las miniseries",
+                "description": "Obtiene la lista de todas las miniseries disponibles en el catálogo",
+                "parameters": [],
+                "operationId": "Obtener miniseries",
+                "responses": {
+                    "200": {
+                        "description": "Lista de miniseries obtenida exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response200TodasMiniseries"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "miniseries"
+                ]
+            }
         }
     },
     "components": {
@@ -391,6 +491,103 @@
                         "año": {
                             "type": "integer",
                             "example": 2010
+                        }
+                    }
+                }
+            },
+            "CapituloMiniserie": {
+                "type": "object",
+                "description": "Datos de un capítulo. titulo, genero y anio son obligatorios cuando la miniserie no existe.",
+                "properties": {
+                    "codigo_miniserie": {
+                        "type": "string",
+                        "example": "MS1"
+                    },
+                    "codigo_capitulo": {
+                        "type": "string",
+                        "example": "EP1"
+                    },
+                    "numero": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "titulo": {
+                        "type": "string",
+                        "example": "Chernobyl"
+                    },
+                    "genero": {
+                        "type": "string",
+                        "example": "Drama"
+                    },
+                    "anio": {
+                        "type": "integer",
+                        "example": 2019
+                    }
+                },
+                "required": [
+                    "codigo_miniserie",
+                    "codigo_capitulo",
+                    "numero"
+                ]
+            },
+            "RequestCrearCapitulosMiniserie": {
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/CapituloMiniserie",
+                        "title": "Capítulo individual"
+                    },
+                    {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CapituloMiniserie"
+                        },
+                        "title": "Lote de capítulos"
+                    }
+                ]
+            },
+            "Response201CrearCapitulosMiniserie": {
+                "type": "object",
+                "properties": {
+                    "cargadas": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "EP1"
+                        ]
+                    }
+                }
+            },
+            "Response400ErrorMiniseries": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "No se pudieron cargar las miniseries"
+                    }
+                }
+            },
+            "Response200TodasMiniseries": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "codigo": {
+                            "type": "string",
+                            "example": "MS1"
+                        },
+                        "titulo": {
+                            "type": "string",
+                            "example": "Chernobyl"
+                        },
+                        "genero": {
+                            "type": "string",
+                            "example": "Drama"
+                        },
+                        "año": {
+                            "type": "integer",
+                            "example": 2019
                         }
                     }
                 }
