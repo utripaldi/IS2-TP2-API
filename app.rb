@@ -18,7 +18,9 @@ configure do
   set :default_content_type, :json
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
-  set :sistema, Sistema.new(RepositorioUsuarios.new, RepositorioPeliculas.new)
+  set :sistema,
+      Sistema.new(RepositorioUsuarios.new, RepositorioPeliculas.new, RepositorioMiniseries.new,
+                  RepositorioCapitulos.new)
   customer_logger.info('Iniciando sistema...')
 end
 
@@ -124,4 +126,18 @@ get '/peliculas' do
   json(peliculas.map do |p|
     { :codigo => p.codigo, :titulo => p.titulo, :genero => p.genero, :año => p.anio }
   end)
+end
+
+post '/miniseries' do
+  logger.debug("POST /miniseries: #{@params}")
+
+  lista = @params.is_a?(Array) ? @params : [@params]
+  cargadas = sistema.registrar_capitulos_miniserie(lista)
+
+  if cargadas.any?
+    status 201
+    { cargadas: cargadas }.to_json
+  else
+    halt 400, { error: 'No se pudieron cargar las miniseries' }.to_json
+  end
 end

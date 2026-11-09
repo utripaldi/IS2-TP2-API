@@ -7,7 +7,12 @@ require_relative '../../persistencia/repositorio_usuarios'
 describe 'Sistema' do
   let(:usuario_repositorio) { instance_double(RepositorioUsuarios) }
   let(:pelicula_repositorio) { instance_double(RepositorioPeliculas) }
-  let(:sistema) { Sistema.new(usuario_repositorio, pelicula_repositorio) }
+  let(:miniserie_repositorio) { instance_double(RepositorioMiniseries) }
+  let(:capitulo_repositorio) { instance_double(RepositorioCapitulos) }
+  let(:sistema) do
+    Sistema.new(usuario_repositorio, pelicula_repositorio, miniserie_repositorio,
+                capitulo_repositorio)
+  end
 
   it 'deberia crear un usuario con nombre, email, chat_id y username' do
     allow(usuario_repositorio).to receive(:save).and_return(true)
@@ -116,5 +121,23 @@ describe 'Sistema' do
     allow(pelicula_repositorio).to receive(:all).and_return([pelicula1, pelicula2])
     peliculas_recuperadas = sistema.peliculas
     expect(peliculas_recuperadas).to contain_exactly(pelicula1, pelicula2)
+  end
+
+  it 'deberia registrar los capitulos de una miniserie' do
+    allow(miniserie_repositorio).to receive(:save).and_return(true)
+    allow(capitulo_repositorio).to receive(:buscar_por_codigo).with('CAP1')
+    allow(capitulo_repositorio).to receive(:buscar_por_codigo).with('CAP2')
+    allow(miniserie_repositorio).to receive(:buscar_por_codigo).with('M1')
+    allow(miniserie_repositorio).to receive(:buscar_por_codigo).with('M2')
+
+    lista = [
+      {codigo_miniserie: 'M1', codigo_capitulo: 'CAP1', titulo: 'Miniserie 1', genero: 'Drama',
+       anio: 2020},
+      {codigo_miniserie: 'M2', codigo_capitulo: 'CAP2', titulo: 'Miniserie 2', genero: 'Drama',
+       anio: 2020}
+    ]
+    cargadas = sistema.registrar_capitulos_miniserie(lista)
+
+    expect(cargadas).to eq(%w[CAP1 CAP2])
   end
 end
