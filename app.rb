@@ -18,7 +18,7 @@ configure do
   set :default_content_type, :json
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
-  set :sistema, Sistema.new(RepositorioUsuarios.new)
+  set :sistema, Sistema.new(RepositorioUsuarios.new, RepositorioPeliculas.new)
   customer_logger.info('Iniciando sistema...')
 end
 
@@ -99,4 +99,13 @@ rescue DatoInvalidoError, EmailInvalidoError => e
 rescue UsuarioExistenteError => e
   logger.error("Error al crear usuario: #{e.message}")
   halt 409, { error: 'El usuario ya existe' }.to_json
+end
+
+post '/peliculas' do
+  logger.debug("POST /peliculas: #{@params}")
+
+  lista = @params.is_a?(Array) ? @params : [@params]
+  cargadas = sistema.crear_peliculas(lista)
+  status 201
+  { cargadas: cargadas }.to_json
 end

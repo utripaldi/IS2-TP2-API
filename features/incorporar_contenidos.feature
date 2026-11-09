@@ -5,7 +5,6 @@ Característica: Gestión del catálogo de contenidos
   Quiero agregar contenidos
   Para mantener actualizado el catálogo
 
-  @wip
   Regla: Incorporar películas
     Escenario: P1 - Incorporar exitosamente una película nueva al catálogo
       Dado que la película con codigo "P1" no existe en el catálogo
@@ -14,11 +13,12 @@ Característica: Gestión del catálogo de contenidos
         | P1     | Inception | Ficción | 2010 |
       Entonces la película "P1" se guarda exitosamente en el catálogo
 
+    @wip
     Escenario: P2 - Rechazar la incorporación de una película duplicada
       Dado que ya existe en el catálogo la película con el codigo "P1"
       Cuando se intenta agregar una película con el codigo "P1"
       Entonces el sistema rechaza la incorporación
-
+    @wip
     Escenario: P3 - Rechazar la incorporación de una película con datos incompletos
       Dado que se desea agregar una película al catálogo
       Cuando se ingresa la película con los siguientes datos:
@@ -32,7 +32,7 @@ Característica: Gestión del catálogo de contenidos
         | P1     |           | Ficción | 2016 |
         | P1     | Inception |         | 2016 |
         | P1     | Inception | Ficción |      |
-
+    @wip
     Escenario: P4 - Carga múltiple de películas en el catálogo
       Dado que el catálogo no contiene los codigos "P1" ni "P2"
       Cuando se incorporan las siguientes películas:
@@ -41,7 +41,8 @@ Característica: Gestión del catálogo de contenidos
         | P2     | Titanic | Drama   | 1997 |
       Entonces la película "P1" se guarda exitosamente en el catálogo
       Y la película "P2" se guarda exitosamente en el catálogo
-
+    
+    @wip
     Escenario: P5 - Carga múltiple con una pelicula existente
       Dado que el catálogo contiene la película con codigo "P1"
       Cuando se incorporan las siguientes películas:

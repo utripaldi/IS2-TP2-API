@@ -6,7 +6,8 @@ require_relative '../../persistencia/repositorio_usuarios'
 
 describe 'Sistema' do
   let(:usuario_repositorio) { instance_double(RepositorioUsuarios) }
-  let(:sistema) { Sistema.new(usuario_repositorio) }
+  let(:pelicula_repositorio) { instance_double(RepositorioPeliculas) }
+  let(:sistema) { Sistema.new(usuario_repositorio, pelicula_repositorio) }
 
   it 'deberia crear un usuario con nombre, email, chat_id y username' do
     allow(usuario_repositorio).to receive(:save).and_return(true)
@@ -56,5 +57,14 @@ describe 'Sistema' do
     resultado = sistema.buscar_usuario_por_chat_id('inexistente')
 
     expect(resultado).to be_nil
+  end
+
+  it 'deberia crear una pelicula con codigo, titulo, genero y año' do
+    allow(pelicula_repositorio).to receive(:save).and_return(true)
+
+    lista = [{codigo: 'P1', titulo: 'Inception', genero: 'Drama', anio: 2010}]
+    cargadas = sistema.crear_peliculas(lista)
+
+    expect(cargadas[0]).to eq('P1')
   end
 end
