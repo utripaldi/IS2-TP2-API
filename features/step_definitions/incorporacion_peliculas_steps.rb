@@ -85,3 +85,7 @@ Entonces('el sistema solo guarda la película {string} en el catálogo exitosame
   expect(buscar_pelicula(codigo)).not_to be_nil
   expect(RepositorioPeliculas.new.all.size).to eq(@cantidad_peliculas_inicial + 1)
 end
+
+Entonces('el sistema rechaza la incorporación del capitulo de la serie') do
+  expect(@status_incorporacion).to be_between(400, 499)
+end

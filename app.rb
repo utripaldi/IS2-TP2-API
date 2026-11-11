@@ -20,7 +20,7 @@ configure do
   set :views, File.join(__dir__, CARPETA_VISTAS)
   set :sistema,
       Sistema.new(RepositorioUsuarios.new, RepositorioPeliculas.new, RepositorioMiniseries.new,
-                  RepositorioCapitulos.new)
+                  RepositorioCapitulos.new, RepositorioSeries.new)
   customer_logger.info('Iniciando sistema...')
 end
 
@@ -152,4 +152,18 @@ get '/miniseries' do
     { :codigo => m.codigo, :titulo => m.titulo, :genero => m.genero, :año => m.anio,
       :capitulos => m.capitulos.values.map { |c| { :numero => c.numero, :codigo => c.codigo } } }
   end)
+end
+
+post '/series' do
+  logger.debug("POST /series: #{@params}")
+
+  lista = @params.is_a?(Array) ? @params : [@params]
+  cargadas = sistema.registrar_capitulos_serie(lista)
+
+  if cargadas.any?
+    status 201
+    { cargadas: cargadas }.to_json
+  else
+    halt 400, { error: 'No se pudieron cargar las series' }.to_json
+  end
 end

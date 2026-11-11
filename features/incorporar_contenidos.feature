@@ -116,8 +116,8 @@ Característica: Gestión del catálogo de contenidos
         | MS2              | EP3             | 2      | Dark             |        |      |
       Entonces el sistema solo crea la miniserie "MS2" con "2" capítulos
 
-  @wip
   Regla: Incorporar series
+
     Escenario: S1 - Incorporar un capítulo a una serie inexistente
       Dado que la serie con codigo "S1" no existe en el catálogo 
       Cuando se registra un capítulo de serie con los siguientes datos:
@@ -136,8 +136,8 @@ Característica: Gestión del catálogo de contenidos
     Escenario: S3 - Rechazar un capítulo con codigo duplicado
       Dado que ya existe el capítulo con codigo "EP1" en la serie "S1"
       Cuando se intenta registrar un capítulo de serie con el codigo "EP1"
-      Entonces el sistema rechaza la incorporación
-
+      Entonces el sistema rechaza la incorporación del capitulo de la serie
+    @wip
     Escenario: S4 - Incorporar capítulos de varias series
       Dado que no existen las series "S1" y "S2"
       Cuando se registra varios capítulos y varias series con los siguientes datos:
@@ -149,14 +149,15 @@ Característica: Gestión del catálogo de contenidos
         | S2           | EP5             | 2      | 2         | Dark         |        |      |
       Entonces el sistema crea la serie "S1" con "3" capítulos
       Y el sistema crea la serie "S2" con "2" capítulos
-
+    
+    @wip
     Escenario: S5 - Incorporar un capítulo de una serie inexistente con falta de parámetros de serie
       Dado que la serie con codigo "S1" no existe en el catálogo
       Cuando se registra un capítulo de serie con los siguientes datos:
         | Codigo Serie | Codigo Capítulo | Número | Temporada |
         | S1           | EP1             | 1      | 1         |
       Entonces el sistema rechaza la incorporación
-
+    @wip
     Escenario: S6 - Incorporar un capítulo de una serie con datos faltantes
       Dado que la serie con codigo <Codigo serie> no existe en el catálogo
       Cuando se registra un capítulo de serie con los siguientes datos:
@@ -173,7 +174,7 @@ Característica: Gestión del catálogo de contenidos
         | S1           | EP1             | 1      | 1        |              | Drama  | 2019 |
         | S1           | EP1             | 1      | 1        | Chernobyl    |        | 2019 |
         | S1           | EP1             | 1      | 1        | Chernobyl    | Drama  |      | 
-
+    @wip
     Escenario: S7 - Incorporar capítulos de varias series con capítulos ya existentes
       Dado que existe la serie "S1" con los capítulos "EP1" y "EP2"
       Cuando se registra varios capítulos y varias series con los siguientes datos:

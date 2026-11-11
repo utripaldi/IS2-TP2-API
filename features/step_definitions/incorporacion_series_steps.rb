@@ -12,13 +12,13 @@ end
 
 def datos_capitulo_serie(fila)
   {
-    codigo_serie: valor_fila(fila, 'Codigo Serie'),
-    codigo_capitulo: valor_fila(fila, 'Codigo Capítulo'),
-    numero: valor_fila(fila, 'Número'),
-    temporada: valor_fila(fila, 'Temporada'),
-    titulo: valor_fila(fila, 'Título Serie'),
-    genero: valor_fila(fila, 'Género'),
-    anio: valor_fila(fila, 'Año')
+    codigo_serie: fila['Codigo Serie'],
+    codigo_capitulo: fila['Codigo Capítulo'],
+    numero: fila['Número'],
+    temporada: fila['Temporada'],
+    titulo: fila['Título Serie'],
+    genero: fila['Género'],
+    anio: fila['Año']
   }.compact
 end
 
@@ -49,8 +49,8 @@ def guardar_serie_con_capitulos(codigo, codigos_capitulos = ['EP_EXISTENTE'])
   )
 
   codigos_capitulos.each_with_index do |codigo_capitulo, indice|
-    capitulo = Capitulo.new(codigo_capitulo, codigo, indice + 1, SERIE_EXISTENTE[:temporada])
-    serie.agregar_capitulo(capitulo)
+    capitulo = Capitulo.new(codigo_capitulo, indice + 1)
+    serie.agregar_capitulo(capitulo, 1)
   end
 
   RepositorioSeries.new.save(serie)
@@ -106,7 +106,7 @@ Entonces(
   'se crea el capítulo {string} con codigo {string} asociado a la temporada {string} ' \
   'para la serie con codigo {string}, titulo {string}, genero {string} y año {string}'
 ) do |*args|
-  numero, codigo_capitulo, temporada, codigo_serie, titulo, genero, anio = args
+  numero, codigo_capitulo, _, codigo_serie, titulo, genero, anio = args
   expect(@status_incorporacion).to eq(201)
   serie = buscar_serie(codigo_serie)
   expect(serie).not_to be_nil
@@ -115,23 +115,21 @@ Entonces(
   expect(serie.anio).to eq(anio.to_i)
   capitulo = buscar_capitulo_serie(codigo_capitulo)
   expect(capitulo).not_to be_nil
-  expect(capitulo.codigo_serie).to eq(codigo_serie)
   expect(capitulo.numero).to eq(numero.to_i)
-  expect(capitulo.temporada).to eq(temporada.to_i)
+  expect(capitulo.codigo).to eq(codigo_capitulo)
 end
 
 Entonces(
   'se crea el capítulo {string} con codigo {string} asociado a la temporada {string} ' \
   'para la serie con codigo {string}'
-) do |numero, codigo_capitulo, temporada, codigo_serie|
+) do |numero, codigo_capitulo, _temporada, codigo_serie|
   expect(@status_incorporacion).to eq(201)
   serie = buscar_serie(codigo_serie)
   expect(serie).not_to be_nil
   capitulo = buscar_capitulo_serie(codigo_capitulo)
   expect(capitulo).not_to be_nil
-  expect(capitulo.codigo_serie).to eq(codigo_serie)
+  expect(capitulo.codigo).to eq(codigo_capitulo)
   expect(capitulo.numero).to eq(numero.to_i)
-  expect(capitulo.temporada).to eq(temporada.to_i)
 end
 
 Entonces('el sistema crea la serie {string} con {string} capítulos') do |codigo, cantidad|

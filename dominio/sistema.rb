@@ -1,10 +1,11 @@
 class Sistema
   def initialize(repositorio_usuarios, repositorio_peliculas,
-                 repositorio_miniseries, repositorio_capitulos)
+                 repositorio_miniseries, repositorio_capitulos, repositorio_series)
     @repositorio_usuarios = repositorio_usuarios
     @repositorio_peliculas = repositorio_peliculas
     @repositorio_miniseries = repositorio_miniseries
     @repositorio_capitulos = repositorio_capitulos
+    @repositorio_series = repositorio_series
   end
 
   def reset
@@ -12,6 +13,7 @@ class Sistema
     @repositorio_peliculas.delete_all
     @repositorio_capitulos.delete_all
     @repositorio_miniseries.delete_all
+    @repositorio_series.delete_all
   end
 
   def crear_usuario(email, nombre, chat_id, username)
@@ -42,7 +44,18 @@ class Sistema
   def registrar_capitulos_miniserie(lista_capitulos_miniseries)
     cargadas = []
     lista_capitulos_miniseries.each do |capitulo_datos|
-      capitulo_obj = procesar_capitulo(capitulo_datos)
+      capitulo_obj = procesar_capitulo(capitulo_datos, @repositorio_miniseries, Miniserie)
+      cargadas << capitulo_obj.codigo if capitulo_obj
+    rescue DatoInvalidoError
+      next
+    end
+    cargadas
+  end
+
+  def registrar_capitulos_serie(lista_capitulos_series)
+    cargadas = []
+    lista_capitulos_series.each do |capitulo_datos|
+      capitulo_obj = procesar_capitulo(capitulo_datos, @repositorio_series, Serie)
       cargadas << capitulo_obj.codigo if capitulo_obj
     rescue DatoInvalidoError
       next
@@ -68,31 +81,40 @@ class Sistema
 
   private
 
-  def procesar_capitulo(datos)
+  def procesar_capitulo(datos, repositorio, clase)
     codigo_cap = datos[:codigo_capitulo]
 
     return nil if @repositorio_capitulos.buscar_por_codigo(codigo_cap)
 
-    miniserie_obj = miniserie_por_codigo(datos)
+    contenido_obj = contenido_por_codigo(datos, repositorio, clase)
     capitulo_obj = Capitulo.new(codigo_cap, datos[:numero])
 
-    miniserie_obj.agregar_capitulo(capitulo_obj)
-    @repositorio_miniseries.save(miniserie_obj)
+    agregar_capitulo(contenido_obj, capitulo_obj, datos[:temporada])
+    repositorio.save(contenido_obj)
 
     capitulo_obj
   end
 
-  def miniserie_por_codigo(datos)
-    miniserie_obj = @repositorio_miniseries.buscar_por_codigo(datos[:codigo_miniserie])
-    unless miniserie_obj
-      miniserie_obj = Miniserie.new(
-        datos[:codigo_miniserie],
+  def agregar_capitulo(contenido_obj, capitulo_obj, temporada)
+    if temporada
+      contenido_obj.agregar_capitulo(capitulo_obj, temporada)
+    else
+      contenido_obj.agregar_capitulo(capitulo_obj)
+    end
+  end
+
+  def contenido_por_codigo(datos, repositorio, clase)
+    codigo = datos[:codigo_miniserie] || datos[:codigo_serie]
+    contenido_obj = repositorio.buscar_por_codigo(codigo)
+    unless contenido_obj
+      contenido_obj = clase.new(
+        codigo,
         datos[:titulo],
         datos[:genero],
         datos[:anio]
       )
-      @repositorio_miniseries.save(miniserie_obj)
+      repositorio.save(contenido_obj)
     end
-    miniserie_obj
+    contenido_obj
   end
 end

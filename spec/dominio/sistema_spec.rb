@@ -9,9 +9,10 @@ describe 'Sistema' do
   let(:pelicula_repositorio) { instance_double(RepositorioPeliculas) }
   let(:miniserie_repositorio) { instance_double(RepositorioMiniseries) }
   let(:capitulo_repositorio) { instance_double(RepositorioCapitulos) }
+  let(:serie_repositorio) { instance_double(RepositorioCapitulos) }
   let(:sistema) do
     Sistema.new(usuario_repositorio, pelicula_repositorio, miniserie_repositorio,
-                capitulo_repositorio)
+                capitulo_repositorio, serie_repositorio)
   end
 
   it 'deberia crear un usuario con nombre, email, chat_id y username' do
