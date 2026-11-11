@@ -19,5 +19,6 @@ RSpec.configure do |config|
     RepositorioCapitulos.new.delete_all
     RepositorioMiniseries.new.delete_all
     RepositorioSeries.new.delete_all
+    RepositorioVisualizaciones.new.delete_all
   end
 end

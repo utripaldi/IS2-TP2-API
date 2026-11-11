@@ -1,0 +1,25 @@
+require_relative './abstract_repository'
+require_relative './repositorio_usuarios'
+require_relative './repositorio_peliculas'
+require_relative './repositorio_capitulos'
+
+class RepositorioVisualizaciones < AbstractRepository
+  self.table_name = :visualizaciones
+  self.model_class = 'Visualizacion'
+
+  protected
+
+  def load_object(a_hash)
+    usuario = RepositorioUsuarios.new.buscar_por_email(a_hash[:email])
+    contenido = RepositorioPeliculas.new.buscar_por_codigo(a_hash[:contenido]) ||
+                RepositorioCapitulos.new.buscar_por_codigo(a_hash[:contenido])
+    Visualizacion.new(usuario, contenido, a_hash[:id])
+  end
+
+  def changeset(visualizacion)
+    {
+      email: visualizacion.usuario.email,
+      contenido: visualizacion.contenido.codigo
+    }
+  end
+end

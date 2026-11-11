@@ -1,18 +1,26 @@
 require_relative './catalogo'
+require_relative './mensajes'
+require_relative './visualizacion'
 
 class Sistema
-  def initialize(repositorio_usuarios, repositorio_peliculas,
-                 repositorio_miniseries, repositorio_capitulos, repositorio_series)
+  attr_reader :notificador
+
+  def initialize(repositorio_usuarios, repositorio_peliculas, # rubocop:disable Metrics/ParameterLists
+                 repositorio_miniseries, repositorio_capitulos, repositorio_series,
+                 repositorio_visualizaciones, notificador = nil)
     @repositorio_usuarios = repositorio_usuarios
     @repositorio_peliculas = repositorio_peliculas
     @repositorio_miniseries = repositorio_miniseries
     @repositorio_capitulos = repositorio_capitulos
     @repositorio_series = repositorio_series
+    @repositorio_visualizaciones = repositorio_visualizaciones
+    @notificador = notificador
     @catalogo = Catalogo.new(repositorio_peliculas, repositorio_capitulos, repositorio_miniseries,
                              repositorio_series)
   end
 
   def reset
+    @repositorio_visualizaciones.delete_all
     @repositorio_usuarios.delete_all
     @repositorio_peliculas.delete_all
     @repositorio_capitulos.delete_all
@@ -38,6 +46,21 @@ class Sistema
 
   def registrar_capitulos_serie(lista_capitulos_series)
     @catalogo.agregar_capitulos_serie(lista_capitulos_series)
+  end
+
+  def registrar_visualizacion(email, codigo_contenido)
+    usuario = @repositorio_usuarios.buscar_por_email(email)
+    raise UsuarioInexistenteError unless usuario
+
+    contenido = @catalogo.buscar_por_codigo(codigo_contenido)
+    raise ContenidoInexistenteError unless contenido
+
+    visualizacion = Visualizacion.new(usuario, contenido)
+    @repositorio_visualizaciones.save(visualizacion)
+    @notificador.notificar_visualizacion(usuario,
+                                         Mensajes.registro_visualizacion(usuario, contenido))
+
+    visualizacion
   end
 
   def buscar_usuario_por_chat_id(chat_id)

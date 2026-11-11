@@ -96,11 +96,11 @@ Entonces('el sistema confirma el registro de la visualización') do
 end
 
 Entonces('se envía un mensaje notificando al usuario') do
-  if sistema.respond_to?(:notificador) && sistema.notificador
-    expect(sistema.notificador.mensajes_enviados).not_to be_empty
-    ultimo = sistema.notificador.ultimo_mensaje
-    expect(ultimo[:chat_id]).to eq(@chat_id || '123456')
-  end
+  sistema = app.settings.sistema
+  expect(sistema.notificador).not_to be_nil
+  expect(sistema.notificador.mensajes_enviados).not_to be_empty
+  ultimo = sistema.notificador.ultimo_mensaje
+  expect(ultimo[:chat_id]).to eq(@chat_id || '123456')
 end
 
 Entonces('el sistema rechaza la visualización indicando que el usuario no existe') do

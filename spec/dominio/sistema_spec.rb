@@ -2,17 +2,30 @@ require 'spec_helper'
 require_relative '../../dominio/sistema'
 require_relative '../../dominio/usuario'
 require_relative '../../dominio/errores'
+require_relative '../../dominio/pelicula'
+require_relative '../../dominio/miniserie'
+require_relative '../../dominio/capitulo'
+require_relative '../../dominio/serie'
+require_relative '../../dominio/temporada'
 require_relative '../../persistencia/repositorio_usuarios'
+require_relative '../../persistencia/repositorio_peliculas'
+require_relative '../../persistencia/repositorio_miniseries'
+require_relative '../../persistencia/repositorio_capitulos'
+require_relative '../../persistencia/repositorio_series'
+require_relative '../../persistencia/repositorio_visualizaciones'
+require_relative '../../notificacion/notificador'
 
 describe 'Sistema' do
   let(:usuario_repositorio) { instance_double(RepositorioUsuarios) }
   let(:pelicula_repositorio) { instance_double(RepositorioPeliculas) }
   let(:miniserie_repositorio) { instance_double(RepositorioMiniseries) }
   let(:capitulo_repositorio) { instance_double(RepositorioCapitulos) }
-  let(:serie_repositorio) { instance_double(RepositorioCapitulos) }
+  let(:serie_repositorio) { instance_double(RepositorioSeries) }
+  let(:visualizacion_repositorio) { instance_double(RepositorioVisualizaciones) }
+  let(:notificador) { instance_double(Notificador) }
   let(:sistema) do
     Sistema.new(usuario_repositorio, pelicula_repositorio, miniserie_repositorio,
-                capitulo_repositorio, serie_repositorio)
+                capitulo_repositorio, serie_repositorio, visualizacion_repositorio, notificador)
   end
 
   it 'deberia crear un usuario con nombre, email, chat_id y username' do
@@ -150,5 +163,47 @@ describe 'Sistema' do
     allow(miniserie_repositorio).to receive(:all).and_return([miniserie1, miniserie2])
     miniseries_recuperadas = sistema.miniseries
     expect(miniseries_recuperadas).to contain_exactly(miniserie1, miniserie2)
+  end
+
+  it 'deberia registrar una visualizacion de pelicula y notificar al usuario' do
+    usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
+    pelicula = Pelicula.new('P1', 'Inception', 'Ficción', 2010)
+    allow(usuario_repositorio).to receive(:buscar_por_email)
+      .with('carlos@test.com')
+      .and_return(usuario)
+    allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('P1').and_return(pelicula)
+    allow(visualizacion_repositorio).to receive(:save)
+    allow(notificador).to receive(:notificar_visualizacion)
+
+    visualizacion = sistema.registrar_visualizacion('carlos@test.com', 'P1')
+
+    expect(visualizacion.usuario).to eq(usuario)
+    expect(visualizacion.contenido).to eq(pelicula)
+    expect(visualizacion_repositorio).to have_received(:save).with(visualizacion)
+    expect(notificador).to have_received(:notificar_visualizacion)
+      .with(usuario, include('Carlos'))
+  end
+
+  it 'deberia rechazar la visualizacion si el usuario no existe' do
+    allow(usuario_repositorio).to receive(:buscar_por_email)
+      .with('inexistente@test.com')
+      .and_return(nil)
+
+    expect do
+      sistema.registrar_visualizacion('inexistente@test.com', 'P1')
+    end.to raise_error(UsuarioInexistenteError)
+  end
+
+  it 'deberia rechazar la visualizacion si el contenido no existe' do
+    usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
+    allow(usuario_repositorio).to receive(:buscar_por_email)
+      .with('carlos@test.com')
+      .and_return(usuario)
+    allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('X').and_return(nil)
+    allow(capitulo_repositorio).to receive(:buscar_por_codigo).with('X').and_return(nil)
+
+    expect do
+      sistema.registrar_visualizacion('carlos@test.com', 'X')
+    end.to raise_error(ContenidoInexistenteError)
   end
 end

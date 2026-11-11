@@ -9,6 +9,10 @@ class Catalogo
     @repositorio_series = repositorio_series
   end
 
+  def buscar_por_codigo(codigo)
+    @repositorio_peliculas.buscar_por_codigo(codigo)
+  end
+
   def agregar_peliculas(lista_peliculas)
     cargadas = []
 

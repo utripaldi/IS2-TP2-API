@@ -6,6 +6,7 @@ require_relative './config/configuration'
 require_relative './lib/version'
 Dir[File.join(__dir__, 'dominio', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'persistencia', '*.rb')].each { |file| require file }
+Dir[File.join(__dir__, 'notificacion', '*.rb')].each { |file| require file }
 
 CARPETA_VISTAS = 'vistas'.freeze
 FILEPATH_RELATIVO_OPENAPI = './openapi.json'.freeze
@@ -18,9 +19,11 @@ configure do
   set :default_content_type, :json
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
+  notificador = ENV['APP_MODE'] == NotificadorTelegram.new
   set :sistema,
       Sistema.new(RepositorioUsuarios.new, RepositorioPeliculas.new, RepositorioMiniseries.new,
-                  RepositorioCapitulos.new, RepositorioSeries.new)
+                  RepositorioCapitulos.new, RepositorioSeries.new,
+                  RepositorioVisualizaciones.new, notificador)
   customer_logger.info('Iniciando sistema...')
 end
 
@@ -166,4 +169,17 @@ post '/series' do
   else
     halt 400, { error: 'No se pudieron cargar las series' }.to_json
   end
+end
+
+post '/visualizaciones' do
+  logger.debug("POST /visualizaciones: #{@params}")
+
+  sistema.registrar_visualizacion(@params[:email], @params[:codigo])
+  status 201
+  {}.to_json
+rescue UsuarioInexistenteError, ContenidoInexistenteError
+  halt 404, { error: 'No se encontró el usuario o el contenido' }.to_json
+rescue StandardError => e
+  logger.error("Error al registrar visualización: #{e.message}")
+  halt 400, { error: 'No se pudo cargar la visualización' }.to_json
 end
