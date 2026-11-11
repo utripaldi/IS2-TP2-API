@@ -136,5 +136,5 @@ Entonces('el sistema crea la serie {string} con {string} capítulos') do |codigo
   expect(@status_incorporacion).to eq(201)
   serie = buscar_serie(codigo)
   expect(serie).not_to be_nil
-  expect(serie.capitulos.size).to eq(cantidad.to_i)
+  expect(serie.temporadas.values.sum { |t| t.capitulos.size }).to eq(cantidad.to_i)
 end

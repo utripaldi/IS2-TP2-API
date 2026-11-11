@@ -137,11 +137,11 @@ Característica: Gestión del catálogo de contenidos
       Dado que ya existe el capítulo con codigo "EP1" en la serie "S1"
       Cuando se intenta registrar un capítulo de serie con el codigo "EP1"
       Entonces el sistema rechaza la incorporación del capitulo de la serie
-    @wip
+
     Escenario: S4 - Incorporar capítulos de varias series
       Dado que no existen las series "S1" y "S2"
       Cuando se registra varios capítulos y varias series con los siguientes datos:
-        | Codigo serie | Codigo Capítulo | Número | Temporada | Título serie | Género | Año  |
+        | Codigo Serie | Codigo Capítulo | Número | Temporada | Título Serie | Género | Año  |
         | S1           | EP1             | 1      | 1         | Chernobyl    | Drama  | 2019 |
         | S1           | EP2             | 2      | 1         | Chernobyl    |        |      |
         | S1           | EP3             | 1      | 2         | Chernobyl    |        |      |
@@ -150,23 +150,22 @@ Característica: Gestión del catálogo de contenidos
       Entonces el sistema crea la serie "S1" con "3" capítulos
       Y el sistema crea la serie "S2" con "2" capítulos
     
-    @wip
     Escenario: S5 - Incorporar un capítulo de una serie inexistente con falta de parámetros de serie
       Dado que la serie con codigo "S1" no existe en el catálogo
       Cuando se registra un capítulo de serie con los siguientes datos:
         | Codigo Serie | Codigo Capítulo | Número | Temporada |
         | S1           | EP1             | 1      | 1         |
-      Entonces el sistema rechaza la incorporación
-    @wip
+      Entonces el sistema rechaza la incorporación del capitulo de la serie
+
     Escenario: S6 - Incorporar un capítulo de una serie con datos faltantes
-      Dado que la serie con codigo <Codigo serie> no existe en el catálogo
+      Dado que la serie con codigo <Codigo Serie> no existe en el catálogo
       Cuando se registra un capítulo de serie con los siguientes datos:
-        | Codigo serie   | Codigo Capítulo   | Número   | Temporada  | Título serie   | Género   | Año    |
-        | <Codigo serie> | <Codigo Capítulo> | <Número> | <Temporada>| <Título serie> | <Género> | <Año>  |
-      Entonces el sistema rechaza la incorporación
+        | Codigo Serie   | Codigo Capítulo   | Número   | Temporada  | Título Serie   | Género   | Año    |
+        | <Codigo Serie> | <Codigo Capítulo> | <Número> | <Temporada>| <Título Serie> | <Género> | <Año>  |
+      Entonces el sistema rechaza la incorporación del capitulo de la serie
 
       Ejemplos: 
-        | Codigo serie | Codigo Capítulo | Número | Temporada| Título serie | Género | Año  |
+        | Codigo Serie | Codigo Capítulo | Número | Temporada| Título Serie | Género | Año  |
         |              | EP1             | 1      | 1        | Chernobyl    | Drama  | 2019 |
         | S1           |                 | 1      | 1        | Chernobyl    | Drama  | 2019 |
         | S1           | EP1             |        | 1        | Chernobyl    | Drama  | 2019 |
@@ -174,11 +173,11 @@ Característica: Gestión del catálogo de contenidos
         | S1           | EP1             | 1      | 1        |              | Drama  | 2019 |
         | S1           | EP1             | 1      | 1        | Chernobyl    |        | 2019 |
         | S1           | EP1             | 1      | 1        | Chernobyl    | Drama  |      | 
-    @wip
+
     Escenario: S7 - Incorporar capítulos de varias series con capítulos ya existentes
       Dado que existe la serie "S1" con los capítulos "EP1" y "EP2"
       Cuando se registra varios capítulos y varias series con los siguientes datos:
-        | Codigo serie | Codigo Capítulo | Número | Temporada | Título serie | Género | Año  |
+        | Codigo Serie | Codigo Capítulo | Número | Temporada | Título Serie | Género | Año  |
         | S1           | EP1             | 1      | 1         | Chernobyl    | Drama  | 2019 |
         | S1           | EP2             | 2      | 1         | Chernobyl    |        |      |
         | S1           | EP3             | 1      | 2         | Chernobyl    |        |      |
