@@ -1,5 +1,5 @@
 # language: es
-@wip
+
 Característica: Registro y notificación de visualizaciones
   Como dueño de la plataforma
   Quiero notificar la visualización de un contenido por parte de un usuario
@@ -8,12 +8,13 @@ Característica: Registro y notificación de visualizaciones
   Antecedentes:
     Dado que existe el usuario registrado con mail "carlos@test.com", nombre "Carlos" y chat_id "123456"
 
+  @wip
   Escenario: V1 - Registrar visualización de un capítulo de miniserie exitosamente
     Dado que existe la miniserie "MS1" con título "Stranger Things" y el capítulo con código "EP2" y número 2
     Cuando se registra la visualización de "EP2" para el usuario "carlos@test.com"
     Entonces el sistema confirma el registro de la visualización
     Y se envía un mensaje notificando al usuario
-  @wip
+  
   Escenario: V2 - Registrar visualización de una película exitosamente
     Dado que existe la película con código "P1" y título "Inception"
     Cuando se registra la visualización de "P1" para el usuario "carlos@test.com"

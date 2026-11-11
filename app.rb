@@ -19,7 +19,7 @@ configure do
   set :default_content_type, :json
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
-  notificador = ENV['APP_MODE'] == NotificadorTelegram.new
+  notificador = NotificadorTelegram.new
   set :sistema,
       Sistema.new(RepositorioUsuarios.new, RepositorioPeliculas.new, RepositorioMiniseries.new,
                   RepositorioCapitulos.new, RepositorioSeries.new,
