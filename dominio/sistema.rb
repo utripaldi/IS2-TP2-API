@@ -58,7 +58,9 @@ class Sistema
     visualizacion = Visualizacion.new(usuario, contenido)
     @repositorio_visualizaciones.save(visualizacion)
     @notificador.notificar_visualizacion(usuario,
-                                         Mensajes.registro_visualizacion(usuario, contenido))
+                                         Mensajes.registro_visualizacion(
+                                           usuario, contenido, @catalogo.titulo_para(contenido)
+                                         ))
 
     visualizacion
   end

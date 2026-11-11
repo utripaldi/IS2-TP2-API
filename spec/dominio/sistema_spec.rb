@@ -184,6 +184,29 @@ describe 'Sistema' do
       .with(usuario, include('Carlos'))
   end
 
+  it 'deberia registrar una visualizacion de miniserie y notificar titulo y episodio' do
+    usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
+    miniserie = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
+    capitulo = Capitulo.new('EP2', 2)
+    miniserie.agregar_capitulo(capitulo)
+    allow(usuario_repositorio).to receive(:buscar_por_email)
+      .with('carlos@test.com')
+      .and_return(usuario)
+    allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('EP2').and_return(nil)
+    allow(capitulo_repositorio).to receive(:buscar_por_codigo).with('EP2').and_return(capitulo)
+    allow(miniserie_repositorio).to receive(:all).and_return([miniserie])
+    allow(visualizacion_repositorio).to receive(:save)
+    allow(notificador).to receive(:notificar_visualizacion)
+
+    visualizacion = sistema.registrar_visualizacion('carlos@test.com', 'EP2')
+
+    expect(visualizacion.contenido).to eq(capitulo)
+    expect(notificador).to have_received(:notificar_visualizacion)
+      .with(usuario,
+            '🎬✨ ¡Hola, Carlos! Acabás de ver el episodio 2 de Stranger Things. ' \
+            '¿Qué te pareció?')
+  end
+
   it 'deberia rechazar la visualizacion si el usuario no existe' do
     allow(usuario_repositorio).to receive(:buscar_por_email)
       .with('inexistente@test.com')

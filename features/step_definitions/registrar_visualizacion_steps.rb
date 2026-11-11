@@ -20,6 +20,8 @@ Dado(
   'que existe la miniserie {string} con título {string} ' \
   'y el capítulo con código {string} y número {int}'
 ) do |cod_ms, titulo, cod_cap, numero|
+  @mensaje_esperado =
+    "🎬✨ ¡Hola, #{@nombre}! Acabás de ver el episodio #{numero} de #{titulo}. ¿Qué te pareció?"
   miniserie = RepositorioMiniseries.new.buscar_por_codigo(cod_ms)
   unless miniserie
     miniserie = Miniserie.new(cod_ms, titulo, 'Drama', 2019)
@@ -101,6 +103,7 @@ Entonces('se envía un mensaje notificando al usuario') do
   expect(sistema.notificador.mensajes_enviados).not_to be_empty
   ultimo = sistema.notificador.ultimo_mensaje
   expect(ultimo[:chat_id]).to eq(@chat_id || '123456')
+  expect(ultimo[:mensaje]).to eq(@mensaje_esperado) if @mensaje_esperado
 end
 
 Entonces('el sistema rechaza la visualización indicando que el usuario no existe') do

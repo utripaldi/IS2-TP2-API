@@ -8,7 +8,6 @@ Característica: Registro y notificación de visualizaciones
   Antecedentes:
     Dado que existe el usuario registrado con mail "carlos@test.com", nombre "Carlos" y chat_id "123456"
 
-  @wip
   Escenario: V1 - Registrar visualización de un capítulo de miniserie exitosamente
     Dado que existe la miniserie "MS1" con título "Stranger Things" y el capítulo con código "EP2" y número 2
     Cuando se registra la visualización de "EP2" para el usuario "carlos@test.com"
