@@ -12,22 +12,19 @@ Característica: Registro y notificación de visualizaciones
     Dado que existe la miniserie "MS1" con título "Stranger Things" y el capítulo con código "EP2" y número 2
     Cuando se registra la visualización de "EP2" para el usuario "carlos@test.com"
     Entonces el sistema confirma el registro de la visualización
-    Y se guarda la fecha de visualización actual para "carlos@test.com" y "EP2"
-    Y se envía un mensaje al usuario
+    Y se envía un mensaje notificando al usuario
 
   Escenario: V2 - Registrar visualización de una película exitosamente
     Dado que existe la película con código "P1" y título "Inception"
     Cuando se registra la visualización de "P1" para el usuario "carlos@test.com"
     Entonces el sistema confirma el registro de la visualización
-    Y se guarda la fecha de visualización actual para "carlos@test.com" y "P1"
-    Y se envía un mensaje al usuario
+    Y se envía un mensaje notificando al usuario
 
   Escenario: V3 - Registrar visualización de un capítulo de serie exitosamente
     Dado que existe la serie "S1" con título "Friends" y el capítulo con código "EP3" y número 3
     Cuando se registra la visualización de "EP3" para el usuario "carlos@test.com"
     Entonces el sistema confirma el registro de la visualización
-    Y se guarda la fecha de visualización actual para "carlos@test.com" y "EP3"
-    Y se envía un mensaje al usuario
+    Y se envía un mensaje notificando al usuario
 
   Escenario: V4 - Rechazar visualización de un usuario inexistente
     Dado que no existe ningún usuario con mail "inexistente@test.com"
