@@ -33,10 +33,8 @@ class Serie < Contenido
   private
 
   def validar_temporadas(temporadas)
-    return if temporadas.is_a?(Hash) && temporadas.values.all? do |temporada|
+    temporadas.is_a?(Hash) && temporadas.values.all? do |temporada|
       temporada.is_a?(Temporada)
     end
-
-    raise DatoInvalidoError, 'La miniserie debe tener una única temporada número 1'
   end
 end
