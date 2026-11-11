@@ -1,33 +1,28 @@
 require_relative './errores'
 
 class Capitulo
-  attr_reader :codigo, :codigo_miniserie, :numero, :updated_on, :created_on
+  attr_reader :codigo, :temporada_id, :numero, :updated_on, :created_on
   attr_accessor :id
 
-  def initialize(codigo, codigo_miniserie, numero, id = nil)
+  def initialize(codigo, numero, temporada_id = nil, id = nil)
     @codigo = codigo
     @numero = Integer(numero, exception: false)
-    @codigo_miniserie = codigo_miniserie
+    @temporada_id = temporada_id
     @id = id
 
     validar_parametros
   end
 
   def validar_codigo(codigo)
-    raise DatoInvalidoError if codigo.nil? || codigo.strip.empty?
-  end
-
-  def validar_codigo_miniserie(codigo_miniserie)
-    raise DatoInvalidoError if codigo_miniserie.nil? || codigo_miniserie.strip.empty?
+    raise DatoInvalidoError unless codigo.is_a?(String) && !codigo.strip.empty?
   end
 
   def validar_numero(numero)
-    raise DatoInvalidoError if numero.nil? || !numero.is_a?(Integer)
+    raise DatoInvalidoError unless numero.is_a?(Integer) && numero.positive?
   end
 
   def validar_parametros
     validar_codigo(@codigo)
-    validar_codigo_miniserie(@codigo_miniserie)
     validar_numero(@numero)
   end
 end

@@ -35,7 +35,7 @@ def guardar_miniserie_con_capitulo(cod_miniserie, datos_miniserie, datos_capitul
     datos_miniserie[:genero],
     datos_miniserie[:anio]
   )
-  capitulo = Capitulo.new(datos_capitulo[:codigo], cod_miniserie, datos_capitulo[:numero])
+  capitulo = Capitulo.new(datos_capitulo[:codigo], datos_capitulo[:numero])
   miniserie.agregar_capitulo(capitulo)
 
   RepositorioMiniseries.new.save(miniserie)

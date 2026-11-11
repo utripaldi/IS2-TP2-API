@@ -21,8 +21,8 @@ describe RepositorioMiniseries do
 
   it 'deberia recuperar la miniserie con capitulos' do
     miniserie = Miniserie.new('MS1', 'Chernobyl', 'Drama', 1999)
-    capitulo1 = Capitulo.new('C1', 'MS1', 1)
-    capitulo2 = Capitulo.new('C2', 'MS1', 2)
+    capitulo1 = Capitulo.new('C1', 1)
+    capitulo2 = Capitulo.new('C2', 2)
     miniserie.agregar_capitulo(capitulo1)
     miniserie.agregar_capitulo(capitulo2)
     repositorio.save(miniserie)

@@ -143,9 +143,9 @@ describe 'Sistema' do
 
   it 'deberia devolver todas las miniseries' do
     miniserie1 = Miniserie.new('M1', 'Titanic', 'Drama', 2000)
-    miniserie1.agregar_capitulo(Capitulo.new('C1', 'M1', 1))
+    miniserie1.agregar_capitulo(Capitulo.new('C1', 1))
     miniserie2 = Miniserie.new('M2', 'Inception', 'Drama', 2010)
-    miniserie2.agregar_capitulo(Capitulo.new('C2', 'M2', 1))
+    miniserie2.agregar_capitulo(Capitulo.new('C2', 1))
     allow(miniserie_repositorio).to receive(:all).and_return([miniserie1, miniserie2])
     miniseries_recuperadas = sistema.miniseries
     expect(miniseries_recuperadas).to contain_exactly(miniserie1, miniserie2)

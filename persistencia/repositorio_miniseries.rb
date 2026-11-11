@@ -1,5 +1,5 @@
 require_relative './abstract_repository'
-require_relative './repositorio_capitulos'
+require_relative './repositorio_temporadas'
 
 class RepositorioMiniseries < AbstractRepository
   self.table_name = :miniseries
@@ -7,7 +7,7 @@ class RepositorioMiniseries < AbstractRepository
 
   def save(miniserie)
     super
-    guardar_capitulos(miniserie)
+    guardar_temporada(miniserie)
     miniserie
   end
 
@@ -26,7 +26,10 @@ class RepositorioMiniseries < AbstractRepository
       a_hash[:anio],
       a_hash[:id]
     )
-    cargar_capitulos(miniserie)
+    temporada = RepositorioTemporadas.new
+                                     .buscar_por_contenido('Miniserie', a_hash[:id])
+                                     .first
+    miniserie.temporada = temporada unless temporada.nil?
     miniserie
   end
 
@@ -41,18 +44,8 @@ class RepositorioMiniseries < AbstractRepository
 
   private
 
-  def cargar_capitulos(miniserie)
-    repositorio_capitulos = RepositorioCapitulos.new
-    capitulos = repositorio_capitulos.buscar_por_miniserie_id(miniserie.id, miniserie.codigo)
-    capitulos.each do |capitulo|
-      miniserie.agregar_capitulo(capitulo)
-    end
-  end
-
-  def guardar_capitulos(miniserie)
-    repositorio_capitulos = RepositorioCapitulos.new
-    miniserie.capitulos.each_value do |capitulo|
-      repositorio_capitulos.save(capitulo)
-    end
+  def guardar_temporada(miniserie)
+    repositorio_temporadas = RepositorioTemporadas.new
+    repositorio_temporadas.save(miniserie.temporada, contenido: miniserie)
   end
 end
