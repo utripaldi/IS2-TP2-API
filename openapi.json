@@ -35,6 +35,10 @@
         {
             "name": "miniseries",
             "description": "Operaciones sobre las miniseries y sus capítulos del catálogo"
+        },
+        {
+            "name": "series",
+            "description": "Operaciones sobre las series y sus temporadas/capítulos del catálogo"
         }
     ],
     "paths": {
@@ -317,6 +321,90 @@
                     "miniseries"
                 ]
             }
+        },
+        "/series": {
+            "post": {
+                "summary": "Incorporar capítulos de series al catálogo",
+                "description": "Incorpora un capítulo individual o un lote de capítulos de series estructurados por temporadas al catálogo. Si la serie no existe, se crea con los datos indicados.",
+                "parameters": [],
+                "operationId": "Incorporar capítulos de series",
+                "tags": [
+                    "series"
+                ],
+                "requestBody": {
+                    "description": "Capítulo o lote de capítulos de series a incorporar",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestCrearCapitulosSerie"
+                            },
+                            "examples": {
+                                "capituloIndividual": {
+                                    "summary": "Capítulo individual",
+                                    "value": {
+                                        "codigo_serie": "S1",
+                                        "codigo_capitulo": "EP1",
+                                        "numero": 1,
+                                        "temporada": 1,
+                                        "titulo": "Stranger Things",
+                                        "genero": "Ficción",
+                                        "anio": 2016
+                                    }
+                                },
+                                "loteCapitulos": {
+                                    "summary": "Lote de capítulos",
+                                    "value": [
+                                        {
+                                            "codigo_serie": "S1",
+                                            "codigo_capitulo": "EP1",
+                                            "numero": 1,
+                                            "temporada": 1,
+                                            "titulo": "Chernobyl",
+                                            "genero": "Drama",
+                                            "anio": 2019
+                                        },
+                                        {
+                                            "codigo_serie": "S1",
+                                            "codigo_capitulo": "EP2",
+                                            "numero": 2,
+                                            "temporada": 1
+                                        },
+                                        {
+                                            "codigo_serie": "S1",
+                                            "codigo_capitulo": "EP3",
+                                            "numero": 1,
+                                            "temporada": 2
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Capítulos de series incorporados exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response201CrearCapitulosSerie"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "No se pudieron cargar las series (datos inválidos o todos los capítulos duplicados)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response400ErrorSeries"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -589,6 +677,84 @@
                             "type": "integer",
                             "example": 2019
                         }
+                    }
+                }
+            },
+            "CapituloSerie": {
+                "type": "object",
+                "description": "Datos de un capítulo de serie. titulo, genero y anio son obligatorios cuando la serie no existe.",
+                "properties": {
+                    "codigo_serie": {
+                        "type": "string",
+                        "example": "S1"
+                    },
+                    "codigo_capitulo": {
+                        "type": "string",
+                        "example": "EP1"
+                    },
+                    "numero": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "temporada": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "titulo": {
+                        "type": "string",
+                        "example": "Stranger Things"
+                    },
+                    "genero": {
+                        "type": "string",
+                        "example": "Ficción"
+                    },
+                    "anio": {
+                        "type": "integer",
+                        "example": 2016
+                    }
+                },
+                "required": [
+                    "codigo_serie",
+                    "codigo_capitulo",
+                    "numero",
+                    "temporada"
+                ]
+            },
+            "RequestCrearCapitulosSerie": {
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/CapituloSerie",
+                        "title": "Capítulo individual"
+                    },
+                    {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CapituloSerie"
+                        },
+                        "title": "Lote de capítulos"
+                    }
+                ]
+            },
+            "Response201CrearCapitulosSerie": {
+                "type": "object",
+                "properties": {
+                    "cargadas": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "EP1"
+                        ]
+                    }
+                }
+            },
+            "Response400ErrorSeries": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "No se pudieron cargar las series"
                     }
                 }
             }
