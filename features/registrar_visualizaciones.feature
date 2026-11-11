@@ -26,20 +26,17 @@ Característica: Registro y notificación de visualizaciones
     Entonces el sistema confirma el registro de la visualización
     Y se envía un mensaje notificando al usuario
 
-  @wip
   Escenario: V4 - Rechazar visualización de un usuario inexistente
     Dado que no existe ningún usuario con mail "inexistente@test.com"
     Y existe la película con código "P1"
     Cuando se intenta registrar la visualización de "P1" para el usuario "inexistente@test.com"
     Entonces el sistema rechaza la visualización indicando que el usuario no existe
 
-  @wip
   Escenario: V5 - Rechazar visualización de un contenido inexistente
     Dado que no existe ningún contenido con código "CODIGO_INEXISTENTE"
     Cuando se intenta registrar la visualización de "CODIGO_INEXISTENTE" para el usuario "carlos@test.com"
     Entonces el sistema rechaza la visualización indicando que el contenido no existe
 
-  @wip
   Escenario: V6 - Rechazar visualización con parámetros faltantes
     Cuando se intenta registrar una visualización con los siguientes datos:
       | Email           | Código Contenido |

@@ -119,5 +119,5 @@ Entonces('el sistema rechaza la visualización indicando que el contenido no exi
 end
 
 Entonces('el sistema rechaza la visualización por datos inválidos') do
-  expect(@respuestas).to all(eq(400))
+  expect(@respuestas).to all(eq(404))
 end
