@@ -1,6 +1,5 @@
 require_relative './catalogo'
-require_relative './mensajes'
-require_relative './visualizacion'
+require_relative './gestor_visualizaciones'
 
 class Sistema
   attr_reader :notificador
@@ -17,6 +16,10 @@ class Sistema
     @notificador = notificador
     @catalogo = Catalogo.new(repositorio_peliculas, repositorio_capitulos, repositorio_miniseries,
                              repositorio_series)
+    @gestor_visualizaciones = GestorVisualizaciones.new(
+      repositorio_usuarios, repositorio_peliculas, repositorio_miniseries,
+      repositorio_series, repositorio_visualizaciones, notificador
+    )
   end
 
   def reset
@@ -49,20 +52,7 @@ class Sistema
   end
 
   def registrar_visualizacion(email, codigo_contenido)
-    usuario = @repositorio_usuarios.buscar_por_email(email)
-    raise UsuarioInexistenteError unless usuario
-
-    contenido = @catalogo.buscar_por_codigo(codigo_contenido)
-    raise ContenidoInexistenteError unless contenido
-
-    visualizacion = Visualizacion.new(usuario, contenido)
-    @repositorio_visualizaciones.save(visualizacion)
-    @notificador.notificar_visualizacion(usuario,
-                                         Mensajes.registro_visualizacion(
-                                           usuario, contenido, @catalogo.titulo_para(contenido)
-                                         ))
-
-    visualizacion
+    @gestor_visualizaciones.registrar(email, codigo_contenido)
   end
 
   def buscar_usuario_por_chat_id(chat_id)

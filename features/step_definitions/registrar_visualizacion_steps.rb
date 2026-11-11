@@ -21,7 +21,8 @@ Dado(
   'y el capítulo con código {string} y número {int}'
 ) do |cod_ms, titulo, cod_cap, numero|
   @mensaje_esperado =
-    "🎬✨ ¡Hola, #{@nombre}! Acabás de ver el episodio #{numero} de #{titulo}. ¿Qué te pareció?"
+    "🎬✨ ¡Hola, #{@nombre}! Acabás de ver el episodio #{numero} de #{titulo}. " \
+    '¿Qué te pareció?'
   miniserie = RepositorioMiniseries.new.buscar_por_codigo(cod_ms)
   unless miniserie
     miniserie = Miniserie.new(cod_ms, titulo, 'Drama', 2019)
@@ -47,6 +48,9 @@ Dado(
   'que existe la serie {string} con título {string} ' \
   'y el capítulo con código {string} y número {int}'
 ) do |cod_serie, titulo, cod_cap, numero|
+  @mensaje_esperado =
+    "🎬✨ ¡Hola, #{@nombre}! Acabás de ver el capítulo #{numero} " \
+    "de la temporada 1 de #{titulo}. ¿Qué te pareció?"
   serie = RepositorioSeries.new.buscar_por_codigo(cod_serie)
   unless serie
     serie = Serie.new(cod_serie, titulo, 'Comedia', 2000)

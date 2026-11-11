@@ -207,6 +207,29 @@ describe 'Sistema' do
             '¿Qué te pareció?')
   end
 
+  it 'deberia registrar una visualizacion de serie y notificar titulo y episodio' do
+    usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
+    serie = Serie.new('S1', 'Friends', 'Comedia', 2000)
+    capitulo = Capitulo.new('EP3', 3)
+    serie.agregar_capitulo(capitulo, 1)
+    allow(usuario_repositorio).to receive(:buscar_por_email)
+      .with('carlos@test.com')
+      .and_return(usuario)
+    allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('EP3').and_return(nil)
+    allow(capitulo_repositorio).to receive(:buscar_por_codigo).with('EP3').and_return(capitulo)
+    allow(miniserie_repositorio).to receive(:all).and_return([])
+    allow(serie_repositorio).to receive(:all).and_return([serie])
+    allow(visualizacion_repositorio).to receive(:save)
+    allow(notificador).to receive(:notificar_visualizacion)
+
+    visualizacion = sistema.registrar_visualizacion('carlos@test.com', 'EP3')
+
+    expect(visualizacion.contenido).to eq(capitulo)
+    expect(notificador).to have_received(:notificar_visualizacion)
+      .with(usuario, '🎬✨ ¡Hola, Carlos! Acabás de ver el capítulo 3 de la temporada 1 ' \
+                     'de Friends. ¿Qué te pareció?')
+  end
+
   it 'deberia rechazar la visualizacion si el usuario no existe' do
     allow(usuario_repositorio).to receive(:buscar_por_email)
       .with('inexistente@test.com')
@@ -223,7 +246,8 @@ describe 'Sistema' do
       .with('carlos@test.com')
       .and_return(usuario)
     allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('X').and_return(nil)
-    allow(capitulo_repositorio).to receive(:buscar_por_codigo).with('X').and_return(nil)
+    allow(miniserie_repositorio).to receive(:all).and_return([])
+    allow(serie_repositorio).to receive(:all).and_return([])
 
     expect do
       sistema.registrar_visualizacion('carlos@test.com', 'X')

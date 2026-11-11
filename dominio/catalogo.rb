@@ -9,20 +9,6 @@ class Catalogo
     @repositorio_series = repositorio_series
   end
 
-  def buscar_por_codigo(codigo)
-    @repositorio_peliculas.buscar_por_codigo(codigo) ||
-      @repositorio_capitulos.buscar_por_codigo(codigo)
-  end
-
-  def titulo_para(contenido)
-    return contenido.titulo if contenido.respond_to?(:titulo)
-
-    miniserie = @repositorio_miniseries.all.find do |item|
-      item.capitulos.key?(contenido.codigo)
-    end
-    miniserie&.titulo
-  end
-
   def agregar_peliculas(lista_peliculas)
     cargadas = []
 

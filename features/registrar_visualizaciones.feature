@@ -20,7 +20,6 @@ Característica: Registro y notificación de visualizaciones
     Entonces el sistema confirma el registro de la visualización
     Y se envía un mensaje notificando al usuario
 
-  @wip
   Escenario: V3 - Registrar visualización de un capítulo de serie exitosamente
     Dado que existe la serie "S1" con título "Friends" y el capítulo con código "EP3" y número 3
     Cuando se registra la visualización de "EP3" para el usuario "carlos@test.com"
