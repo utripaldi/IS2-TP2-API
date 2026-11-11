@@ -120,7 +120,7 @@ Característica: Gestión del catálogo de contenidos
   Regla: Incorporar series
     Escenario: S1 - Incorporar un capítulo a una serie inexistente
       Dado que la serie con codigo "S1" no existe en el catálogo 
-      Cuando se registra un capítulo con los siguientes datos:
+      Cuando se registra un capítulo de serie con los siguientes datos:
         | Codigo Serie | Codigo Capítulo | Número | Temporada | Título Serie    | Género  | Año  |
         | S1           | EP1             | 1      | 1         | Stranger Things | Ficción | 2016 |
       Entonces se crea el capítulo "1" con codigo "EP1" asociado a la temporada "1" para la serie con codigo "S1", titulo "Stranger Things", genero "Ficción" y año "2016"
@@ -128,14 +128,14 @@ Característica: Gestión del catálogo de contenidos
     Escenario: S2 - Incorporar un capítulo a una serie existente
       Dado que existe la serie "S1" en el catálogo
       Y el capítulo con codigo "EP2" no existe
-      Cuando se registra un capítulo con los siguientes datos:
+      Cuando se registra un capítulo de serie con los siguientes datos:
         | Codigo Serie | Codigo Capítulo | Número | Temporada |
         | S1           | EP2             | 2      | 1         |
       Entonces se crea el capítulo "2" con codigo "EP2" asociado a la temporada "1" para la serie con codigo "S1"
 
     Escenario: S3 - Rechazar un capítulo con codigo duplicado
       Dado que ya existe el capítulo con codigo "EP1" en la serie "S1"
-      Cuando se intenta registrar un capítulo con el codigo "EP1"
+      Cuando se intenta registrar un capítulo de serie con el codigo "EP1"
       Entonces el sistema rechaza la incorporación
 
     Escenario: S4 - Incorporar capítulos de varias series
@@ -152,14 +152,14 @@ Característica: Gestión del catálogo de contenidos
 
     Escenario: S5 - Incorporar un capítulo de una serie inexistente con falta de parámetros de serie
       Dado que la serie con codigo "S1" no existe en el catálogo
-      Cuando se registra un capítulo con los siguientes datos:
+      Cuando se registra un capítulo de serie con los siguientes datos:
         | Codigo Serie | Codigo Capítulo | Número | Temporada |
         | S1           | EP1             | 1      | 1         |
       Entonces el sistema rechaza la incorporación
 
     Escenario: S6 - Incorporar un capítulo de una serie con datos faltantes
       Dado que la serie con codigo <Codigo serie> no existe en el catálogo
-      Cuando se registra un capítulo con los siguientes datos:
+      Cuando se registra un capítulo de serie con los siguientes datos:
         | Codigo serie   | Codigo Capítulo   | Número   | Temporada  | Título serie   | Género   | Año    |
         | <Codigo serie> | <Codigo Capítulo> | <Número> | <Temporada>| <Título serie> | <Género> | <Año>  |
       Entonces el sistema rechaza la incorporación
@@ -183,5 +183,5 @@ Característica: Gestión del catálogo de contenidos
         | S1           | EP3             | 1      | 2         | Chernobyl    |        |      |
         | S2           | EP4             | 1      | 1         | Dark         | Drama  | 2019 |
         | S2           | EP5             | 2      | 2         | Dark         |        |      |
-      Entonces el sistema agrega a la serie "S1" los capítulos "EP3"
+      Entonces se crea el capítulo "1" con codigo "EP3" asociado a la temporada "2" para la serie con codigo "S1"
       Y el sistema crea la serie "S2" con "2" capítulos
