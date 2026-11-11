@@ -39,6 +39,10 @@
         {
             "name": "series",
             "description": "Operaciones sobre las series y sus temporadas/capítulos del catálogo"
+        },
+        {
+            "name": "visualizaciones",
+            "description": "Operaciones para registrar y notificar visualizaciones de contenidos"
         }
     ],
     "paths": {
@@ -405,6 +409,84 @@
                     }
                 }
             }
+        },
+        "/visualizaciones": {
+            "post": {
+                "summary": "Registrar una visualización",
+                "description": "Registra que un usuario visualizó una película o un capítulo y envía la notificación correspondiente. El usuario debe estar registrado y la película o el capítulo debe existir en el catálogo.",
+                "parameters": [],
+                "operationId": "Registrar visualización",
+                "tags": [
+                    "visualizaciones"
+                ],
+                "requestBody": {
+                    "description": "Email de un usuario registrado y código de una película o capítulo existente",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestRegistrarVisualizacion"
+                            },
+                            "examples": {
+                                "pelicula": {
+                                    "summary": "Visualización de una película",
+                                    "value": {
+                                        "email": "carlos@test.com",
+                                        "codigo": "P1"
+                                    }
+                                },
+                                "miniserie": {
+                                    "summary": "Visualización de un capítulo de miniserie",
+                                    "value": {
+                                        "email": "carlos@test.com",
+                                        "codigo": "EP2"
+                                    }
+                                },
+                                "serie": {
+                                    "summary": "Visualización de un capítulo de serie",
+                                    "value": {
+                                        "email": "carlos@test.com",
+                                        "codigo": "EP3"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Visualización registrada y notificación procesada exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response201RegistrarVisualizacion"
+                                },
+                                "example": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Datos inválidos o incompletos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response400ErrorVisualizacion"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No existe un usuario registrado con ese email o no existe una película o capítulo con ese código",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response404ErrorVisualizacion"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -755,6 +837,48 @@
                     "error": {
                         "type": "string",
                         "example": "No se pudieron cargar las series"
+                    }
+                }
+            },
+            "RequestRegistrarVisualizacion": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "description": "Email de un usuario previamente registrado",
+                        "example": "carlos@test.com"
+                    },
+                    "codigo": {
+                        "type": "string",
+                        "description": "Código de una película o de un capítulo de miniserie o serie existente en el catálogo",
+                        "example": "EP3"
+                    }
+                },
+                "required": [
+                    "email",
+                    "codigo"
+                ]
+            },
+            "Response201RegistrarVisualizacion": {
+                "type": "object",
+                "additionalProperties": false
+            },
+            "Response400ErrorVisualizacion": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "No se pudo cargar la visualización"
+                    }
+                }
+            },
+            "Response404ErrorVisualizacion": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "No se encontró el usuario o el contenido"
                     }
                 }
             }
