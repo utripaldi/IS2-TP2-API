@@ -1,5 +1,5 @@
 # language: es
-Característica: Novedades del catálogo
+Característica: Novedades recomendadas del catálogo
 
   Como usuario
   Quiero pedir las novedades
@@ -8,158 +8,182 @@ Característica: Novedades del catálogo
   @wip
   Escenario: N1 - Pedir las novedades con el catálogo vacío
     Dado que el catálogo no contiene contenidos
-    Cuando se piden las novedades
+    Cuando se piden las "5" novedades
     Entonces se obtiene una lista vacía
 
   @wip
   Escenario: N2 - Pedir las novedades con menos de 5 contenidos en el catálogo
-    Dado que se incorporan las siguientes películas en el catálogo en sus respectivas fechas:
-      | Codigo | Título    | Fecha      |
-      | P1     | Inception | 2026-01-01 |
-      | P2     | Matrix    | 2026-02-01 |
-    Cuando se piden las novedades
-    Entonces se obtienen los siguientes contenidos, en ese orden:
-      | Codigo | Título    |
-      | P2     | Matrix    |
-      | P1     | Inception |
+    Dado que se cargaron las películas:
+      | Código | Título    | Año  | Fecha y hora     |
+      | P1     | Inception | 2010 | 2026-01-01 10:00 |
+      | P2     | Matrix    | 1999 | 2026-01-02 13:00 |
+      | P3     | Titanic   | 1997 | 2026-01-02 18:00 |
+    Cuando se piden las "5" novedades
+    Entonces se obtienen las siguientes novedades:
+      | Orden | Código | Título    | Año  |
+      | 1     | P3     | Titanic   | 1997 |
+      | 2     | P2     | Matrix    | 1999 |
+      | 3     | P1     | Inception | 2010 |
 
   @wip
   Escenario: N3 - Pedir las novedades con más de 5 contenidos en el catálogo
-    Dado que se incorporan las siguientes películas en el catálogo en sus respectivas fechas:
-      | Codigo | Título    | Fecha      |
-      | P1     | Inception | 2026-01-01 |
-      | P2     | Matrix    | 2026-02-01 |
-      | P3     | Titanic   | 2026-03-01 |
-      | P4     | Coco      | 2026-04-01 |
-      | P5     | Up        | 2026-05-01 |
-      | P6     | Alien     | 2026-06-01 |
-    Cuando se piden las novedades
-    Entonces se obtienen los siguientes contenidos, en ese orden:
-      | Codigo | Título  |
-      | P6     | Alien   |
-      | P5     | Up      |
-      | P4     | Coco    |
-      | P3     | Titanic |
-      | P2     | Matrix  |
+    Dado que se cargaron las películas:
+      | Código | Título    | Año  | Fecha y hora     |
+      | P1     | Inception | 2010 | 2026-01-01 10:00 |
+      | P2     | Matrix    | 1999 | 2026-01-02 10:00 |
+      | P3     | Titanic   | 1997 | 2026-01-03 10:00 |
+      | P4     | Coco      | 2017 | 2026-01-04 10:00 |
+      | P5     | Up        | 2009 | 2026-01-05 10:00 |
+      | P6     | Alien     | 1979 | 2026-01-06 10:00 |
+    Cuando se piden las "5" novedades
+    Entonces se obtienen las siguientes novedades:
+      | Orden | Código | Título  | Año  |
+      | 1     | P6     | Alien   | 1979 |
+      | 2     | P5     | Up      | 2009 |
+      | 3     | P4     | Coco    | 2017 |
+      | 4     | P3     | Titanic | 1997 |
+      | 5     | P2     | Matrix  | 1999 |
 
   @wip
   Escenario: N4 - Una serie con un capítulo nuevo aparece entre las novedades
-    Dado que se incorpora la siguiente serie en el catálogo en su respectiva fecha:
-      | Codigo | Título          | Fecha      |
-      | S1     | Stranger Things | 2026-01-01 |
-    Y que se incorporan las siguientes películas en el catálogo en sus respectivas fechas:
-      | Codigo | Título    | Fecha      |
-      | P1     | Inception | 2026-02-01 |
-      | P2     | Matrix    | 2026-02-01 |
-      | P3     | Titanic   | 2026-02-01 |
-      | P4     | Coco      | 2026-02-01 |
-      | P5     | Up        | 2026-02-01 |
-      | P6     | Alien     | 2026-02-01 |
-    Y que se registran los siguientes capítulos en el catálogo en sus respectivas fechas:
-      | Codigo Serie | Codigo Capítulo | Fecha      |
-      | S1           | EP2             | 2026-06-01 |
-    Cuando se piden las novedades
-    Entonces el contenido con codigo "S1" y titulo "Stranger Things" aparece entre las novedades
+    Dado que se registró el capítulo de una serie:
+      | Código serie | Código capítulo | Título serie    | Año  | Fecha y hora     |
+      | S1           | EP1             | Stranger Things | 2016 | 2026-01-01 12:00 |
+    Y se cargaron las películas:
+      | Código | Título    | Año  | Fecha y hora     |
+      | P1     | Inception | 2010 | 2026-02-01 09:00 |
+      | P2     | Matrix    | 1999 | 2026-02-01 10:00 |
+      | P3     | Titanic   | 1997 | 2026-02-01 11:00 |
+      | P4     | Coco      | 2017 | 2026-02-01 12:00 |
+      | P5     | Up        | 2009 | 2026-02-01 13:00 |
+      | P6     | Alien     | 1979 | 2026-02-01 14:00 |
+    Y se registró el capítulo de una serie:
+      | Código serie | Código capítulo | Fecha y hora     |
+      | S1           | EP2             | 2026-06-01 12:00 |
+    Cuando se piden las "5" novedades
+    Entonces se obtienen las siguientes novedades:
+      | Orden | Código | Título          | Año  |
+      | 1     | S1     | Stranger Things | 2016 |
+      | 2     | P6     | Alien           | 1979 |
+      | 3     | P5     | Up              | 2009 |
+      | 4     | P4     | Coco            | 2017 |
+      | 5     | P3     | Titanic         | 1997 |
 
   @wip
   Escenario: N5 - Una miniserie con un capítulo nuevo aparece entre las novedades
-    Dado que se incorpora la siguiente miniserie en el catálogo en su respectiva fecha:
-      | Codigo | Título    | Fecha      |
-      | MS1    | Chernobyl | 2026-01-01 |
-    Y que se incorporan las siguientes películas en el catálogo en sus respectivas fechas:
-      | Codigo | Título    | Fecha      |
-      | P1     | Inception | 2026-02-01 |
-      | P2     | Matrix    | 2026-02-01 |
-      | P3     | Titanic   | 2026-02-01 |
-      | P4     | Coco      | 2026-02-01 |
-      | P5     | Up        | 2026-02-01 |
-      | P6     | Alien     | 2026-02-01 |
-    Y que se registran los siguientes capítulos en el catálogo en sus respectivas fechas:
-      | Codigo Miniserie | Codigo Capítulo | Fecha      |
-      | MS1              | EP2             | 2026-06-01 |
-    Cuando se piden las novedades
-    Entonces el contenido con codigo "MS1" y titulo "Chernobyl" aparece entre las novedades
+    Dado que se registró el capítulo de una miniserie:
+      | Código miniserie | Código capítulo | Título miniserie | Año  | Fecha y hora     |
+      | MS1              | EP1             | Chernobyl        | 2019 | 2026-01-01 12:00 |
+    Y se cargaron las películas:
+      | Código | Título    | Año  | Fecha y hora     |
+      | P1     | Inception | 2010 | 2026-03-01 09:00 |
+      | P2     | Matrix    | 1999 | 2026-03-01 10:00 |
+      | P3     | Titanic   | 1997 | 2026-03-01 11:00 |
+      | P4     | Coco      | 2017 | 2026-03-01 12:00 |
+      | P5     | Up        | 2009 | 2026-03-01 13:00 |
+      | P6     | Alien     | 1979 | 2026-03-01 14:00 |
+    Y se registró el capítulo de una miniserie:
+      | Código miniserie | Código capítulo | Fecha y hora     |
+      | MS1              | EP2             | 2026-07-01 12:00 |
+    Cuando se piden las "5" novedades
+    Entonces se obtienen las siguientes novedades:
+      | Orden | Código | Título    | Año  |
+      | 1     | MS1    | Chernobyl | 2019 |
+      | 2     | P6     | Alien     | 1979 |
+      | 3     | P5     | Up        | 2009 |
+      | 4     | P4     | Coco      | 2017 |
+      | 5     | P3     | Titanic   | 1997 |
 
   @wip
   Escenario: N6 - Una serie con varios capítulos nuevos aparece una sola vez
-    Dado que se incorpora la siguiente serie en el catálogo en su respectiva fecha:
-      | Codigo | Título          | Fecha      |
-      | S1     | Stranger Things | 2026-01-01 |
-    Y que se incorporan las siguientes películas en el catálogo en sus respectivas fechas:
-      | Codigo | Título    | Fecha      |
-      | P1     | Inception | 2026-02-01 |
-      | P2     | Matrix    | 2026-02-01 |
-      | P3     | Titanic   | 2026-02-01 |
-      | P4     | Coco      | 2026-02-01 |
-      | P5     | Up        | 2026-02-01 |
-      | P6     | Alien     | 2026-02-01 |
-    Y que se registran los siguientes capítulos en el catálogo en sus respectivas fechas:
-      | Codigo Serie | Codigo Capítulo | Fecha      |
-      | S1           | EP2             | 2026-06-01 |
-      | S1           | EP3             | 2026-06-01 |
-    Cuando se piden las novedades
-    Entonces el contenido con codigo "S1" y titulo "Stranger Things" aparece entre las novedades una sola vez
+    Dado que se registró el capítulo de una serie:
+      | Código serie | Código capítulo | Título serie    | Año  | Fecha y hora     |
+      | S1           | EP1             | Stranger Things | 2016 | 2026-01-01 12:00 |
+    Y se cargaron las películas:
+      | Código | Título    | Año  | Fecha y hora     |
+      | P1     | Inception | 2010 | 2026-02-01 09:00 |
+      | P2     | Matrix    | 1999 | 2026-02-01 10:00 |
+      | P3     | Titanic   | 1997 | 2026-02-01 11:00 |
+      | P4     | Coco      | 2017 | 2026-02-01 12:00 |
+      | P5     | Up        | 2009 | 2026-02-01 13:00 |
+      | P6     | Alien     | 1979 | 2026-02-01 14:00 |
+    Y se registraron los capítulos de una serie:
+      | Código serie | Código capítulo | Fecha y hora     |
+      | S1           | EP2             | 2026-06-01 10:00 |
+      | S1           | EP3             | 2026-06-02 15:00 |
+    Cuando se piden las "5" novedades
+    Entonces se obtienen las siguientes novedades:
+      | Orden | Código | Título          | Año  |
+      | 1     | S1     | Stranger Things | 2016 |
+      | 2     | P6     | Alien           | 1979 |
+      | 3     | P5     | Up              | 2009 |
+      | 4     | P4     | Coco            | 2017 |
+      | 5     | P3     | Titanic         | 1997 |
 
   @wip
   Escenario: N7 - Una miniserie con varios capítulos nuevos aparece una sola vez
-    Dado que se incorpora la siguiente miniserie en el catálogo en su respectiva fecha:
-      | Codigo | Título    | Fecha      |
-      | MS1    | Chernobyl | 2026-01-01 |
-    Y que se incorporan las siguientes películas en el catálogo en sus respectivas fechas:
-      | Codigo | Título    | Fecha      |
-      | P1     | Inception | 2026-02-01 |
-      | P2     | Matrix    | 2026-02-01 |
-      | P3     | Titanic   | 2026-02-01 |
-      | P4     | Coco      | 2026-02-01 |
-      | P5     | Up        | 2026-02-01 |
-      | P6     | Alien     | 2026-02-01 |
-    Y que se registran los siguientes capítulos en el catálogo en sus respectivas fechas:
-      | Codigo Miniserie | Codigo Capítulo | Fecha      |
-      | MS1              | EP2             | 2026-06-01 |
-      | MS1              | EP3             | 2026-06-01 |
-    Cuando se piden las novedades
-    Entonces el contenido con codigo "MS1" y titulo "Chernobyl" aparece entre las novedades una sola vez
+    Dado que se registró el capítulo de una miniserie:
+      | Código miniserie | Código capítulo | Título miniserie | Año  | Fecha y hora     |
+      | MS1              | EP1             | Chernobyl        | 2019 | 2026-01-01 12:00 |
+    Y se cargaron las películas:
+      | Código | Título    | Año  | Fecha y hora     |
+      | P1     | Inception | 2010 | 2026-03-01 09:00 |
+      | P2     | Matrix    | 1999 | 2026-03-01 10:00 |
+      | P3     | Titanic   | 1997 | 2026-03-01 11:00 |
+      | P4     | Coco      | 2017 | 2026-03-01 12:00 |
+      | P5     | Up        | 2009 | 2026-03-01 13:00 |
+      | P6     | Alien     | 1979 | 2026-03-01 14:00 |
+    Y se registraron los capítulos de una miniserie:
+      | Código miniserie | Código capítulo | Fecha y hora     |
+      | MS1              | EP2             | 2026-07-01 10:00 |
+      | MS1              | EP3             | 2026-07-02 15:00 |
+    Cuando se piden las "5" novedades
+    Entonces se obtienen las siguientes novedades:
+      | Orden | Código | Título    | Año  |
+      | 1     | MS1    | Chernobyl | 2019 |
+      | 2     | P6     | Alien     | 1979 |
+      | 3     | P5     | Up        | 2009 |
+      | 4     | P4     | Coco      | 2017 |
+      | 5     | P3     | Titanic   | 1997 |
 
   @wip
-  Escenario: N8 - Una serie sin capítulos nuevos no aparece entre las novedades
-    Dado que se incorpora la siguiente serie en el catálogo en su respectiva fecha, sin capítulos nuevos:
-      | Codigo | Título          | Fecha      |
-      | S1     | Stranger Things | 2026-01-01 |
-    Y que se incorporan las siguientes películas en el catálogo en sus respectivas fechas:
-      | Codigo | Título    | Fecha      |
-      | P1     | Inception | 2026-02-01 |
-      | P2     | Matrix    | 2026-03-01 |
-      | P3     | Titanic   | 2026-04-01 |
-      | P4     | Coco      | 2026-05-01 |
-      | P5     | Up        | 2026-06-01 |
-    Cuando se piden las novedades
-    Entonces el contenido con codigo "S1" y titulo "Stranger Things" no aparece entre las novedades
-    Y se obtienen los siguientes contenidos, en ese orden:
-      | Codigo | Título    |
-      | P5     | Up        |
-      | P4     | Coco      |
-      | P3     | Titanic   |
-      | P2     | Matrix    |
-      | P1     | Inception |
+  Escenario: N8 - Una serie con su último capítulo antiguo no aparece entre las novedades
+    Dado que se registró el capítulo de una serie:
+      | Código serie | Código capítulo | Título serie    | Año  | Fecha y hora     |
+      | S1           | EP1             | Stranger Things | 2016 | 2026-01-01 12:00 |
+    Y se cargaron las películas:
+      | Código | Título    | Año  | Fecha y hora     |
+      | P1     | Inception | 2010 | 2026-02-01 10:00 |
+      | P2     | Matrix    | 1999 | 2026-03-01 10:00 |
+      | P3     | Titanic   | 1997 | 2026-04-01 10:00 |
+      | P4     | Coco      | 2017 | 2026-05-01 10:00 |
+      | P5     | Up        | 2009 | 2026-06-01 10:00 |
+    Cuando se piden las "5" novedades
+    Entonces se obtienen las siguientes novedades:
+      | Orden | Código | Título    | Año  |
+      | 1     | P5     | Up        | 2009 |
+      | 2     | P4     | Coco      | 2017 |
+      | 3     | P3     | Titanic   | 1997 |
+      | 4     | P2     | Matrix    | 1999 |
+      | 5     | P1     | Inception | 2010 |
 
   @wip
-  Escenario: N9 - Una miniserie sin capítulos nuevos no aparece entre las novedades
-    Dado que se incorpora la siguiente miniserie en el catálogo en su respectiva fecha, sin capítulos nuevos:
-      | Codigo | Título    | Fecha      |
-      | MS1    | Chernobyl | 2026-01-01 |
-    Y que se incorporan las siguientes películas en el catálogo en sus respectivas fechas:
-      | Codigo | Título    | Fecha      |
-      | P1     | Inception | 2026-02-01 |
-      | P2     | Matrix    | 2026-03-01 |
-      | P3     | Titanic   | 2026-04-01 |
-      | P4     | Coco      | 2026-05-01 |
-      | P5     | Up        | 2026-06-01 |
-    Cuando se piden las novedades
-    Entonces el contenido con codigo "MS1" y titulo "Chernobyl" no aparece entre las novedades
-    Y se obtienen los siguientes contenidos, en ese orden:
-      | Codigo | Título    |
-      | P5     | Up        |
-      | P4     | Coco      |
-      | P3     | Titanic   |
-      | P2     | Matrix    |
-      | P1     | Inception |
+  Escenario: N9 - Una miniserie con su último capítulo antiguo no aparece entre las novedades
+    Dado que se registró el capítulo de una miniserie:
+      | Código miniserie | Código capítulo | Título miniserie | Año  | Fecha y hora     |
+      | MS1              | EP1             | Chernobyl        | 2019 | 2026-01-01 12:00 |
+    Y se cargaron las películas:
+      | Código | Título    | Año  | Fecha y hora     |
+      | P1     | Inception | 2010 | 2026-02-01 10:00 |
+      | P2     | Matrix    | 1999 | 2026-03-01 10:00 |
+      | P3     | Titanic   | 1997 | 2026-04-01 10:00 |
+      | P4     | Coco      | 2017 | 2026-05-01 10:00 |
+      | P5     | Up        | 2009 | 2026-06-01 10:00 |
+    Cuando se piden las "5" novedades
+    Entonces se obtienen las siguientes novedades:
+      | Orden | Código | Título    | Año  |
+      | 1     | P5     | Up        | 2009 |
+      | 2     | P4     | Coco      | 2017 |
+      | 3     | P3     | Titanic   | 1997 |
+      | 4     | P2     | Matrix    | 1999 |
+      | 5     | P1     | Inception | 2010 |
