@@ -170,6 +170,14 @@ describe 'Sistema' do
     expect(miniseries_recuperadas).to contain_exactly(miniserie1, miniserie2)
   end
 
+  it 'deberia delegar la busqueda del titulo al catalogo' do
+    catalogo = instance_double(Catalogo)
+    allow(Catalogo).to receive(:new).and_return(catalogo)
+    allow(catalogo).to receive(:titulo_contenido).with('P1').and_return('Inception')
+
+    expect(sistema.titulo_contenido('P1')).to eq('Inception')
+  end
+
   it 'deberia registrar una visualizacion de pelicula y notificar al usuario' do
     usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
     pelicula = Pelicula.new('P1', 'Inception', 'Ficción', 2010)

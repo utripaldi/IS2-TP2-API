@@ -90,4 +90,8 @@ class Sistema
   def miniseries
     @repositorio_miniseries.all
   end
+
+  def titulo_contenido(codigo)
+    @catalogo.titulo_contenido(codigo)
+  end
 end
