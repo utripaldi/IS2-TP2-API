@@ -63,7 +63,7 @@ class GestorVisualizaciones
   def guardar_y_notificar(usuario, contenido, mensaje)
     visualizacion = Visualizacion.new(usuario, contenido)
     @repositorio_visualizaciones.save(visualizacion)
-    @notificador.notificar_visualizacion(usuario, mensaje)
+    @notificador.notificar_visualizacion(usuario, mensaje, contenido.codigo)
     visualizacion
   end
 end

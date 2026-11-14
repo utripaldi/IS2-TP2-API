@@ -1,4 +1,6 @@
+require_relative './calificacion'
 require_relative './catalogo'
+require_relative './errores'
 require_relative './gestor_visualizaciones'
 
 class Sistema
@@ -6,13 +8,14 @@ class Sistema
 
   def initialize(repositorio_usuarios, repositorio_peliculas, # rubocop:disable Metrics/ParameterLists
                  repositorio_miniseries, repositorio_capitulos, repositorio_series,
-                 repositorio_visualizaciones, notificador = nil)
+                 repositorio_visualizaciones, notificador, repositorio_calificaciones)
     @repositorio_usuarios = repositorio_usuarios
     @repositorio_peliculas = repositorio_peliculas
     @repositorio_miniseries = repositorio_miniseries
     @repositorio_capitulos = repositorio_capitulos
     @repositorio_series = repositorio_series
     @repositorio_visualizaciones = repositorio_visualizaciones
+    @repositorio_calificaciones = repositorio_calificaciones
     @notificador = notificador
     @catalogo = Catalogo.new(repositorio_peliculas, repositorio_capitulos, repositorio_miniseries,
                              repositorio_series)
@@ -23,6 +26,7 @@ class Sistema
   end
 
   def reset
+    @repositorio_calificaciones.delete_all
     @repositorio_visualizaciones.delete_all
     @repositorio_usuarios.delete_all
     @repositorio_peliculas.delete_all
@@ -53,6 +57,18 @@ class Sistema
 
   def registrar_visualizacion(email, codigo_contenido)
     @gestor_visualizaciones.registrar(email, codigo_contenido)
+  end
+
+  def registrar_calificacion(chat_id, codigo_conten, puntaje)
+    usuario = @repositorio_usuarios.buscar_por_chat_id(chat_id.to_s)
+    raise UsuarioInexistenteError if usuario.nil?
+
+    visualizacion = @repositorio_visualizaciones.buscar_visualizacion_usuario_codigo(usuario,
+                                                                                     codigo_conten)
+
+    calificacion = Calificacion.new(visualizacion, puntaje)
+    @repositorio_calificaciones.save(calificacion)
+    calificacion
   end
 
   def buscar_usuario_por_chat_id(chat_id)

@@ -23,7 +23,7 @@ configure do
   set :sistema,
       Sistema.new(RepositorioUsuarios.new, RepositorioPeliculas.new, RepositorioMiniseries.new,
                   RepositorioCapitulos.new, RepositorioSeries.new,
-                  RepositorioVisualizaciones.new, notificador)
+                  RepositorioVisualizaciones.new, notificador, RepositorioCalificaciones.new)
   customer_logger.info('Iniciando sistema...')
 end
 
@@ -182,4 +182,15 @@ rescue UsuarioInexistenteError, ContenidoInexistenteError
 rescue StandardError => e
   logger.error("Error al registrar visualización: #{e.message}")
   halt 400, { error: 'No se pudo cargar la visualización' }.to_json
+end
+
+post '/calificaciones' do
+  logger.debug("POST /calificaciones: #{@params}")
+
+  calificacion = sistema.registrar_calificacion(@params[:chat_id], @params[:codigo],
+                                                @params[:puntaje])
+  status 201
+  { titulo: 'titulo', puntaje: calificacion.puntaje }.to_json
+rescue DatoInvalidoError
+  halt 400, { error: 'La calificación es inválida' }.to_json
 end

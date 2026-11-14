@@ -8,8 +8,9 @@ class NotificadorMock < Notificador
     @mensajes_enviados = []
   end
 
-  def notificar_visualizacion(usuario, mensaje)
-    @mensajes_enviados << { chat_id: usuario.chat_id, mensaje: mensaje }
+  def notificar_visualizacion(usuario, mensaje, codigo_contenido = nil)
+    @mensajes_enviados << { chat_id: usuario.chat_id, mensaje: mensaje,
+                            codigo_contenido: codigo_contenido }
   end
 
   def ultimo_mensaje

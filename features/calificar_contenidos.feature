@@ -7,7 +7,6 @@ Característica: Calificar contenidos
   Antecedentes:
     Dado que existe el usuario registrado con mail "carlos@test.com", nombre "Carlos" y chat_id "123456"
 
-  @wip
   Escenario: C1 - Calificar una película con un valor válido
     Dado que existe la película con código "P1"
     Y el usuario "carlos@test.com" visualizó el contenido "P1"

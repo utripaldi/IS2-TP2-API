@@ -1,5 +1,7 @@
 require 'spec_helper'
 require_relative '../../dominio/sistema'
+require_relative '../../dominio/calificacion'
+require_relative '../../dominio/visualizacion'
 require_relative '../../dominio/usuario'
 require_relative '../../dominio/errores'
 require_relative '../../dominio/pelicula'
@@ -13,6 +15,7 @@ require_relative '../../persistencia/repositorio_miniseries'
 require_relative '../../persistencia/repositorio_capitulos'
 require_relative '../../persistencia/repositorio_series'
 require_relative '../../persistencia/repositorio_visualizaciones'
+require_relative '../../persistencia/repositorio_calificaciones'
 require_relative '../../notificacion/notificador'
 
 describe 'Sistema' do
@@ -22,10 +25,12 @@ describe 'Sistema' do
   let(:capitulo_repositorio) { instance_double(RepositorioCapitulos) }
   let(:serie_repositorio) { instance_double(RepositorioSeries) }
   let(:visualizacion_repositorio) { instance_double(RepositorioVisualizaciones) }
+  let(:calificacion_repositorio) { instance_double(RepositorioCalificaciones) }
   let(:notificador) { instance_double(Notificador) }
   let(:sistema) do
     Sistema.new(usuario_repositorio, pelicula_repositorio, miniserie_repositorio,
-                capitulo_repositorio, serie_repositorio, visualizacion_repositorio, notificador)
+                capitulo_repositorio, serie_repositorio, visualizacion_repositorio,
+                notificador, calificacion_repositorio)
   end
 
   it 'deberia crear un usuario con nombre, email, chat_id y username' do
@@ -181,7 +186,7 @@ describe 'Sistema' do
     expect(visualizacion.contenido).to eq(pelicula)
     expect(visualizacion_repositorio).to have_received(:save).with(visualizacion)
     expect(notificador).to have_received(:notificar_visualizacion)
-      .with(usuario, include('Carlos'))
+      .with(usuario, include('Carlos'), 'P1')
   end
 
   it 'deberia registrar una visualizacion de miniserie y notificar titulo y episodio' do
@@ -204,7 +209,7 @@ describe 'Sistema' do
     expect(notificador).to have_received(:notificar_visualizacion)
       .with(usuario,
             '🎬✨ ¡Hola, Carlos! Acabás de ver el episodio 2 de Stranger Things. ' \
-            '¿Qué te pareció?')
+            '¿Qué te pareció?', 'EP2')
   end
 
   it 'deberia registrar una visualizacion de serie y notificar titulo y episodio' do
@@ -227,7 +232,7 @@ describe 'Sistema' do
     expect(visualizacion.contenido).to eq(capitulo)
     expect(notificador).to have_received(:notificar_visualizacion)
       .with(usuario, '🎬✨ ¡Hola, Carlos! Acabás de ver el capítulo 3 de la temporada 1 ' \
-                     'de Friends. ¿Qué te pareció?')
+                     'de Friends. ¿Qué te pareció?', 'EP3')
   end
 
   it 'deberia rechazar la visualizacion si el usuario no existe' do
@@ -252,5 +257,67 @@ describe 'Sistema' do
     expect do
       sistema.registrar_visualizacion('carlos@test.com', 'X')
     end.to raise_error(ContenidoInexistenteError)
+  end
+
+  it 'deberia registrar una calificacion de un contenido' do
+    usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
+    pelicula = Pelicula.new('P1', 'Inception', 'Ficción', 2010)
+    visualizacion = Visualizacion.new(usuario, pelicula)
+    allow(usuario_repositorio).to receive(:buscar_por_chat_id)
+      .with('123456')
+      .and_return(usuario)
+    allow(visualizacion_repositorio).to receive(:buscar_visualizacion_usuario_codigo)
+      .with(usuario, 'P1')
+      .and_return(visualizacion)
+    allow(calificacion_repositorio).to receive(:save)
+
+    calificacion = sistema.registrar_calificacion('123456', 'P1', 5)
+
+    expect(calificacion.visualizacion).to eq(visualizacion)
+    expect(calificacion.puntaje).to eq(5)
+    expect(calificacion_repositorio).to have_received(:save).with(calificacion)
+  end
+
+  it 'deberia rechazar la calificacion si el usuario no existe' do
+    allow(usuario_repositorio).to receive(:buscar_por_chat_id)
+      .with('999999')
+      .and_return(nil)
+
+    expect do
+      sistema.registrar_calificacion('999999', 'P1', 5)
+    end.to raise_error(UsuarioInexistenteError)
+  end
+
+  it 'deberia rechazar la calificacion si no existe la visualizacion' do
+    usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
+    allow(usuario_repositorio).to receive(:buscar_por_chat_id)
+      .with('123456')
+      .and_return(usuario)
+    allow(visualizacion_repositorio).to receive(:buscar_visualizacion_usuario_codigo)
+      .with(usuario, 'P1')
+      .and_return(nil)
+    allow(calificacion_repositorio).to receive(:save)
+
+    expect do
+      sistema.registrar_calificacion('123456', 'P1', 5)
+    end.to raise_error(DatoInvalidoError)
+
+    expect(calificacion_repositorio).not_to have_received(:save)
+  end
+
+  it 'deberia rechazar la calificacion si el puntaje es invalido' do
+    usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
+    pelicula = Pelicula.new('P1', 'Inception', 'Ficción', 2010)
+    visualizacion = Visualizacion.new(usuario, pelicula)
+    allow(usuario_repositorio).to receive(:buscar_por_chat_id)
+      .with('123456')
+      .and_return(usuario)
+    allow(visualizacion_repositorio).to receive(:buscar_visualizacion_usuario_codigo)
+      .with(usuario, 'P1')
+      .and_return(visualizacion)
+
+    expect do
+      sistema.registrar_calificacion('123456', 'P1', 6)
+    end.to raise_error(DatoInvalidoError)
   end
 end
