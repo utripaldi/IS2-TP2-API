@@ -9,3 +9,5 @@ class ContenidoInexistenteError < StandardError; end
 class UsuarioInexistenteError < StandardError; end
 
 class CalificacionExistenteError < StandardError; end
+
+class VisualizacionInexistenteError < StandardError; end

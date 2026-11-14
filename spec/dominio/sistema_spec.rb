@@ -326,7 +326,7 @@ describe 'Sistema' do
 
     expect do
       sistema.registrar_calificacion('123456', 'P1', 5)
-    end.to raise_error(DatoInvalidoError)
+    end.to raise_error(VisualizacionInexistenteError)
 
     expect(calificacion_repositorio).not_to have_received(:save)
   end

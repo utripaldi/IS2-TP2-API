@@ -67,20 +67,17 @@ Característica: Calificar contenidos
     Cuando el usuario "carlos@test.com" intenta calificar la película "P1" con 5
     Entonces el sistema rechaza el registro
 
-  @wip
   Escenario: C9 - Calificar un contenido no visualizado
     Dado que existe la película con código "P1"
     Y el usuario "carlos@test.com" no visualizó el contenido "P1"
     Cuando el usuario "carlos@test.com" intenta calificar la película "P1" con 4
     Entonces el sistema rechaza el registro
 
-  @wip
   Escenario: C10 - Calificar un contenido inexistente
     Dado que no existe ningún contenido con código "S3"
     Cuando el usuario "carlos@test.com" intenta calificar el contenido "S3" con 4
     Entonces el sistema rechaza el registro
 
-  @wip
   Escenario: C11 - Calificar sin indicar el valor
     Dado que existe la película con código "P1"
     Y el usuario "carlos@test.com" visualizó el contenido "P1"

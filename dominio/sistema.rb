@@ -65,9 +65,10 @@ class Sistema
 
     visualizacion = @repositorio_visualizaciones.buscar_visualizacion_usuario_codigo(usuario,
                                                                                      codigo_conten)
-    if visualizacion && @repositorio_calificaciones.buscar_por_visualizacion(visualizacion)
-      raise CalificacionExistenteError
-    end
+    raise VisualizacionInexistenteError if visualizacion.nil?
+
+    calificacion_existente = @repositorio_calificaciones.buscar_por_visualizacion(visualizacion)
+    raise CalificacionExistenteError if calificacion_existente
 
     calificacion = Calificacion.new(visualizacion, puntaje)
     @repositorio_calificaciones.save(calificacion)
