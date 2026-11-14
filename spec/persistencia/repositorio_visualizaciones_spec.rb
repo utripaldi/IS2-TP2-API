@@ -46,6 +46,22 @@ describe RepositorioVisualizaciones do
     expect(recuperada.contenido.codigo).to eq('P1')
   end
 
+  it 'deberia buscar una visualizacion por usuario y codigo' do
+    visualizacion = Visualizacion.new(usuario, pelicula)
+    repositorio.save(visualizacion)
+
+    encontrada = repositorio.buscar_visualizacion_usuario_codigo(usuario, 'P1')
+
+    expect(encontrada).not_to be_nil
+    expect(encontrada.id).to eq(visualizacion.id)
+    expect(encontrada.usuario.email).to eq('carlos@test.com')
+    expect(encontrada.contenido.codigo).to eq('P1')
+  end
+
+  it 'deberia devolver nil si no encuentra la visualizacion por usuario y codigo' do
+    expect(repositorio.buscar_visualizacion_usuario_codigo(usuario, 'P1')).to be_nil
+  end
+
   it 'deberia recuperar una visualizacion de un capitulo' do
     miniserie = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
     capitulo = Capitulo.new('EP2', 2)

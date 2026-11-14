@@ -7,6 +7,11 @@ class RepositorioVisualizaciones < AbstractRepository
   self.table_name = :visualizaciones
   self.model_class = 'Visualizacion'
 
+  def buscar_visualizacion_usuario_codigo(usuario, codigo)
+    visualizacion = dataset.first(email: usuario.email, contenido: codigo.to_s)
+    visualizacion.nil? ? nil : load_object(visualizacion)
+  end
+
   protected
 
   def load_object(a_hash)
