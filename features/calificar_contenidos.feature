@@ -51,12 +51,18 @@ Característica: Calificar contenidos
     Cuando el usuario "carlos@test.com" intenta calificar la película "P1" con 6
     Entonces el sistema rechaza el registro
 
-  @wip
-  Escenario: C7 - Calificación no entera
+  Esquema del escenario: C7 - Calificación no entera
     Dado que existe la película con código "P1"
     Y el usuario "carlos@test.com" visualizó el contenido "P1"
-    Cuando el usuario "carlos@test.com" intenta calificar la película "P1" con "buena"
+    Cuando el usuario "carlos@test.com" intenta calificar la película "P1" con <calificación>
     Entonces el sistema rechaza el registro
+
+    Ejemplos:
+      | calificación |
+      | "buena"      |
+      | 3.5          |
+      | 2.75         |
+      | 2,75         |
 
   @wip
   Escenario: C8 - Segunda calificación del mismo contenido
