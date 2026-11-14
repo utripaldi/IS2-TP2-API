@@ -4,12 +4,11 @@ class Calificacion
   PUNTAJE_MINIMO = 1
   PUNTAJE_MAXIMO = 5
 
-  attr_reader :usuario, :contenido, :puntaje, :updated_on, :created_on
+  attr_reader :visualizacion, :puntaje, :updated_on, :created_on
   attr_accessor :id
 
-  def initialize(usuario, contenido, puntaje, id = nil)
-    @usuario = usuario
-    @contenido = contenido
+  def initialize(visualizacion, puntaje, id = nil)
+    @visualizacion = visualizacion
     @puntaje = puntaje.is_a?(String) ? Integer(puntaje, exception: false) : puntaje
     @id = id
 
@@ -18,12 +17,8 @@ class Calificacion
 
   private
 
-  def validar_usuario(usuario)
-    raise DatoInvalidoError if usuario.nil?
-  end
-
-  def validar_contenido(contenido)
-    raise DatoInvalidoError if contenido.nil?
+  def validar_visualizacion(visualizacion)
+    raise DatoInvalidoError if visualizacion.nil?
   end
 
   def validar_puntaje(puntaje)
@@ -33,8 +28,7 @@ class Calificacion
   end
 
   def validar_parametros
-    validar_usuario(@usuario)
-    validar_contenido(@contenido)
+    validar_visualizacion(@visualizacion)
     validar_puntaje(@puntaje)
   end
 end

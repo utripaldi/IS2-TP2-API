@@ -1,5 +1,6 @@
 require 'integration_helper'
 require_relative '../../dominio/calificacion'
+require_relative '../../dominio/visualizacion'
 require_relative '../../dominio/usuario'
 require_relative '../../dominio/pelicula'
 require_relative '../../dominio/miniserie'
@@ -15,17 +16,20 @@ describe RepositorioCalificaciones do
   let(:repositorio) { RepositorioCalificaciones.new }
   let(:repositorio_usuarios) { RepositorioUsuarios.new }
   let(:repositorio_peliculas) { RepositorioPeliculas.new }
+  let(:repositorio_visualizaciones) { RepositorioVisualizaciones.new }
   let(:usuario) { Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos') }
   let(:pelicula) { Pelicula.new('P1', 'Inception', 'Ficción', 2010) }
+  let(:visualizacion) { Visualizacion.new(usuario, pelicula) }
 
   before do
     RepositorioCalificaciones.new.delete_all
     repositorio_usuarios.save(usuario)
     repositorio_peliculas.save(pelicula)
+    repositorio_visualizaciones.save(visualizacion)
   end
 
   it 'deberia guardar y asignar id si la calificacion es nueva' do
-    calificacion = Calificacion.new(usuario, pelicula, 5)
+    calificacion = Calificacion.new(visualizacion, 5)
 
     repositorio.save(calificacion)
 
@@ -33,19 +37,19 @@ describe RepositorioCalificaciones do
   end
 
   it 'deberia recuperar todas las calificaciones' do
-    repositorio.save(Calificacion.new(usuario, pelicula, 5))
+    repositorio.save(Calificacion.new(visualizacion, 5))
 
     expect(repositorio.all.size).to eq(1)
   end
 
-  it 'deberia recuperar la calificacion con su usuario, contenido y puntaje' do
-    calificacion = Calificacion.new(usuario, pelicula, 5)
+  it 'deberia recuperar la calificacion con su visualizacion y puntaje' do
+    calificacion = Calificacion.new(visualizacion, 5)
     repositorio.save(calificacion)
 
     recuperada = repositorio.find(calificacion.id)
 
-    expect(recuperada.usuario.email).to eq('carlos@test.com')
-    expect(recuperada.contenido.codigo).to eq('P1')
+    expect(recuperada.visualizacion.usuario.email).to eq('carlos@test.com')
+    expect(recuperada.visualizacion.contenido.codigo).to eq('P1')
     expect(recuperada.puntaje).to eq(5)
   end
 
@@ -55,12 +59,15 @@ describe RepositorioCalificaciones do
     miniserie.agregar_capitulo(capitulo)
     RepositorioMiniseries.new.save(miniserie)
 
-    calificacion = Calificacion.new(usuario, capitulo, 3)
+    visualizacion_capitulo = Visualizacion.new(usuario, capitulo)
+    repositorio_visualizaciones.save(visualizacion_capitulo)
+
+    calificacion = Calificacion.new(visualizacion_capitulo, 3)
     repositorio.save(calificacion)
 
     recuperada = repositorio.find(calificacion.id)
 
-    expect(recuperada.contenido.codigo).to eq('EP2')
+    expect(recuperada.visualizacion.contenido.codigo).to eq('EP2')
     expect(recuperada.puntaje).to eq(3)
   end
 end
