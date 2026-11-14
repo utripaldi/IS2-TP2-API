@@ -91,7 +91,7 @@ class Sistema
     @repositorio_miniseries.all
   end
 
-  def titulo_contenido(codigo)
-    @catalogo.titulo_contenido(codigo)
+  def detalle_contenido(codigo)
+    @catalogo.detalle_contenido(codigo)
   end
 end

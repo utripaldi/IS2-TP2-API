@@ -1,6 +1,8 @@
 require 'spec_helper'
 require_relative '../../dominio/sistema'
 require_relative '../../dominio/calificacion'
+require_relative '../../dominio/constantes'
+require_relative '../../dominio/detalle_contenido_data'
 require_relative '../../dominio/visualizacion'
 require_relative '../../dominio/usuario'
 require_relative '../../dominio/errores'
@@ -170,12 +172,33 @@ describe 'Sistema' do
     expect(miniseries_recuperadas).to contain_exactly(miniserie1, miniserie2)
   end
 
-  it 'deberia delegar la busqueda del titulo al catalogo' do
+  it 'deberia devolver la busqueda del detalle del contenido al catalogo' do
     catalogo = instance_double(Catalogo)
+    detalle = DetalleContenidoData.new(titulo: 'Inception', tipo: TIPO_PELICULA)
     allow(Catalogo).to receive(:new).and_return(catalogo)
-    allow(catalogo).to receive(:titulo_contenido).with('P1').and_return('Inception')
+    allow(catalogo).to receive(:detalle_contenido).with('P1').and_return(detalle)
 
-    expect(sistema.titulo_contenido('P1')).to eq('Inception')
+    expect(sistema.detalle_contenido('P1')).to eq(detalle)
+  end
+
+  it 'deberia devolver la busqueda del detalle de una miniserie al catalogo' do
+    catalogo = instance_double(Catalogo)
+    detalle = DetalleContenidoData.new(titulo: 'Stranger Things', tipo: TIPO_MINISERIE,
+                                       capitulo: 2)
+    allow(Catalogo).to receive(:new).and_return(catalogo)
+    allow(catalogo).to receive(:detalle_contenido).with('EP2').and_return(detalle)
+
+    expect(sistema.detalle_contenido('EP2')).to eq(detalle)
+  end
+
+  it 'deberia devolver la busqueda del detalle de una serie al catalogo' do
+    catalogo = instance_double(Catalogo)
+    detalle = DetalleContenidoData.new(titulo: 'Friends', tipo: TIPO_SERIE, capitulo: 3,
+                                       temporada: 1)
+    allow(Catalogo).to receive(:new).and_return(catalogo)
+    allow(catalogo).to receive(:detalle_contenido).with('EP3').and_return(detalle)
+
+    expect(sistema.detalle_contenido('EP3')).to eq(detalle)
   end
 
   it 'deberia registrar una visualizacion de pelicula y notificar al usuario' do

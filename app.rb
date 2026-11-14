@@ -189,14 +189,15 @@ post '/calificaciones' do
 
   calificacion = sistema.registrar_calificacion(@params[:chat_id], @params[:codigo],
                                                 @params[:puntaje])
+  detalle = sistema.detalle_contenido(@params[:codigo])
   status 201
-  { titulo: sistema.titulo_contenido(@params[:codigo]), puntaje: calificacion.puntaje }.to_json
+  { titulo: detalle&.titulo, tipo: detalle&.tipo, capitulo: detalle&.capitulo,
+    temporada: detalle&.temporada, puntaje: calificacion.puntaje }.to_json
 rescue VisualizacionInexistenteError
   halt 404, { error: 'No se encontró la visualización' }.to_json
 rescue CalificacionExistenteError
   halt 409,
-       { titulo: sistema.titulo_contenido(@params[:codigo]),
-         error: 'El contenido ya fue calificado' }.to_json
+       { error: 'El contenido ya fue calificado' }.to_json
 rescue DatoInvalidoError
   halt 400, { error: 'La calificación es inválida' }.to_json
 end
