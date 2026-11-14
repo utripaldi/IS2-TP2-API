@@ -5,10 +5,14 @@ Característica: Novedades recomendadas del catálogo
   Quiero pedir las novedades
   Para estar al tanto del nuevo contenido
 
+  Reglas:
+  - Las novedades se limitan a 5 contenidos como máximo
+  - Las novedades se listan en orden de la más reciente a la menos reciente inclusión al catalogo.
+
   @wip
   Escenario: N1 - Pedir las novedades con el catálogo vacío
     Dado que el catálogo no contiene contenidos
-    Cuando se piden las "5" novedades
+    Cuando se piden las novedades
     Entonces se obtiene una lista vacía
 
   @wip
@@ -18,12 +22,12 @@ Característica: Novedades recomendadas del catálogo
       | P1     | Inception | 2010 | 2026-01-01 10:00 |
       | P2     | Matrix    | 1999 | 2026-01-02 13:00 |
       | P3     | Titanic   | 1997 | 2026-01-02 18:00 |
-    Cuando se piden las "5" novedades
+    Cuando se piden las novedades
     Entonces se obtienen las siguientes novedades:
-      | Orden | Código | Título    | Año  |
-      | 1     | P3     | Titanic   | 1997 |
-      | 2     | P2     | Matrix    | 1999 |
-      | 3     | P1     | Inception | 2010 |
+      | Código | Título    | Año  |
+      | P3     | Titanic   | 1997 |
+      | P2     | Matrix    | 1999 |
+      | P1     | Inception | 2010 |
 
   @wip
   Escenario: N3 - Pedir las novedades con más de 5 contenidos en el catálogo
@@ -35,14 +39,14 @@ Característica: Novedades recomendadas del catálogo
       | P4     | Coco      | 2017 | 2026-01-04 10:00 |
       | P5     | Up        | 2009 | 2026-01-05 10:00 |
       | P6     | Alien     | 1979 | 2026-01-06 10:00 |
-    Cuando se piden las "5" novedades
+    Cuando se piden las novedades
     Entonces se obtienen las siguientes novedades:
-      | Orden | Código | Título  | Año  |
-      | 1     | P6     | Alien   | 1979 |
-      | 2     | P5     | Up      | 2009 |
-      | 3     | P4     | Coco    | 2017 |
-      | 4     | P3     | Titanic | 1997 |
-      | 5     | P2     | Matrix  | 1999 |
+      | Código | Título  | Año  |
+      | P6     | Alien   | 1979 |
+      | P5     | Up      | 2009 |
+      | P4     | Coco    | 2017 |
+      | P3     | Titanic | 1997 |
+      | P2     | Matrix  | 1999 |
 
   @wip
   Escenario: N4 - Una serie con un capítulo nuevo aparece entre las novedades
@@ -60,14 +64,14 @@ Característica: Novedades recomendadas del catálogo
     Y se registró el capítulo de una serie:
       | Código serie | Código capítulo | Fecha y hora     |
       | S1           | EP2             | 2026-06-01 12:00 |
-    Cuando se piden las "5" novedades
+    Cuando se piden las novedades
     Entonces se obtienen las siguientes novedades:
-      | Orden | Código | Título          | Año  |
-      | 1     | S1     | Stranger Things | 2016 |
-      | 2     | P6     | Alien           | 1979 |
-      | 3     | P5     | Up              | 2009 |
-      | 4     | P4     | Coco            | 2017 |
-      | 5     | P3     | Titanic         | 1997 |
+      | Código | Título          | Año  |
+      | S1     | Stranger Things | 2016 |
+      | P6     | Alien           | 1979 |
+      | P5     | Up              | 2009 |
+      | P4     | Coco            | 2017 |
+      | P3     | Titanic         | 1997 |
 
   @wip
   Escenario: N5 - Una miniserie con un capítulo nuevo aparece entre las novedades
@@ -85,14 +89,14 @@ Característica: Novedades recomendadas del catálogo
     Y se registró el capítulo de una miniserie:
       | Código miniserie | Código capítulo | Fecha y hora     |
       | MS1              | EP2             | 2026-07-01 12:00 |
-    Cuando se piden las "5" novedades
+    Cuando se piden las novedades
     Entonces se obtienen las siguientes novedades:
-      | Orden | Código | Título    | Año  |
-      | 1     | MS1    | Chernobyl | 2019 |
-      | 2     | P6     | Alien     | 1979 |
-      | 3     | P5     | Up        | 2009 |
-      | 4     | P4     | Coco      | 2017 |
-      | 5     | P3     | Titanic   | 1997 |
+      | Código | Título    | Año  |
+      | MS1    | Chernobyl | 2019 |
+      | P6     | Alien     | 1979 |
+      | P5     | Up        | 2009 |
+      | P4     | Coco      | 2017 |
+      | P3     | Titanic   | 1997 |
 
   @wip
   Escenario: N6 - Una serie con varios capítulos nuevos aparece una sola vez
@@ -111,14 +115,14 @@ Característica: Novedades recomendadas del catálogo
       | Código serie | Código capítulo | Fecha y hora     |
       | S1           | EP2             | 2026-06-01 10:00 |
       | S1           | EP3             | 2026-06-02 15:00 |
-    Cuando se piden las "5" novedades
+    Cuando se piden las novedades
     Entonces se obtienen las siguientes novedades:
-      | Orden | Código | Título          | Año  |
-      | 1     | S1     | Stranger Things | 2016 |
-      | 2     | P6     | Alien           | 1979 |
-      | 3     | P5     | Up              | 2009 |
-      | 4     | P4     | Coco            | 2017 |
-      | 5     | P3     | Titanic         | 1997 |
+      | Código | Título          | Año  |
+      | S1     | Stranger Things | 2016 |
+      | P6     | Alien           | 1979 |
+      | P5     | Up              | 2009 |
+      | P4     | Coco            | 2017 |
+      | P3     | Titanic         | 1997 |
 
   @wip
   Escenario: N7 - Una miniserie con varios capítulos nuevos aparece una sola vez
@@ -137,14 +141,14 @@ Característica: Novedades recomendadas del catálogo
       | Código miniserie | Código capítulo | Fecha y hora     |
       | MS1              | EP2             | 2026-07-01 10:00 |
       | MS1              | EP3             | 2026-07-02 15:00 |
-    Cuando se piden las "5" novedades
+    Cuando se piden las novedades
     Entonces se obtienen las siguientes novedades:
-      | Orden | Código | Título    | Año  |
-      | 1     | MS1    | Chernobyl | 2019 |
-      | 2     | P6     | Alien     | 1979 |
-      | 3     | P5     | Up        | 2009 |
-      | 4     | P4     | Coco      | 2017 |
-      | 5     | P3     | Titanic   | 1997 |
+      | Código | Título    | Año  |
+      | MS1    | Chernobyl | 2019 |
+      | P6     | Alien     | 1979 |
+      | P5     | Up        | 2009 |
+      | P4     | Coco      | 2017 |
+      | P3     | Titanic   | 1997 |
 
   @wip
   Escenario: N8 - Una serie con su último capítulo antiguo no aparece entre las novedades
@@ -158,14 +162,14 @@ Característica: Novedades recomendadas del catálogo
       | P3     | Titanic   | 1997 | 2026-04-01 10:00 |
       | P4     | Coco      | 2017 | 2026-05-01 10:00 |
       | P5     | Up        | 2009 | 2026-06-01 10:00 |
-    Cuando se piden las "5" novedades
+    Cuando se piden las novedades
     Entonces se obtienen las siguientes novedades:
-      | Orden | Código | Título    | Año  |
-      | 1     | P5     | Up        | 2009 |
-      | 2     | P4     | Coco      | 2017 |
-      | 3     | P3     | Titanic   | 1997 |
-      | 4     | P2     | Matrix    | 1999 |
-      | 5     | P1     | Inception | 2010 |
+      | Código | Título    | Año  |
+      | P5     | Up        | 2009 |
+      | P4     | Coco      | 2017 |
+      | P3     | Titanic   | 1997 |
+      | P2     | Matrix    | 1999 |
+      | P1     | Inception | 2010 |
 
   @wip
   Escenario: N9 - Una miniserie con su último capítulo antiguo no aparece entre las novedades
@@ -179,11 +183,11 @@ Característica: Novedades recomendadas del catálogo
       | P3     | Titanic   | 1997 | 2026-04-01 10:00 |
       | P4     | Coco      | 2017 | 2026-05-01 10:00 |
       | P5     | Up        | 2009 | 2026-06-01 10:00 |
-    Cuando se piden las "5" novedades
+    Cuando se piden las novedades
     Entonces se obtienen las siguientes novedades:
-      | Orden | Código | Título    | Año  |
-      | 1     | P5     | Up        | 2009 |
-      | 2     | P4     | Coco      | 2017 |
-      | 3     | P3     | Titanic   | 1997 |
-      | 4     | P2     | Matrix    | 1999 |
-      | 5     | P1     | Inception | 2010 |
+      | Código | Título    | Año  |
+      | P5     | Up        | 2009 |
+      | P4     | Coco      | 2017 |
+      | P3     | Titanic   | 1997 |
+      | P2     | Matrix    | 1999 |
+      | P1     | Inception | 2010 |
