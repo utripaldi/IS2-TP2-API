@@ -269,6 +269,9 @@ describe 'Sistema' do
     allow(visualizacion_repositorio).to receive(:buscar_visualizacion_usuario_codigo)
       .with(usuario, 'P1')
       .and_return(visualizacion)
+    allow(calificacion_repositorio).to receive(:buscar_por_visualizacion)
+      .with(visualizacion)
+      .and_return(nil)
     allow(calificacion_repositorio).to receive(:save)
 
     calificacion = sistema.registrar_calificacion('123456', 'P1', 5)
@@ -276,6 +279,29 @@ describe 'Sistema' do
     expect(calificacion.visualizacion).to eq(visualizacion)
     expect(calificacion.puntaje).to eq(5)
     expect(calificacion_repositorio).to have_received(:save).with(calificacion)
+  end
+
+  it 'deberia rechazar la calificacion si ya existe para la visualizacion' do
+    usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
+    pelicula = Pelicula.new('P1', 'Inception', 'Ficción', 2010)
+    visualizacion = Visualizacion.new(usuario, pelicula)
+    calificacion_existente = Calificacion.new(visualizacion, 4)
+    allow(usuario_repositorio).to receive(:buscar_por_chat_id)
+      .with('123456')
+      .and_return(usuario)
+    allow(visualizacion_repositorio).to receive(:buscar_visualizacion_usuario_codigo)
+      .with(usuario, 'P1')
+      .and_return(visualizacion)
+    allow(calificacion_repositorio).to receive(:buscar_por_visualizacion)
+      .with(visualizacion)
+      .and_return(calificacion_existente)
+    allow(calificacion_repositorio).to receive(:save)
+
+    expect do
+      sistema.registrar_calificacion('123456', 'P1', 5)
+    end.to raise_error(CalificacionExistenteError)
+
+    expect(calificacion_repositorio).not_to have_received(:save)
   end
 
   it 'deberia rechazar la calificacion si el usuario no existe' do
@@ -315,6 +341,9 @@ describe 'Sistema' do
     allow(visualizacion_repositorio).to receive(:buscar_visualizacion_usuario_codigo)
       .with(usuario, 'P1')
       .and_return(visualizacion)
+    allow(calificacion_repositorio).to receive(:buscar_por_visualizacion)
+      .with(visualizacion)
+      .and_return(nil)
 
     expect do
       sistema.registrar_calificacion('123456', 'P1', 6)

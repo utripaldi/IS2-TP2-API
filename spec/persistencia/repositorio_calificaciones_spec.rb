@@ -53,6 +53,21 @@ describe RepositorioCalificaciones do
     expect(recuperada.puntaje).to eq(5)
   end
 
+  it 'deberia buscar una calificacion por visualizacion' do
+    calificacion = Calificacion.new(visualizacion, 4)
+    repositorio.save(calificacion)
+
+    encontrada = repositorio.buscar_por_visualizacion(visualizacion)
+
+    expect(encontrada).not_to be_nil
+    expect(encontrada.id).to eq(calificacion.id)
+    expect(encontrada.puntaje).to eq(4)
+  end
+
+  it 'deberia devolver nil si no encuentra una calificacion por visualizacion' do
+    expect(repositorio.buscar_por_visualizacion(visualizacion)).to be_nil
+  end
+
   it 'deberia recuperar una calificacion de un capitulo' do
     miniserie = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
     capitulo = Capitulo.new('EP2', 2)

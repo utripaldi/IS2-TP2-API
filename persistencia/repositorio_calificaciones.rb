@@ -6,6 +6,11 @@ class RepositorioCalificaciones < AbstractRepository
   self.table_name = :calificaciones
   self.model_class = 'Calificacion'
 
+  def buscar_por_visualizacion(visualizacion)
+    calificacion = dataset.first(visualizacion_id: visualizacion.id)
+    calificacion.nil? ? nil : load_object(calificacion)
+  end
+
   protected
 
   def load_object(a_hash)

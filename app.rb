@@ -191,6 +191,8 @@ post '/calificaciones' do
                                                 @params[:puntaje])
   status 201
   { titulo: 'titulo', puntaje: calificacion.puntaje }.to_json
+rescue CalificacionExistenteError
+  halt 409, { error: 'El contenido ya fue calificado' }.to_json
 rescue DatoInvalidoError
   halt 400, { error: 'La calificación es inválida' }.to_json
 end
