@@ -53,7 +53,7 @@ Característica: Novedades recomendadas del catálogo
     Dado que se registró el capítulo de una serie:
       | Código serie | Código capítulo | Título serie    | Año  | Fecha y hora     |
       | S1           | EP1             | Stranger Things | 2016 | 2026-01-01 12:00 |
-    Y se cargaron las películas:
+    Y que se cargaron las películas:
       | Código | Título    | Año  | Fecha y hora     |
       | P1     | Inception | 2010 | 2026-02-01 09:00 |
       | P2     | Matrix    | 1999 | 2026-02-01 10:00 |
@@ -61,7 +61,7 @@ Característica: Novedades recomendadas del catálogo
       | P4     | Coco      | 2017 | 2026-02-01 12:00 |
       | P5     | Up        | 2009 | 2026-02-01 13:00 |
       | P6     | Alien     | 1979 | 2026-02-01 14:00 |
-    Y se registró el capítulo de una serie:
+    Y que se registró el capítulo de una serie:
       | Código serie | Código capítulo | Fecha y hora     |
       | S1           | EP2             | 2026-06-01 12:00 |
     Cuando se piden las novedades
@@ -78,7 +78,7 @@ Característica: Novedades recomendadas del catálogo
     Dado que se registró el capítulo de una miniserie:
       | Código miniserie | Código capítulo | Título miniserie | Año  | Fecha y hora     |
       | MS1              | EP1             | Chernobyl        | 2019 | 2026-01-01 12:00 |
-    Y se cargaron las películas:
+    Y que se cargaron las películas:
       | Código | Título    | Año  | Fecha y hora     |
       | P1     | Inception | 2010 | 2026-03-01 09:00 |
       | P2     | Matrix    | 1999 | 2026-03-01 10:00 |
@@ -86,7 +86,7 @@ Característica: Novedades recomendadas del catálogo
       | P4     | Coco      | 2017 | 2026-03-01 12:00 |
       | P5     | Up        | 2009 | 2026-03-01 13:00 |
       | P6     | Alien     | 1979 | 2026-03-01 14:00 |
-    Y se registró el capítulo de una miniserie:
+    Y que se registró el capítulo de una miniserie:
       | Código miniserie | Código capítulo | Fecha y hora     |
       | MS1              | EP2             | 2026-07-01 12:00 |
     Cuando se piden las novedades
@@ -103,7 +103,7 @@ Característica: Novedades recomendadas del catálogo
     Dado que se registró el capítulo de una serie:
       | Código serie | Código capítulo | Título serie    | Año  | Fecha y hora     |
       | S1           | EP1             | Stranger Things | 2016 | 2026-01-01 12:00 |
-    Y se cargaron las películas:
+    Y que se cargaron las películas:
       | Código | Título    | Año  | Fecha y hora     |
       | P1     | Inception | 2010 | 2026-02-01 09:00 |
       | P2     | Matrix    | 1999 | 2026-02-01 10:00 |
@@ -111,7 +111,7 @@ Característica: Novedades recomendadas del catálogo
       | P4     | Coco      | 2017 | 2026-02-01 12:00 |
       | P5     | Up        | 2009 | 2026-02-01 13:00 |
       | P6     | Alien     | 1979 | 2026-02-01 14:00 |
-    Y se registraron los capítulos de una serie:
+    Y que se registraron los capítulos de una serie:
       | Código serie | Código capítulo | Fecha y hora     |
       | S1           | EP2             | 2026-06-01 10:00 |
       | S1           | EP3             | 2026-06-02 15:00 |
@@ -129,7 +129,7 @@ Característica: Novedades recomendadas del catálogo
     Dado que se registró el capítulo de una miniserie:
       | Código miniserie | Código capítulo | Título miniserie | Año  | Fecha y hora     |
       | MS1              | EP1             | Chernobyl        | 2019 | 2026-01-01 12:00 |
-    Y se cargaron las películas:
+    Y que se cargaron las películas:
       | Código | Título    | Año  | Fecha y hora     |
       | P1     | Inception | 2010 | 2026-03-01 09:00 |
       | P2     | Matrix    | 1999 | 2026-03-01 10:00 |
@@ -137,7 +137,7 @@ Característica: Novedades recomendadas del catálogo
       | P4     | Coco      | 2017 | 2026-03-01 12:00 |
       | P5     | Up        | 2009 | 2026-03-01 13:00 |
       | P6     | Alien     | 1979 | 2026-03-01 14:00 |
-    Y se registraron los capítulos de una miniserie:
+    Y que se registraron los capítulos de una miniserie:
       | Código miniserie | Código capítulo | Fecha y hora     |
       | MS1              | EP2             | 2026-07-01 10:00 |
       | MS1              | EP3             | 2026-07-02 15:00 |
@@ -155,7 +155,7 @@ Característica: Novedades recomendadas del catálogo
     Dado que se registró el capítulo de una serie:
       | Código serie | Código capítulo | Título serie    | Año  | Fecha y hora     |
       | S1           | EP1             | Stranger Things | 2016 | 2026-01-01 12:00 |
-    Y se cargaron las películas:
+    Y que se cargaron las películas:
       | Código | Título    | Año  | Fecha y hora     |
       | P1     | Inception | 2010 | 2026-02-01 10:00 |
       | P2     | Matrix    | 1999 | 2026-03-01 10:00 |
@@ -171,12 +171,13 @@ Característica: Novedades recomendadas del catálogo
       | P2     | Matrix    | 1999 |
       | P1     | Inception | 2010 |
 
+
   @wip
   Escenario: N9 - Una miniserie con su último capítulo antiguo no aparece entre las novedades
     Dado que se registró el capítulo de una miniserie:
       | Código miniserie | Código capítulo | Título miniserie | Año  | Fecha y hora     |
       | MS1              | EP1             | Chernobyl        | 2019 | 2026-01-01 12:00 |
-    Y se cargaron las películas:
+    Y que se cargaron las películas:
       | Código | Título    | Año  | Fecha y hora     |
       | P1     | Inception | 2010 | 2026-02-01 10:00 |
       | P2     | Matrix    | 1999 | 2026-03-01 10:00 |
