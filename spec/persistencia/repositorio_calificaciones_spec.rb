@@ -85,4 +85,21 @@ describe RepositorioCalificaciones do
     expect(recuperada.visualizacion.contenido.codigo).to eq('EP2')
     expect(recuperada.puntaje).to eq(3)
   end
+
+  it 'deberia buscar calificaciones de una lista de visualizaciones' do
+    pelicula2 = Pelicula.new('P2', 'Matrix', 'Ficción', 1999)
+    repositorio_peliculas.save(pelicula2)
+    vis2 = Visualizacion.new(usuario, pelicula2)
+    repositorio_visualizaciones.save(vis2)
+
+    cal1 = Calificacion.new(visualizacion, 5)
+    cal2 = Calificacion.new(vis2, 4)
+    repositorio.save(cal1)
+    repositorio.save(cal2)
+
+    encontradas = repositorio.buscar_por_visualizaciones([visualizacion, vis2])
+    expect(encontradas.size).to eq(2)
+    puntajes = encontradas.map(&:puntaje)
+    expect(puntajes).to contain_exactly(5, 4)
+  end
 end

@@ -75,4 +75,22 @@ describe RepositorioVisualizaciones do
 
     expect(recuperada.contenido.codigo).to eq('EP2')
   end
+
+  it 'deberia buscar todas las visualizaciones de un usuario' do
+    pelicula2 = Pelicula.new('P2', 'Matrix', 'Ficción', 1999)
+    repositorio_peliculas.save(pelicula2)
+
+    otro_usuario = Usuario.new('otro@test.com', 'Otro', '654321', '@otro')
+    repositorio_usuarios.save(otro_usuario)
+
+    repositorio.save(Visualizacion.new(usuario, pelicula))
+    repositorio.save(Visualizacion.new(usuario, pelicula2))
+    repositorio.save(Visualizacion.new(otro_usuario, pelicula))
+
+    visualizaciones_carlos = repositorio.buscar_por_usuario(usuario)
+
+    expect(visualizaciones_carlos.size).to eq(2)
+    codigos = visualizaciones_carlos.map { |v| v.contenido.codigo }
+    expect(codigos).to contain_exactly('P1', 'P2')
+  end
 end

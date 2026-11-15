@@ -12,6 +12,10 @@ class RepositorioVisualizaciones < AbstractRepository
     visualizacion.nil? ? nil : load_object(visualizacion)
   end
 
+  def buscar_por_usuario(usuario)
+    dataset.where(email: usuario.email).all.map { |fila| load_object(fila) }
+  end
+
   protected
 
   def load_object(a_hash)

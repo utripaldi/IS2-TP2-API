@@ -11,6 +11,13 @@ class RepositorioCalificaciones < AbstractRepository
     calificacion.nil? ? nil : load_object(calificacion)
   end
 
+  def buscar_por_visualizaciones(visualizaciones)
+    ids = visualizaciones.map(&:id).compact
+    return [] if ids.empty?
+
+    dataset.where(visualizacion_id: ids).all.map { |fila| load_object(fila) }
+  end
+
   protected
 
   def load_object(a_hash)
