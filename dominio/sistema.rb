@@ -2,9 +2,12 @@ require_relative './calificacion'
 require_relative './catalogo'
 require_relative './errores'
 require_relative './gestor_visualizaciones'
+require_relative './sugerencias_likes'
 
 class Sistema
-  attr_reader :notificador
+  LIMITE_SUGERENCIAS = 5
+
+  attr_reader :notificador, :sugerencias_likes, :algoritmos_sugerencias
 
   def initialize(repositorio_usuarios, repositorio_peliculas, # rubocop:disable Metrics/ParameterLists
                  repositorio_miniseries, repositorio_capitulos, repositorio_series,
@@ -23,6 +26,10 @@ class Sistema
       repositorio_usuarios, repositorio_peliculas, repositorio_miniseries,
       repositorio_series, repositorio_visualizaciones, notificador
     )
+    @sugerencias_likes = SugerenciasLikes.new(@catalogo, repositorio_visualizaciones,
+                                              repositorio_calificaciones)
+    @algoritmos_sugerencias = { 'likes' => @sugerencias_likes }
+    @algoritmo_forzado = nil
   end
 
   def reset
@@ -93,5 +100,24 @@ class Sistema
 
   def detalle_contenido(codigo)
     @catalogo.detalle_contenido(codigo)
+  end
+
+  def forzar_algoritmo_sugerencias(algoritmo)
+    @algoritmo_forzado = algoritmo
+  end
+
+  def obtener_sugerencias(email)
+    usuario = @repositorio_usuarios.buscar_por_email(email)
+    raise UsuarioInexistenteError if usuario.nil?
+
+    estrategia = seleccionar_estrategia_sugerencias
+    estrategia.sugerir(usuario, LIMITE_SUGERENCIAS)
+  end
+
+  private
+
+  def seleccionar_estrategia_sugerencias
+    clave = @algoritmo_forzado || @algoritmos_sugerencias.keys.sample
+    @algoritmos_sugerencias[clave]
   end
 end

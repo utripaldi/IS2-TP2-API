@@ -380,4 +380,51 @@ describe 'Sistema' do
       sistema.registrar_calificacion('123456', 'P1', 6)
     end.to raise_error(DatoInvalidoError)
   end
+
+  describe '#obtener_sugerencias' do
+    let(:usuario) { Usuario.new('juan@test.com', 'Juan', '1001', '@juan') }
+
+    it 'rechaza el pedido si el usuario no existe' do
+      allow(usuario_repositorio).to receive(:buscar_por_email)
+        .with('fantasma@test.com')
+        .and_return(nil)
+
+      expect do
+        sistema.obtener_sugerencias('fantasma@test.com')
+      end.to raise_error(UsuarioInexistenteError)
+    end
+
+    it 'devuelve las sugerencias de SugerenciasLikes cuando esta fijado en likes' do
+      allow(usuario_repositorio).to receive(:buscar_por_email)
+        .with('juan@test.com')
+        .and_return(usuario)
+
+      sistema.forzar_algoritmo_sugerencias('likes')
+
+      sugerencias_mock = [{ codigo: 'P1', titulo: 'Inception', likes: 2 }]
+      allow(sistema.sugerencias_likes).to receive(:sugerir)
+        .with(usuario, 5)
+        .and_return(sugerencias_mock)
+
+      resultado = sistema.obtener_sugerencias('juan@test.com')
+      expect(resultado).to eq(sugerencias_mock)
+    end
+
+    it 'permite seleccionar una estrategia distinta si esta forzada o registrada' do
+      allow(usuario_repositorio).to receive(:buscar_por_email)
+        .with('juan@test.com')
+        .and_return(usuario)
+
+      estrategia_clima = instance_double('SugerenciasClima')
+      sistema.algoritmos_sugerencias['clima'] = estrategia_clima
+      sistema.forzar_algoritmo_sugerencias('clima')
+
+      sugerencias_clima = [{ codigo: 'P2', titulo: 'Rainy Day' }]
+      expect(estrategia_clima).to receive(:sugerir)
+        .with(usuario, 5)
+        .and_return(sugerencias_clima)
+
+      expect(sistema.obtener_sugerencias('juan@test.com')).to eq(sugerencias_clima)
+    end
+  end
 end
