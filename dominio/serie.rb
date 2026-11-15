@@ -3,11 +3,35 @@ require_relative './contenido'
 require_relative './temporada'
 
 class Serie < Contenido
+  MINIMO_CAPITULOS_CALIFICADOS = 5
+
   attr_reader :temporadas
 
   def initialize(codigo, titulo, genero, anio, id = nil)
     super(codigo, titulo, genero, anio, id)
     @temporadas = {}
+  end
+
+  def usuario_dio_like?(calificaciones_usuario)
+    codigos_propios = codigos_capitulos
+    calificaciones_propias = calificaciones_usuario.select do |c|
+      codigos_propios.include?(c.visualizacion.contenido.codigo)
+    end
+    return false if calificaciones_propias.size < MINIMO_CAPITULOS_CALIFICADOS
+
+    promedio = calificaciones_propias.sum(&:puntaje).to_f / calificaciones_propias.size
+    promedio >= 4.0
+  end
+
+  def totalmente_visualizada_por?(codigos_vistos)
+    codigos_propios = codigos_capitulos
+    return false if codigos_propios.empty?
+
+    codigos_propios.all? { |cod_cap| codigos_vistos.include?(cod_cap) }
+  end
+
+  def codigos_capitulos
+    temporadas.values.flat_map { |temporada| temporada.capitulos.keys }
   end
 
   def agregar_capitulo(capitulo, num_temporada)

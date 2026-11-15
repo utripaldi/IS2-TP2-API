@@ -61,4 +61,78 @@ describe Serie do
       serie.agregar_capitulo(capitulo_repetido, num_temporada)
     end.to raise_error(DatoInvalidoError)
   end
+
+  describe '#usuario_dio_like?' do
+    let(:serie) { described_class.new(codigo, titulo, genero, anio) }
+
+    def crear_calificacion_serie(cod_capitulo, puntaje, num_temporada = 1)
+      capitulo = Capitulo.new(cod_capitulo, 1)
+      serie.agregar_capitulo(capitulo, num_temporada)
+      visualizacion = double('Visualizacion', contenido: capitulo)
+      double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
+    end
+
+    it 'es false si el usuario califico menos de 5 capitulos aunque todos tengan 5' do
+      calificaciones = (1..4).map { |i| crear_calificacion_serie("CAP#{i}", 5) }
+
+      expect(serie.usuario_dio_like?(calificaciones)).to be false
+    end
+
+    it 'es true si califico al menos 5 capitulos y el promedio es mayor o igual a 4.0' do
+      calificaciones = [
+        crear_calificacion_serie('CAP1', 4),
+        crear_calificacion_serie('CAP2', 4),
+        crear_calificacion_serie('CAP3', 5),
+        crear_calificacion_serie('CAP4', 5),
+        crear_calificacion_serie('CAP5', 4)
+      ]
+
+      expect(serie.usuario_dio_like?(calificaciones)).to be true
+    end
+
+    it 'ignora calificaciones de capitulos que no pertenecen a esta serie' do
+      calificaciones_propias = (1..4).map { |i| crear_calificacion_serie("CAP#{i}", 5) }
+      contenido_ajeno = double('Contenido', codigo: 'CAP_AJENO')
+      vis_ajena = double('Visualizacion', contenido: contenido_ajeno)
+      calificacion_ajena = double('Calificacion', visualizacion: vis_ajena, puntaje: 5)
+
+      calificaciones = calificaciones_propias + [calificacion_ajena]
+
+      expect(serie.usuario_dio_like?(calificaciones)).to be false
+    end
+
+    it 'es false si califico al menos 5 capitulos pero el promedio es menor a 4.0' do
+      calificaciones = [
+        crear_calificacion_serie('CAP1', 3),
+        crear_calificacion_serie('CAP2', 4),
+        crear_calificacion_serie('CAP3', 4),
+        crear_calificacion_serie('CAP4', 3),
+        crear_calificacion_serie('CAP5', 4)
+      ]
+
+      expect(serie.usuario_dio_like?(calificaciones)).to be false
+    end
+  end
+
+  describe '#totalmente_visualizada_por?' do
+    let(:serie) { described_class.new(codigo, titulo, genero, anio) }
+
+    before do
+      serie.agregar_capitulo(Capitulo.new('CAP1', 1), 1)
+      serie.agregar_capitulo(Capitulo.new('CAP2', 2), 1)
+      serie.agregar_capitulo(Capitulo.new('CAP3', 1), 2)
+    end
+
+    it 'es true si todos sus capitulos de todas las temporadas fueron visualizados' do
+      expect(serie.totalmente_visualizada_por?(%w[CAP1 CAP2 CAP3 CAP4])).to be true
+    end
+
+    it 'es false si le quedan capitulos sin visualizar en alguna temporada' do
+      expect(serie.totalmente_visualizada_por?(%w[CAP1 CAP2])).to be false
+    end
+
+    it 'es false si no visualizo ningun capitulo' do
+      expect(serie.totalmente_visualizada_por?([])).to be false
+    end
+  end
 end
