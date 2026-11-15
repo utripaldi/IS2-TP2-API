@@ -14,6 +14,14 @@ class Contenido
     validar_parametros
   end
 
+  def usuario_dio_like?(_calificaciones_usuario)
+    raise NotImplementedError, "#{self.class} debe implementar #usuario_dio_like?"
+  end
+
+  def totalmente_visualizada_por?(_codigos_vistos)
+    raise NotImplementedError, "#{self.class} debe implementar #totalmente_visualizada_por?"
+  end
+
   private
 
   def validar_codigo(codigo)
