@@ -60,6 +60,10 @@ class Catalogo
     detalle_de_miniserie(codigo, capitulo) || detalle_de_serie(codigo, capitulo)
   end
 
+  def todos_los_contenidos
+    @repositorio_peliculas.all + @repositorio_miniseries.all + @repositorio_series.all
+  end
+
   private
 
   def detalle_de_miniserie(codigo, capitulo)
