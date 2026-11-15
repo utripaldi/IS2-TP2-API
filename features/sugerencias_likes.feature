@@ -7,15 +7,12 @@ Característica: Obtener sugerencias por likes
 
   Regla: Criterios para determinar contenido likeado
     - Películas: calificación 4 o 5 es like; 1 o 2 es dislike; 3 es neutral.
-    - Miniseries: requiere mínimo 2 capítulos calificados por el usuario; promedio entre 4 y 5 es like.
-    - Series: requiere mínimo 5 capítulos calificados por el usuario; promedio entre 4 y 5 es like.
+    - Miniseries: requiere mínimo 2 capítulos calificados por el usuario; promedio entre 4 y 5 es like. promedio menor a 4 es dislike.
+    - Series: requiere mínimo 5 capítulos calificados por el usuario; promedio entre 4 y 5 es like. promedio menor a 4 es dislike.
 
   Regla: Restricciones de sugerencias al usuario
-    - No se sugiere contenido que el usuario ya visualizó (en series/miniseries, solo si vio todos los capítulos).
-    - Si el usuario vio solo algunos capítulos de una serie/miniserie, la serie/miniserie sí se puede sugerir.
     - Se sugieren como máximo 5 contenidos.
     - De una serie o miniserie se sugiere la obra completa y no sus capítulos sueltos.
-    - Solo puede pedir sugerencias un usuario registrado.
     - Se ordenan por cantidad total de likes de mayor a menor.
 
   Antecedentes:
