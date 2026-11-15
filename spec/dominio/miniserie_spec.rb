@@ -35,4 +35,67 @@ describe Miniserie do
     expect { Miniserie.new(codigo, titulo, genero, nil) }.to raise_error(DatoInvalidoError)
     expect { Miniserie.new(codigo, titulo, genero, '') }.to raise_error(DatoInvalidoError)
   end
+
+  describe '#usuario_dio_like?' do
+    let(:miniserie) { described_class.new(codigo, titulo, genero, anio) }
+
+    def crear_calificacion_capitulo(cod_capitulo, puntaje)
+      capitulo = Capitulo.new(cod_capitulo, 1)
+      miniserie.agregar_capitulo(capitulo) unless miniserie.capitulos.key?(cod_capitulo)
+      visualizacion = double('Visualizacion', contenido: capitulo)
+      double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
+    end
+
+    it 'es false si el usuario califico menos de 2 capitulos aunque tenga un 5' do
+      calificacion_cinco = crear_calificacion_capitulo('CAP1', 5)
+
+      expect(miniserie.usuario_dio_like?([calificacion_cinco])).to be false
+    end
+
+    it 'es true si califico al menos 2 capitulos y el promedio es mayor o igual a 4.0' do
+      calificacion_cinco = crear_calificacion_capitulo('CAP1', 5)
+      calificacion_cuatro = crear_calificacion_capitulo('CAP2', 4)
+
+      expect(miniserie.usuario_dio_like?([calificacion_cinco, calificacion_cuatro])).to be true
+    end
+
+    it 'ignora calificaciones de capitulos que no pertenecen a esta miniserie' do
+      calificacion_propia = crear_calificacion_capitulo('CAP1', 5)
+      contenido_ajeno = double('Contenido', codigo: 'CAP_AJENO')
+      vis_ajena = double('Visualizacion', contenido: contenido_ajeno)
+      calificacion_ajena = double('Calificacion', visualizacion: vis_ajena, puntaje: 5)
+
+      expect(miniserie.usuario_dio_like?([calificacion_propia, calificacion_ajena])).to be false
+    end
+
+    it 'es false si califico al menos 2 capitulos pero el promedio es menor a 4.0' do
+      calificacion_tres = crear_calificacion_capitulo('CAP1', 3)
+      calificacion_cuatro = crear_calificacion_capitulo('CAP2', 4)
+
+      expect(miniserie.usuario_dio_like?([calificacion_tres, calificacion_cuatro])).to be false
+    end
+  end
+
+  describe '#totalmente_visualizada_por?' do
+    let(:miniserie) { described_class.new(codigo, titulo, genero, anio) }
+    let(:capitulo_uno) { Capitulo.new('CAP1', 1) }
+    let(:capitulo_dos) { Capitulo.new('CAP2', 2) }
+
+    before do
+      miniserie.agregar_capitulo(capitulo_uno)
+      miniserie.agregar_capitulo(capitulo_dos)
+    end
+
+    it 'es true si todos sus capitulos fueron visualizados' do
+      expect(miniserie.totalmente_visualizada_por?(%w[CAP1 CAP2 CAP3])).to be true
+    end
+
+    it 'es false si le quedan capitulos sin visualizar' do
+      expect(miniserie.totalmente_visualizada_por?(%w[CAP1])).to be false
+    end
+
+    it 'es false si no visualizo ningun capitulo' do
+      expect(miniserie.totalmente_visualizada_por?([])).to be false
+    end
+  end
 end

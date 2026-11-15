@@ -35,16 +35,28 @@ describe Pelicula do
   describe '#usuario_dio_like?' do
     let(:pelicula) { described_class.new(codigo, titulo, genero, anio) }
 
-    it 'es true si el usuario tiene una calificacion de 4 o 5' do
-      calificacion_cuatro = double('Calificacion', like?: true)
-      calificacion_cinco = double('Calificacion', like?: true)
+    def crear_calificacion_mock(cod_contenido, es_like)
+      contenido = double('Contenido', codigo: cod_contenido)
+      visualizacion = double('Visualizacion', contenido: contenido)
+      double('Calificacion', visualizacion: visualizacion, like?: es_like)
+    end
+
+    it 'es true si el usuario tiene una calificacion de 4 o 5 para esta pelicula' do
+      calificacion_cuatro = crear_calificacion_mock('P1', true)
+      calificacion_cinco = crear_calificacion_mock('P1', true)
 
       expect(pelicula.usuario_dio_like?([calificacion_cuatro])).to be true
       expect(pelicula.usuario_dio_like?([calificacion_cinco])).to be true
     end
 
+    it 'ignora calificaciones pertenecientes a otras peliculas o contenidos' do
+      calificacion_otra = crear_calificacion_mock('OTRO_CODIGO', true)
+
+      expect(pelicula.usuario_dio_like?([calificacion_otra])).to be false
+    end
+
     it 'es false si el usuario tiene una calificacion menor a 4' do
-      calificacion_tres = double('Calificacion', like?: false)
+      calificacion_tres = crear_calificacion_mock('P1', false)
 
       expect(pelicula.usuario_dio_like?([calificacion_tres])).to be false
     end

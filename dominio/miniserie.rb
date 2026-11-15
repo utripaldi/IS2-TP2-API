@@ -4,12 +4,29 @@ require_relative './temporada'
 
 class Miniserie < Contenido
   TEMPORADA_UNICA = 1
+  MINIMO_CAPITULOS_CALIFICADOS = 2
 
   attr_reader :temporada
 
   def initialize(codigo, titulo, genero, anio, id = nil)
     super(codigo, titulo, genero, anio, id)
     @temporada = Temporada.new(TEMPORADA_UNICA)
+  end
+
+  def usuario_dio_like?(calificaciones_usuario)
+    calificaciones_propias = calificaciones_usuario.select do |c|
+      capitulos.key?(c.visualizacion.contenido.codigo)
+    end
+    return false if calificaciones_propias.size < MINIMO_CAPITULOS_CALIFICADOS
+
+    promedio = calificaciones_propias.sum(&:puntaje).to_f / calificaciones_propias.size
+    promedio >= 4.0
+  end
+
+  def totalmente_visualizada_por?(codigos_vistos)
+    return false if capitulos.empty?
+
+    capitulos.keys.all? { |cod_cap| codigos_vistos.include?(cod_cap) }
   end
 
   def agregar_capitulo(capitulo)

@@ -7,7 +7,9 @@ class Pelicula < Contenido
   end
 
   def usuario_dio_like?(calificaciones_usuario)
-    calificacion = calificaciones_usuario.first
+    calificacion = calificaciones_usuario.find do |c|
+      c.visualizacion.contenido.codigo == codigo
+    end
     return false if calificacion.nil?
 
     calificacion.like?
