@@ -50,4 +50,16 @@ describe Calificacion do
       described_class.new(nil, 5)
     end.to raise_error(DatoInvalidoError)
   end
+
+  it 'es like cuando el puntaje es 4 o 5' do
+    expect(described_class.new(visualizacion, 4).like?).to be true
+    expect(described_class.new(visualizacion, 5).like?).to be true
+    expect(described_class.new(visualizacion, 3).like?).to be false
+  end
+
+  it 'es dislike cuando el puntaje es 1 o 2' do
+    expect(described_class.new(visualizacion, 1).dislike?).to be true
+    expect(described_class.new(visualizacion, 2).dislike?).to be true
+    expect(described_class.new(visualizacion, 3).dislike?).to be false
+  end
 end
