@@ -70,4 +70,35 @@ describe Catalogo do
 
     expect(catalogo.detalle_contenido('X')).to be_nil
   end
+
+  it 'rechaza un capitulo si el titulo no coincide con la serie existente' do
+    serie = Serie.new('S1', 'Stranger Things', 'Ficción', 2016)
+    datos = {
+      codigo_serie: 'S1', codigo_capitulo: 'EP2', numero: 2, temporada: 1,
+      titulo: 'Breaking Bad'
+    }
+    allow(repositorio_capitulos).to receive(:buscar_por_codigo).with('EP2').and_return(nil)
+    allow(repositorio_series).to receive(:buscar_por_codigo).with('S1').and_return(serie)
+    allow(repositorio_series).to receive(:save)
+
+    expect(catalogo.agregar_capitulos_serie([datos])).to be_empty
+    expect(serie.codigos_capitulos).not_to include('EP2')
+    expect(repositorio_series).not_to have_received(:save)
+  end
+
+  it 'rechaza un capitulo si el titulo no coincide con la miniserie existente' do
+    miniserie = Miniserie.new('MS1', 'Chernobyl', 'Drama', 2019)
+    datos = {
+      codigo_miniserie: 'MS1', codigo_capitulo: 'EP2', numero: 2,
+      titulo: 'Pluribus'
+    }
+    allow(repositorio_capitulos).to receive(:buscar_por_codigo).with('EP2').and_return(nil)
+    allow(repositorio_miniseries).to receive(:buscar_por_codigo).with('MS1')
+                                                                .and_return(miniserie)
+    allow(repositorio_miniseries).to receive(:save)
+
+    expect(catalogo.agregar_capitulos_miniserie([datos])).to be_empty
+    expect(miniserie.capitulos).not_to have_key('EP2')
+    expect(repositorio_miniseries).not_to have_received(:save)
+  end
 end

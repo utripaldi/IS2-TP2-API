@@ -112,15 +112,14 @@ class Catalogo
   def contenido_por_codigo(datos, repositorio, clase)
     codigo = datos[:codigo_miniserie] || datos[:codigo_serie]
     contenido_obj = repositorio.buscar_por_codigo(codigo)
-    unless contenido_obj
-      contenido_obj = clase.new(
-        codigo,
-        datos[:titulo],
-        datos[:genero],
-        datos[:anio]
-      )
-      repositorio.save(contenido_obj)
+    if contenido_obj
+      raise DatoInvalidoError unless contenido_obj.titulo_coincide?(datos[:titulo])
+
+      return contenido_obj
     end
+
+    contenido_obj = clase.new(codigo, datos[:titulo], datos[:genero], datos[:anio])
+    repositorio.save(contenido_obj)
     contenido_obj
   end
 end

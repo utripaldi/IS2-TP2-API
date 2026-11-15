@@ -22,6 +22,13 @@ class Contenido
     raise NotImplementedError, "#{self.class} debe implementar #totalmente_visualizada_por?"
   end
 
+  def titulo_coincide?(otro_titulo)
+    return true if otro_titulo.nil?
+    return true if otro_titulo.is_a?(String) && otro_titulo.strip.empty?
+
+    titulo == otro_titulo
+  end
+
   private
 
   def validar_codigo(codigo)

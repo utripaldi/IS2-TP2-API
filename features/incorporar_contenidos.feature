@@ -116,6 +116,14 @@ Característica: Gestión del catálogo de contenidos
         | MS2              | EP3             | 2      | Dark             |        |      |
       Entonces el sistema solo crea la miniserie "MS2" con "2" capítulos
 
+    Escenario: MS9 - Rechazar un capítulo cuyo título no coincide con la miniserie existente
+      Dado que existe la miniserie "MS1" registrada en el catálogo
+      Y el capítulo "EP2" no está registrado
+      Cuando se registra un capítulo con los siguientes datos:
+        | Codigo Miniserie | Codigo Capítulo | Número | Título Miniserie |
+        | MS1              | EP2             | 2      | Dark              |
+      Entonces el sistema rechaza la incorporación del capitulo de la miniserie
+
   Regla: Incorporar series
 
     Escenario: S1 - Incorporar un capítulo a una serie inexistente
@@ -177,11 +185,19 @@ Característica: Gestión del catálogo de contenidos
     Escenario: S7 - Incorporar capítulos de varias series con capítulos ya existentes
       Dado que existe la serie "S1" con los capítulos "EP1" y "EP2"
       Cuando se registra varios capítulos y varias series con los siguientes datos:
-        | Codigo Serie | Codigo Capítulo | Número | Temporada | Título Serie | Género | Año  |
-        | S1           | EP1             | 1      | 1         | Chernobyl    | Drama  | 2019 |
-        | S1           | EP2             | 2      | 1         | Chernobyl    |        |      |
-        | S1           | EP3             | 1      | 2         | Chernobyl    |        |      |
-        | S2           | EP4             | 1      | 1         | Dark         | Drama  | 2019 |
-        | S2           | EP5             | 2      | 2         | Dark         |        |      |
+        | Codigo Serie | Codigo Capítulo | Número | Temporada | Título Serie    | Género | Año  |
+        | S1           | EP1             | 1      | 1         | Stranger Things | Drama  | 2019 |
+        | S1           | EP2             | 2      | 1         | Stranger Things |        |      |
+        | S1           | EP3             | 1      | 2         | Stranger Things |        |      |
+        | S2           | EP4             | 1      | 1         | Dark            | Drama  | 2019 |
+        | S2           | EP5             | 2      | 2         | Dark            |        |      |
       Entonces se crea el capítulo "1" con codigo "EP3" asociado a la temporada "2" para la serie con codigo "S1"
       Y el sistema crea la serie "S2" con "2" capítulos
+
+    Escenario: S8 - Rechazar un capítulo cuyo título no coincide con la serie existente
+      Dado que existe la serie "S1" en el catálogo
+      Y el capítulo con codigo "EP2" no existe
+      Cuando se registra un capítulo de serie con los siguientes datos:
+        | Codigo Serie | Codigo Capítulo | Número | Temporada | Título Serie |
+        | S1           | EP2             | 2      | 1         | Breaking Bad |
+      Entonces el sistema rechaza la incorporación del capitulo de la serie
