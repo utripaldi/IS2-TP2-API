@@ -46,6 +46,17 @@ def sistema
   settings.sistema
 end
 
+def endpoints_test_habilitados?
+  ambiente = ENV['ENVIRONMENT'] || ENV['APP_MODE']
+  ambiente != 'production'
+end
+
+def requerir_ambiente_test
+  return if endpoints_test_habilitados?
+
+  halt 404, { error: 'Not Found' }.to_json
+end
+
 options '*' do
   habilitar_cors(response)
   200
@@ -71,6 +82,7 @@ get '/swagger' do
 end
 
 post '/reset' do
+  requerir_ambiente_test
   logger.debug('POST /reset')
   sistema.reset
   status 200
@@ -200,4 +212,24 @@ rescue CalificacionExistenteError
        { error: 'El contenido ya fue calificado' }.to_json
 rescue DatoInvalidoError
   halt 400, { error: 'La calificación es inválida' }.to_json
+end
+
+get '/sugerencias' do
+  logger.debug("GET /sugerencias: #{params}")
+
+  sugerencias = sistema.obtener_sugerencias(params[:email])
+  status 200
+  json(sugerencias)
+rescue UsuarioInexistenteError
+  halt 404, { error: 'Usuario inexistente' }.to_json
+end
+
+post '/forzar-sugerencias' do
+  requerir_ambiente_test
+  logger.debug("POST /forzar-sugerencias: #{@params}")
+
+  algoritmo = @params ? @params[:algoritmo] : nil
+  sistema.forzar_algoritmo_sugerencias(algoritmo)
+  status 200
+  { status: 'ok', algoritmo_fijado: algoritmo }.to_json
 end

@@ -40,6 +40,7 @@ class Sistema
     @repositorio_capitulos.delete_all
     @repositorio_miniseries.delete_all
     @repositorio_series.delete_all
+    @algoritmo_forzado = nil
   end
 
   def crear_usuario(email, nombre, chat_id, username)

@@ -1,5 +1,4 @@
 # language: es
-@wip
 Característica: Obtener sugerencias por likes
   Como usuario
   Quiero pedir sugerencias del contenido más likeado del catálogo

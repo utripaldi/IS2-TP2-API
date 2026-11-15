@@ -18,24 +18,28 @@ end
 Dado(
   'que existe la miniserie {string} con título {string} y capítulos {string}, {string} y {string}'
 ) do |codigo, titulo, cap1, cap2, cap3|
-  crear_miniserie_api(codigo, cap1, 1)
   post '/miniseries',
-       [{ codigo_miniserie: codigo, titulo: titulo, genero: 'Drama', anio: 2019,
-          codigo_capitulo: cap2, numero: 2 }].to_json,
-       { 'CONTENT_TYPE' => 'application/json' }
-  post '/miniseries',
-       [{ codigo_miniserie: codigo, titulo: titulo, genero: 'Drama', anio: 2019,
-          codigo_capitulo: cap3, numero: 3 }].to_json,
+       [
+         { codigo_miniserie: codigo, titulo: titulo, genero: 'Drama', anio: 2019,
+           codigo_capitulo: cap1, numero: 1 },
+         { codigo_miniserie: codigo, titulo: titulo, genero: 'Drama', anio: 2019,
+           codigo_capitulo: cap2, numero: 2 },
+         { codigo_miniserie: codigo, titulo: titulo, genero: 'Drama', anio: 2019,
+           codigo_capitulo: cap3, numero: 3 }
+       ].to_json,
        { 'CONTENT_TYPE' => 'application/json' }
 end
 
 Dado(
   'que existe la miniserie {string} con título {string} y capítulos {string} y {string}'
 ) do |codigo, titulo, cap1, cap2|
-  crear_miniserie_api(codigo, cap1, 1)
   post '/miniseries',
-       [{ codigo_miniserie: codigo, titulo: titulo, genero: 'Drama', anio: 2019,
-          codigo_capitulo: cap2, numero: 2 }].to_json,
+       [
+         { codigo_miniserie: codigo, titulo: titulo, genero: 'Drama', anio: 2019,
+           codigo_capitulo: cap1, numero: 1 },
+         { codigo_miniserie: codigo, titulo: titulo, genero: 'Drama', anio: 2019,
+           codigo_capitulo: cap2, numero: 2 }
+       ].to_json,
        { 'CONTENT_TYPE' => 'application/json' }
 end
 
@@ -73,7 +77,8 @@ Dado(
   likes.to_i.times do |i|
     mail_liker = "liker_#{codigo}_#{i}@test.com"
     post '/usuarios',
-         { email: mail_liker, nombre: "Liker #{i}", chat_id: "liker_chat_#{codigo}_#{i}" }.to_json,
+         { email: mail_liker, nombre: "Liker #{i}", chat_id: "liker_chat_#{codigo}_#{i}",
+           username: "@liker_#{codigo}_#{i}" }.to_json,
          { 'CONTENT_TYPE' => 'application/json' }
     registrar_visualizacion(mail_liker, codigo)
     calificar(mail_liker, codigo, 5)
@@ -90,7 +95,8 @@ Dado(
          { 'CONTENT_TYPE' => 'application/json' }
     mail_liker = "liker_p_#{i}@test.com"
     post '/usuarios',
-         { email: mail_liker, nombre: "Liker P #{i}", chat_id: "liker_chat_p_#{i}" }.to_json,
+         { email: mail_liker, nombre: "Liker P #{i}", chat_id: "liker_chat_p_#{i}",
+           username: "@liker_p_#{i}" }.to_json,
          { 'CONTENT_TYPE' => 'application/json' }
     registrar_visualizacion(mail_liker, codigo)
     calificar(mail_liker, codigo, 5)
