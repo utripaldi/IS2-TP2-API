@@ -233,3 +233,11 @@ post '/forzar-sugerencias' do
   status 200
   { status: 'ok', algoritmo_fijado: algoritmo }.to_json
 end
+
+get '/novedades' do
+  logger.debug("GET /novedades: #{params}")
+
+  novedades = sistema.obtener_novedades
+  status 200
+  json(novedades)
+end
