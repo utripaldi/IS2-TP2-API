@@ -241,7 +241,10 @@ get '/novedades' do
   status 200
   json(novedades.map do |contenido|
     {
-      codigo: contenido.codigo, titulo: contenido.titulo, anio: contenido.anio
+      codigo: contenido.codigo,
+      titulo: contenido.titulo,
+      anio: contenido.anio,
+      tipo: contenido.class.name.downcase
     }
   end)
 end
