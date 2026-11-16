@@ -64,6 +64,10 @@ class Catalogo
     @repositorio_peliculas.all + @repositorio_miniseries.all + @repositorio_series.all
   end
 
+  def obtener_novedades
+    todos_los_contenidos.sort_by(&:created_on).reverse.first(5)
+  end
+
   private
 
   def detalle_de_miniserie(codigo, capitulo)

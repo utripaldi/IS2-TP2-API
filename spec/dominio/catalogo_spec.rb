@@ -101,4 +101,27 @@ describe Catalogo do
     expect(miniserie.capitulos).not_to have_key('EP2')
     expect(repositorio_miniseries).not_to have_received(:save)
   end
+
+  it 'deberia devolver las 5 novedades mas recientes' do
+    pelicula1 = Pelicula.new('P1', 'Inception', 'Ficción', 2010)
+    pelicula2 = Pelicula.new('P2', 'The Matrix', 'Ciencia ficción', 1999)
+    miniserie1 = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
+    miniserie2 = Miniserie.new('MS2', 'Chernobyl', 'Drama', 2019)
+    serie1 = Serie.new('S1', 'Friends', 'Comedia', 2000)
+    serie2 = Serie.new('S2', 'Breaking Bad', 'Drama', 2008)
+
+    allow(repositorio_peliculas).to receive(:all).and_return([pelicula1, pelicula2])
+    allow(repositorio_miniseries).to receive(:all).and_return([miniserie1, miniserie2])
+    allow(repositorio_series).to receive(:all).and_return([serie1, serie2])
+
+    contenidos = [pelicula1, pelicula2, miniserie1, miniserie2, serie1, serie2]
+    fecha_actual = Time.now
+    contenidos.each_with_index do |contenido, index|
+      allow(contenido).to receive(:created_on).and_return(fecha_actual - (index * 60))
+    end
+
+    novedades = catalogo.obtener_novedades
+
+    expect(novedades).to eq(contenidos.first(5))
+  end
 end

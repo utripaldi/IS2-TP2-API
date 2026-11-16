@@ -115,6 +115,10 @@ class Sistema
     estrategia.sugerir(usuario, LIMITE_SUGERENCIAS)
   end
 
+  def obtener_novedades
+    @catalogo.obtener_novedades
+  end
+
   private
 
   def seleccionar_estrategia_sugerencias

@@ -9,7 +9,6 @@ Característica: Novedades recomendadas del catálogo
   - Las novedades se limitan a 5 contenidos como máximo
   - Las novedades se listan en orden de la más reciente a la menos reciente inclusión al catalogo.
 
-  @wip
   Escenario: N1 - Pedir las novedades con el catálogo vacío
     Dado que el catálogo no contiene contenidos
     Cuando se piden las novedades
