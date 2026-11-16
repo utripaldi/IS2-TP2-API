@@ -93,7 +93,6 @@ Característica: Novedades recomendadas del catálogo
       | P4     | Coco      | 2017 |
       | P3     | Titanic   | 1997 |
 
-  @wip
   Escenario: N6 - Una serie con varios capítulos nuevos aparece una sola vez
     Dado que se registró el capítulo de una serie:
       | Código serie | Código capítulo | Título serie    | Año  | Fecha y hora     |
@@ -119,7 +118,6 @@ Característica: Novedades recomendadas del catálogo
       | P4     | Coco            | 2017 |
       | P3     | Titanic         | 1997 |
 
-  @wip
   Escenario: N7 - Una miniserie con varios capítulos nuevos aparece una sola vez
     Dado que se registró el capítulo de una miniserie:
       | Código miniserie | Código capítulo | Título miniserie | Año  | Fecha y hora     |
@@ -145,7 +143,6 @@ Característica: Novedades recomendadas del catálogo
       | P4     | Coco      | 2017 |
       | P3     | Titanic   | 1997 |
 
-  @wip
   Escenario: N8 - Una serie con su último capítulo antiguo no aparece entre las novedades
     Dado que se registró el capítulo de una serie:
       | Código serie | Código capítulo | Título serie    | Año  | Fecha y hora     |
@@ -167,7 +164,6 @@ Característica: Novedades recomendadas del catálogo
       | P1     | Inception | 2010 |
 
 
-  @wip
   Escenario: N9 - Una miniserie con su último capítulo antiguo no aparece entre las novedades
     Dado que se registró el capítulo de una miniserie:
       | Código miniserie | Código capítulo | Título miniserie | Año  | Fecha y hora     |
