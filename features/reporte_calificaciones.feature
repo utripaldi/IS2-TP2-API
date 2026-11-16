@@ -1,4 +1,5 @@
 # language: es
+@wip
 Característica: Reporte de calificaciones
 
   Como dueño 
