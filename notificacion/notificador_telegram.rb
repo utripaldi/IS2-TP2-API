@@ -17,7 +17,10 @@ class NotificadorTelegram < Notificador
     payload = { chat_id: usuario.chat_id, text: mensaje }
     payload[:reply_markup] = teclado_calificacion(codigo_contenido) if codigo_contenido
 
-    @client.post('sendMessage', payload.to_json, { 'Content-Type' => 'application/json' })
+    logger = SemanticLogger['NotificadorTelegram']
+    logger.info("Enviando notificación a Telegram para chat_id #{usuario.chat_id}: #{mensaje}")
+    response = @client.post('sendMessage', payload.to_json, { 'Content-Type' => 'application/json' })
+    logger.info("Notificación Telegram enviada exitosamente (status #{response&.status})")
   rescue StandardError => e
     SemanticLogger['NotificadorTelegram'].error("Error al enviar notificación: #{e.message}")
   end

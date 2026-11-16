@@ -2,7 +2,9 @@ require 'sinatra'
 require 'sinatra/json'
 require 'sequel'
 require 'sinatra/custom_logger'
+require 'uuid'
 require_relative './config/configuration'
+require_relative './config/middleware'
 require_relative './lib/version'
 Dir[File.join(__dir__, 'dominio', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'persistencia', '*.rb')].each { |file| require file }
@@ -24,6 +26,7 @@ configure do
       Sistema.new(RepositorioUsuarios.new, RepositorioPeliculas.new, RepositorioMiniseries.new,
                   RepositorioCapitulos.new, RepositorioSeries.new,
                   RepositorioVisualizaciones.new, notificador, RepositorioCalificaciones.new)
+  use LogMiddleware
   customer_logger.info('Iniciando sistema...')
 end
 
@@ -40,6 +43,13 @@ before do
     request.body.rewind
     @params = JSON.parse(request.body.read, symbolize_names: true)
   end
+
+  params_log = @params || params
+  logger.info("Entrada: #{request.request_method} #{request.path_info} - params: #{params_log}")
+end
+
+after do
+  logger.info("Salida: #{request.request_method} #{request.path_info} - status: #{response.status}")
 end
 
 def sistema
@@ -83,13 +93,11 @@ end
 
 post '/reset' do
   requerir_ambiente_test
-  logger.debug('POST /reset')
   sistema.reset
   status 200
 end
 
 get '/usuarios' do
-  logger.debug("GET /usuarios: #{@params}")
   usuarios = if params[:chat_id]
                usuario = sistema.buscar_usuario_por_chat_id(params[:chat_id])
                usuario ? [usuario] : []
@@ -103,8 +111,6 @@ get '/usuarios' do
 end
 
 post '/usuarios' do
-  logger.debug("POST /usuarios: #{@params}")
-
   usuario = sistema.crear_usuario(@params[:email], @params[:nombre], @params[:chat_id],
                                   @params[:username])
   status 201
@@ -119,8 +125,6 @@ rescue UsuarioExistenteError => e
 end
 
 post '/peliculas' do
-  logger.debug("POST /peliculas: #{@params}")
-
   lista = @params.is_a?(Array) ? @params : [@params]
   cargadas = sistema.crear_peliculas(lista)
 
@@ -133,8 +137,6 @@ post '/peliculas' do
 end
 
 get '/peliculas' do
-  logger.debug('GET /peliculas')
-
   peliculas = sistema.peliculas
 
   status 200
@@ -144,8 +146,6 @@ get '/peliculas' do
 end
 
 post '/miniseries' do
-  logger.debug("POST /miniseries: #{@params}")
-
   lista = @params.is_a?(Array) ? @params : [@params]
   cargadas = sistema.registrar_capitulos_miniserie(lista)
 
@@ -158,8 +158,6 @@ post '/miniseries' do
 end
 
 get '/miniseries' do
-  logger.debug('GET /miniseries')
-
   miniseries = sistema.miniseries
 
   status 200
@@ -170,8 +168,6 @@ get '/miniseries' do
 end
 
 post '/series' do
-  logger.debug("POST /series: #{@params}")
-
   lista = @params.is_a?(Array) ? @params : [@params]
   cargadas = sistema.registrar_capitulos_serie(lista)
 
@@ -184,8 +180,6 @@ post '/series' do
 end
 
 post '/visualizaciones' do
-  logger.debug("POST /visualizaciones: #{@params}")
-
   sistema.registrar_visualizacion(@params[:email], @params[:codigo])
   status 201
   {}.to_json
@@ -197,8 +191,6 @@ rescue StandardError => e
 end
 
 post '/calificaciones' do
-  logger.debug("POST /calificaciones: #{@params}")
-
   calificacion = sistema.registrar_calificacion(@params[:chat_id], @params[:codigo],
                                                 @params[:puntaje])
   detalle = sistema.detalle_contenido(@params[:codigo])
@@ -215,8 +207,6 @@ rescue DatoInvalidoError
 end
 
 get '/sugerencias' do
-  logger.debug("GET /sugerencias: #{params}")
-
   sugerencias = sistema.obtener_sugerencias(params[:email])
   status 200
   json(sugerencias)
@@ -226,7 +216,6 @@ end
 
 post '/forzar-sugerencias' do
   requerir_ambiente_test
-  logger.debug("POST /forzar-sugerencias: #{@params}")
 
   algoritmo = @params ? @params[:algoritmo] : nil
   sistema.forzar_algoritmo_sugerencias(algoritmo)
@@ -235,8 +224,6 @@ post '/forzar-sugerencias' do
 end
 
 get '/novedades' do
-  logger.debug("GET /novedades: #{params}")
-
   novedades = sistema.obtener_novedades
   status 200
   json(novedades.map do |contenido|
