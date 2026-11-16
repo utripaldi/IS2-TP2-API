@@ -13,6 +13,11 @@ class Miniserie < Contenido
     @temporada = Temporada.new(TEMPORADA_UNICA)
   end
 
+  def created_on
+    capitulos = temporada.capitulos.values
+    capitulos.map(&:created_on).compact.max
+  end
+
   def usuario_dio_like?(calificaciones_usuario)
     calificaciones_propias = calificaciones_usuario.select do |c|
       capitulos.key?(c.visualizacion.contenido.codigo)

@@ -69,7 +69,6 @@ Característica: Novedades recomendadas del catálogo
       | P4     | Coco            | 2017 |
       | P3     | Titanic         | 1997 |
 
-  @wip
   Escenario: N5 - Una miniserie con un capítulo nuevo aparece entre las novedades
     Dado que se registró el capítulo de una miniserie:
       | Código miniserie | Código capítulo | Título miniserie | Año  | Fecha y hora     |

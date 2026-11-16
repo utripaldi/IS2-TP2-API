@@ -98,4 +98,19 @@ describe Miniserie do
       expect(miniserie.totalmente_visualizada_por?([])).to be false
     end
   end
+  it 'deberia tomar la fecha de incorporacion del capitulo mas reciente' do
+    miniserie = Miniserie.new(codigo, titulo, genero, anio)
+    capitulo_antiguo = Capitulo.new('C1', 1)
+    capitulo_reciente = Capitulo.new('C2', 2)
+    fecha_antigua = Time.new(2026, 1, 1, 10, 0)
+    fecha_reciente = Time.new(2026, 6, 1, 12, 0)
+
+    allow(capitulo_antiguo).to receive(:created_on).and_return(fecha_antigua)
+    allow(capitulo_reciente).to receive(:created_on).and_return(fecha_reciente)
+
+    miniserie.agregar_capitulo(capitulo_antiguo)
+    miniserie.agregar_capitulo(capitulo_reciente)
+
+    expect(miniserie.created_on).to eq(fecha_reciente)
+  end
 end
