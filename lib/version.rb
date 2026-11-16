@@ -1,5 +1,5 @@
 class Version
   def self.current
-    '0.0.22'
+    '0.0.23'
   end
 end
