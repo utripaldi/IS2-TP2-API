@@ -27,7 +27,6 @@ Característica: Novedades recomendadas del catálogo
       | P2     | Matrix    | 1999 |
       | P1     | Inception | 2010 |
 
-  @wip
   Escenario: N3 - Pedir las novedades con más de 5 contenidos en el catálogo
     Dado que se cargaron las películas:
       | Código | Título    | Año  | Fecha y hora     |
@@ -46,7 +45,6 @@ Característica: Novedades recomendadas del catálogo
       | P3     | Titanic | 1997 |
       | P2     | Matrix  | 1999 |
 
-  @wip
   Escenario: N4 - Una serie con un capítulo nuevo aparece entre las novedades
     Dado que se registró el capítulo de una serie:
       | Código serie | Código capítulo | Título serie    | Año  | Fecha y hora     |

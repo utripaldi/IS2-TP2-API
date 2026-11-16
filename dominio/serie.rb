@@ -12,6 +12,11 @@ class Serie < Contenido
     @temporadas = {}
   end
 
+  def created_on
+    capitulos = temporadas.values.flat_map { |temporada| temporada.capitulos.values }
+    capitulos.map(&:created_on).compact.max
+  end
+
   def usuario_dio_like?(calificaciones_usuario)
     codigos_propios = codigos_capitulos
     calificaciones_propias = calificaciones_usuario.select do |c|

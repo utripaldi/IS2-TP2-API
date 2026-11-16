@@ -37,4 +37,16 @@ describe RepositorioCapitulos do
     expect(capitulos_primera_temporada.size).to eq(2)
     expect(capitulos_primera_temporada.first.numero).to eq(1)
   end
+
+  it 'deberia recuperar la fecha y hora de incorporacion de un capitulo' do
+    antes_de_guardar = Time.now
+    capitulo = Capitulo.new('CAP3', 3)
+
+    repositorio.guardar_en_temporada(capitulo, 1)
+    capitulo_recuperado = repositorio.buscar_por_codigo('CAP3')
+
+    expect(capitulo_recuperado.created_on).to be_a(Time)
+    expect(capitulo_recuperado.created_on)
+      .to be_between(antes_de_guardar - 1, Time.now + 1)
+  end
 end

@@ -135,4 +135,20 @@ describe Serie do
       expect(serie.totalmente_visualizada_por?([])).to be false
     end
   end
+
+  it 'deberia tomar la fecha de incorporacion del capitulo mas reciente' do
+    serie = Serie.new(codigo, titulo, genero, anio)
+    capitulo_antiguo = Capitulo.new('C1', 1)
+    capitulo_reciente = Capitulo.new('C2', 2)
+    fecha_antigua = Time.new(2026, 1, 1, 10, 0)
+    fecha_reciente = Time.new(2026, 6, 1, 12, 0)
+
+    allow(capitulo_antiguo).to receive(:created_on).and_return(fecha_antigua)
+    allow(capitulo_reciente).to receive(:created_on).and_return(fecha_reciente)
+
+    serie.agregar_capitulo(capitulo_antiguo, 1)
+    serie.agregar_capitulo(capitulo_reciente, 1)
+
+    expect(serie.created_on).to eq(fecha_reciente)
+  end
 end
