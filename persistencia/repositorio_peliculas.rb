@@ -12,7 +12,8 @@ class RepositorioPeliculas < AbstractRepository
   protected
 
   def load_object(a_hash)
-    Pelicula.new(a_hash[:codigo], a_hash[:titulo], a_hash[:genero], a_hash[:anio], a_hash[:id])
+    Pelicula.new(a_hash[:codigo], a_hash[:titulo], a_hash[:genero], a_hash[:anio],
+                 { id: a_hash[:id], created_on: a_hash[:created_on] })
   end
 
   def changeset(pelicula)
@@ -22,5 +23,9 @@ class RepositorioPeliculas < AbstractRepository
       genero: pelicula.genero,
       anio: pelicula.anio
     }
+  end
+
+  def insert_changeset(pelicula)
+    super.merge(created_on: Time.now)
   end
 end

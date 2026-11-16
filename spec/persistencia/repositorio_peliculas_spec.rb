@@ -25,4 +25,16 @@ describe RepositorioPeliculas do
     expect(pelicula_recuperada).not_to be_nil
     expect(pelicula_recuperada.titulo).to eq('Interstellar')
   end
+
+  it 'deberia recuperar la fecha y hora de incorporacion de una pelicula' do
+    antes_de_guardar = Time.now
+    pelicula = Pelicula.new('P4', 'Avatar', 'Sci-Fi', 2009)
+
+    repositorio.save(pelicula)
+    pelicula_recuperada = repositorio.buscar_por_codigo('P4')
+
+    expect(pelicula_recuperada.created_on).to be_a(Time)
+    expect(pelicula_recuperada.created_on)
+      .to be_between(antes_de_guardar - 1, Time.now + 1)
+  end
 end

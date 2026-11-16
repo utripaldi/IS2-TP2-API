@@ -2,8 +2,9 @@ require_relative './errores'
 require_relative './contenido'
 
 class Pelicula < Contenido
-  def initialize(codigo, titulo, genero, anio, id = nil)
-    super(codigo, titulo, genero, anio, id)
+  def initialize(codigo, titulo, genero, anio, datos_persistencia = {})
+    super(codigo, titulo, genero, anio, datos_persistencia[:id])
+    @created_on = datos_persistencia[:created_on]
   end
 
   def usuario_dio_like?(calificaciones_usuario)

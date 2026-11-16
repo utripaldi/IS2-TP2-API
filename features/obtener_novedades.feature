@@ -14,7 +14,6 @@ Característica: Novedades recomendadas del catálogo
     Cuando se piden las novedades
     Entonces se obtiene una lista vacía
 
-  @wip
   Escenario: N2 - Pedir las novedades con menos de 5 contenidos en el catálogo
     Dado que se cargaron las películas:
       | Código | Título    | Año  | Fecha y hora     |

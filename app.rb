@@ -239,5 +239,9 @@ get '/novedades' do
 
   novedades = sistema.obtener_novedades
   status 200
-  json(novedades)
+  json(novedades.map do |contenido|
+    {
+      codigo: contenido.codigo, titulo: contenido.titulo, anio: contenido.anio
+    }
+  end)
 end
