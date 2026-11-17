@@ -3,15 +3,20 @@ require_relative './catalogo'
 require_relative './errores'
 require_relative './gestor_visualizaciones'
 require_relative './sugerencias_likes'
+require_relative './sugerencias_clima'
+require_relative './proveedor_clima_open_meteo'
+require_relative './proveedor_clima_mock'
 
-class Sistema
+class Sistema # rubocop:disable Metrics/ClassLength
   LIMITE_SUGERENCIAS = 5
 
-  attr_reader :notificador, :sugerencias_likes, :algoritmos_sugerencias
+  attr_reader :notificador, :sugerencias_likes, :sugerencias_clima,
+              :proveedor_clima, :algoritmos_sugerencias
 
   def initialize(repositorio_usuarios, repositorio_peliculas, # rubocop:disable Metrics/ParameterLists
                  repositorio_miniseries, repositorio_capitulos, repositorio_series,
-                 repositorio_visualizaciones, notificador, repositorio_calificaciones)
+                 repositorio_visualizaciones, notificador, repositorio_calificaciones,
+                 proveedor_clima)
     @repositorio_usuarios = repositorio_usuarios
     @repositorio_peliculas = repositorio_peliculas
     @repositorio_miniseries = repositorio_miniseries
@@ -28,19 +33,20 @@ class Sistema
     )
     @sugerencias_likes = SugerenciasLikes.new(@catalogo, repositorio_visualizaciones,
                                               repositorio_calificaciones)
-    @algoritmos_sugerencias = { 'likes' => @sugerencias_likes }
+    @proveedor_clima = proveedor_clima
+    @sugerencias_clima = SugerenciasClima.new(@catalogo, repositorio_visualizaciones,
+                                              @proveedor_clima)
+    @algoritmos_sugerencias = { 'likes' => @sugerencias_likes, 'clima' => @sugerencias_clima }
     @algoritmo_forzado = nil
   end
 
   def reset
-    @repositorio_calificaciones.delete_all
-    @repositorio_visualizaciones.delete_all
-    @repositorio_usuarios.delete_all
-    @repositorio_peliculas.delete_all
-    @repositorio_capitulos.delete_all
-    @repositorio_miniseries.delete_all
-    @repositorio_series.delete_all
+    [@repositorio_calificaciones, @repositorio_visualizaciones, @repositorio_usuarios,
+     @repositorio_peliculas, @repositorio_capitulos, @repositorio_miniseries,
+     @repositorio_series].each(&:delete_all)
     @algoritmo_forzado = nil
+    @proveedor_clima = ProveedorClimaOpenMeteo.new
+    @sugerencias_clima.proveedor_clima = @proveedor_clima
   end
 
   def crear_usuario(email, nombre, chat_id, username)
@@ -105,6 +111,16 @@ class Sistema
 
   def forzar_algoritmo_sugerencias(algoritmo)
     @algoritmo_forzado = algoritmo
+  end
+
+  def forzar_clima(situacion)
+    if situacion.nil?
+      @proveedor_clima = ProveedorClimaOpenMeteo.new
+    else
+      @proveedor_clima = ProveedorClimaMock.new
+      @proveedor_clima.forzar(situacion)
+    end
+    @sugerencias_clima.proveedor_clima = @proveedor_clima
   end
 
   def obtener_sugerencias(email)

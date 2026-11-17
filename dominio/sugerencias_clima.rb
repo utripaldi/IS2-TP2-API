@@ -1,6 +1,8 @@
 require_relative './estrategia_sugerencias'
 
 class SugerenciasClima < EstrategiaSugerencias
+  attr_accessor :proveedor_clima
+
   def initialize(catalogo, repositorio_visualizaciones, proveedor_clima)
     super(catalogo, repositorio_visualizaciones)
     @proveedor_clima = proveedor_clima

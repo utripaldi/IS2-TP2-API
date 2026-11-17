@@ -25,7 +25,8 @@ configure do
   set :sistema,
       Sistema.new(RepositorioUsuarios.new, RepositorioPeliculas.new, RepositorioMiniseries.new,
                   RepositorioCapitulos.new, RepositorioSeries.new,
-                  RepositorioVisualizaciones.new, notificador, RepositorioCalificaciones.new)
+                  RepositorioVisualizaciones.new, notificador, RepositorioCalificaciones.new,
+                  ProveedorClimaOpenMeteo.new)
   use LogMiddleware
   customer_logger.info('Iniciando sistema...')
 end
@@ -221,6 +222,15 @@ post '/forzar-sugerencias' do
   sistema.forzar_algoritmo_sugerencias(algoritmo)
   status 200
   { status: 'ok', algoritmo_fijado: algoritmo }.to_json
+end
+
+post '/forzar-clima' do
+  requerir_ambiente_test
+
+  clima = @params ? @params[:clima] : nil
+  sistema.forzar_clima(clima)
+  status 200
+  { status: 'ok', clima_fijado: clima }.to_json
 end
 
 get '/novedades' do

@@ -17,7 +17,8 @@ Sinatra::Application.set :sistema,
                          Sistema.new(RepositorioUsuarios.new, RepositorioPeliculas.new,
                                      RepositorioMiniseries.new, RepositorioCapitulos.new,
                                      RepositorioSeries.new, RepositorioVisualizaciones.new,
-                                     NotificadorMock.new, RepositorioCalificaciones.new)
+                                     NotificadorMock.new, RepositorioCalificaciones.new,
+                                     ProveedorClimaMock.new)
 
 include Rack::Test::Methods
 def app

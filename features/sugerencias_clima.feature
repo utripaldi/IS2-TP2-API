@@ -1,5 +1,4 @@
 # language: es
-@wip
 Característica: Obtener sugerencias por clima
   Como usuario
   Quiero recibir sugerencias según el clima

@@ -29,10 +29,11 @@ describe 'Sistema' do
   let(:visualizacion_repositorio) { instance_double(RepositorioVisualizaciones) }
   let(:calificacion_repositorio) { instance_double(RepositorioCalificaciones) }
   let(:notificador) { instance_double(Notificador) }
+  let(:proveedor_clima) { instance_double('ProveedorClimaOpenMeteo') }
   let(:sistema) do
     Sistema.new(usuario_repositorio, pelicula_repositorio, miniserie_repositorio,
                 capitulo_repositorio, serie_repositorio, visualizacion_repositorio,
-                notificador, calificacion_repositorio)
+                notificador, calificacion_repositorio, proveedor_clima)
   end
 
   it 'deberia crear un usuario con nombre, email, chat_id y username' do
