@@ -1,5 +1,6 @@
 require_relative './errores'
 require_relative './contenido'
+require_relative './detalle_serie'
 require_relative './temporada'
 
 class Serie < Contenido
@@ -19,6 +20,16 @@ class Serie < Contenido
 
   def tipo
     :serie
+  end
+
+  def contiene?(codigo)
+    codigos_capitulos.include?(codigo.to_s)
+  end
+
+  def detalle(codigo)
+    temporada = temporada_de(codigo)
+    capitulo = temporada.capitulos[codigo.to_s]
+    DetalleSerie.new(titulo: titulo, capitulo: capitulo.numero, temporada: temporada.numero)
   end
 
   def usuario_dio_like?(calificaciones_usuario)
@@ -64,6 +75,10 @@ class Serie < Contenido
   end
 
   private
+
+  def temporada_de(codigo)
+    temporadas.values.find { |temporada| temporada.capitulos.key?(codigo.to_s) }
+  end
 
   def validar_temporadas(temporadas)
     temporadas.is_a?(Hash) && temporadas.values.all? do |temporada|

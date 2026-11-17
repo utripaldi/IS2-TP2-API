@@ -98,6 +98,34 @@ describe Miniserie do
       expect(miniserie.totalmente_visualizada_por?([])).to be false
     end
   end
+  describe '#contiene?' do
+    let(:miniserie) { described_class.new(codigo, titulo, genero, anio) }
+
+    before { miniserie.agregar_capitulo(Capitulo.new('CAP1', 1)) }
+
+    it 'es true si el codigo pertenece a uno de sus capitulos' do
+      expect(miniserie.contiene?('CAP1')).to be true
+    end
+
+    it 'es false si el codigo no pertenece a ninguno de sus capitulos' do
+      expect(miniserie.contiene?('CAP9')).to be false
+    end
+  end
+
+  describe '#detalle' do
+    let(:miniserie) { described_class.new(codigo, titulo, genero, anio) }
+
+    it 'devuelve el detalle del capitulo de la miniserie' do
+      miniserie.agregar_capitulo(Capitulo.new('CAP1', 1))
+
+      detalle = miniserie.detalle('CAP1')
+
+      expect(detalle.titulo).to eq('Chernobyl')
+      expect(detalle.capitulo).to eq(1)
+      expect(detalle.descripcion).to eq('el capítulo 1 de Chernobyl')
+    end
+  end
+
   it 'deberia tomar la fecha de incorporacion del capitulo mas reciente' do
     miniserie = Miniserie.new(codigo, titulo, genero, anio)
     capitulo_antiguo = Capitulo.new('C1', 1)

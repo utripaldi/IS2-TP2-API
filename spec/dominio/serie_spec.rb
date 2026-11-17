@@ -136,6 +136,35 @@ describe Serie do
     end
   end
 
+  describe '#contiene?' do
+    let(:serie) { described_class.new(codigo, titulo, genero, anio) }
+
+    before { serie.agregar_capitulo(Capitulo.new('CAP1', 1), 2) }
+
+    it 'es true si el codigo pertenece a un capitulo de alguna temporada' do
+      expect(serie.contiene?('CAP1')).to be true
+    end
+
+    it 'es false si el codigo no pertenece a ningun capitulo' do
+      expect(serie.contiene?('CAP9')).to be false
+    end
+  end
+
+  describe '#detalle' do
+    let(:serie) { described_class.new(codigo, titulo, genero, anio) }
+
+    it 'devuelve el detalle del capitulo con su temporada' do
+      serie.agregar_capitulo(Capitulo.new('CAP1', 3), 2)
+
+      detalle = serie.detalle('CAP1')
+
+      expect(detalle.titulo).to eq('Breaking Bad')
+      expect(detalle.capitulo).to eq(3)
+      expect(detalle.temporada).to eq(2)
+      expect(detalle.descripcion).to eq('el capítulo 3 de la temporada 2 de Breaking Bad')
+    end
+  end
+
   it 'deberia tomar la fecha de incorporacion del capitulo mas reciente' do
     serie = Serie.new(codigo, titulo, genero, anio)
     capitulo_antiguo = Capitulo.new('C1', 1)

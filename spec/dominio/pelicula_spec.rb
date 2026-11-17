@@ -77,4 +77,27 @@ describe Pelicula do
       expect(pelicula.totalmente_visualizada_por?(%w[P2 P3])).to be false
     end
   end
+
+  describe '#contiene?' do
+    let(:pelicula) { described_class.new(codigo, titulo, genero, anio) }
+
+    it 'es true si el codigo es el de la pelicula' do
+      expect(pelicula.contiene?('P1')).to be true
+    end
+
+    it 'es false si el codigo no es el de la pelicula' do
+      expect(pelicula.contiene?('P2')).to be false
+    end
+  end
+
+  describe '#detalle' do
+    let(:pelicula) { described_class.new(codigo, titulo, genero, anio) }
+
+    it 'devuelve el detalle de la pelicula' do
+      detalle = pelicula.detalle('P1')
+
+      expect(detalle.titulo).to eq('Inception')
+      expect(detalle.descripcion).to eq('Inception')
+    end
+  end
 end

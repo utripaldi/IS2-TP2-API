@@ -1,5 +1,6 @@
 require_relative './errores'
 require_relative './contenido'
+require_relative './detalle_pelicula'
 
 class Pelicula < Contenido
   def initialize(codigo, titulo, genero, anio, datos_persistencia = {})
@@ -18,6 +19,14 @@ class Pelicula < Contenido
 
   def tipo
     :pelicula
+  end
+
+  def contiene?(codigo)
+    self.codigo == codigo
+  end
+
+  def detalle(_codigo)
+    DetallePelicula.new(titulo: titulo)
   end
 
   def totalmente_visualizada_por?(codigos_vistos)

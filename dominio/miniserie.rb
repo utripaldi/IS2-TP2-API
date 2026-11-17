@@ -1,5 +1,6 @@
 require_relative './errores'
 require_relative './contenido'
+require_relative './detalle_miniserie'
 require_relative './temporada'
 
 class Miniserie < Contenido
@@ -20,6 +21,14 @@ class Miniserie < Contenido
 
   def tipo
     :miniserie
+  end
+
+  def contiene?(codigo)
+    capitulos.key?(codigo.to_s)
+  end
+
+  def detalle(codigo)
+    DetalleMiniserie.new(titulo: titulo, capitulo: capitulos[codigo.to_s].numero)
   end
 
   def usuario_dio_like?(calificaciones_usuario)

@@ -1,5 +1,3 @@
-require_relative './constantes'
-require_relative './detalle_contenido_data'
 require_relative './errores'
 
 class Catalogo
@@ -40,13 +38,8 @@ class Catalogo
   end
 
   def detalle_contenido(codigo)
-    pelicula = @repositorio_peliculas.buscar_por_codigo(codigo)
-    return DetalleContenidoData.new(titulo: pelicula.titulo, tipo: TIPO_PELICULA) if pelicula
-
-    capitulo = @repositorio_capitulos.buscar_por_codigo(codigo)
-    return nil if capitulo.nil?
-
-    detalle_de_miniserie(codigo, capitulo) || detalle_de_serie(codigo, capitulo)
+    contenido = todos_los_contenidos.find { |c| c.contiene?(codigo) }
+    contenido&.detalle(codigo)
   end
 
   def todos_los_contenidos
@@ -73,27 +66,6 @@ class Catalogo
       next
     end
     cargadas
-  end
-
-  def detalle_de_miniserie(codigo, capitulo)
-    miniserie = @repositorio_miniseries.all.find { |m| m.capitulos[codigo.to_s] }
-    return nil if miniserie.nil?
-
-    DetalleContenidoData.new(titulo: miniserie.titulo, tipo: TIPO_MINISERIE,
-                             capitulo: capitulo.numero)
-  end
-
-  def detalle_de_serie(codigo, capitulo)
-    @repositorio_series.all.each do |serie|
-      serie.temporadas.each_value do |temporada|
-        next unless temporada.capitulos[codigo.to_s]
-
-        return DetalleContenidoData.new(titulo: serie.titulo, tipo: TIPO_SERIE,
-                                        capitulo: capitulo.numero,
-                                        temporada: temporada.numero)
-      end
-    end
-    nil
   end
 
   def procesar_capitulo(datos, repositorio, clase)

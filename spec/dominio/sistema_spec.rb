@@ -2,8 +2,9 @@ require 'spec_helper'
 require_relative '../../dominio/sistema'
 require_relative '../../dominio/interacciones'
 require_relative '../../dominio/calificacion'
-require_relative '../../dominio/constantes'
-require_relative '../../dominio/detalle_contenido_data'
+require_relative '../../dominio/detalle_pelicula'
+require_relative '../../dominio/detalle_miniserie'
+require_relative '../../dominio/detalle_serie'
 require_relative '../../dominio/visualizacion'
 require_relative '../../dominio/usuario'
 require_relative '../../dominio/errores'
@@ -181,23 +182,21 @@ describe 'Sistema' do
   end
 
   it 'deberia devolver la busqueda del detalle del contenido al catalogo' do
-    detalle = DetalleContenidoData.new(titulo: 'Inception', tipo: TIPO_PELICULA)
+    detalle = DetallePelicula.new(titulo: 'Inception')
     allow(catalogo).to receive(:detalle_contenido).with('P1').and_return(detalle)
 
     expect(sistema.detalle_contenido('P1')).to eq(detalle)
   end
 
   it 'deberia devolver la busqueda del detalle de una miniserie al catalogo' do
-    detalle = DetalleContenidoData.new(titulo: 'Stranger Things', tipo: TIPO_MINISERIE,
-                                       capitulo: 2)
+    detalle = DetalleMiniserie.new(titulo: 'Stranger Things', capitulo: 2)
     allow(catalogo).to receive(:detalle_contenido).with('EP2').and_return(detalle)
 
     expect(sistema.detalle_contenido('EP2')).to eq(detalle)
   end
 
   it 'deberia devolver la busqueda del detalle de una serie al catalogo' do
-    detalle = DetalleContenidoData.new(titulo: 'Friends', tipo: TIPO_SERIE, capitulo: 3,
-                                       temporada: 1)
+    detalle = DetalleSerie.new(titulo: 'Friends', capitulo: 3, temporada: 1)
     allow(catalogo).to receive(:detalle_contenido).with('EP3').and_return(detalle)
 
     expect(sistema.detalle_contenido('EP3')).to eq(detalle)
