@@ -61,4 +61,52 @@ describe Interacciones do
       interacciones.reset
     end
   end
+
+  describe 'metricas de contenidos' do
+    let(:contenido) { double('Contenido', codigo: 'P1') }
+    let(:contenido2) { double('Contenido', codigo: 'P2') }
+    let(:usuario1) { double('Usuario', email: 'u1@test.com') }
+    let(:usuario2) { double('Usuario', email: 'u2@test.com') }
+
+    let(:calif1) { double('Calificacion', visualizacion: double('Vis', usuario: usuario1)) }
+    let(:calif2) { double('Calificacion', visualizacion: double('Vis', usuario: usuario2)) }
+
+    before do
+      allow(repositorio_calificaciones).to receive(:all).and_return([calif1, calif2])
+    end
+
+    describe '#likes_por_contenidos' do
+      it 'devuelve mapa de likes para multiples contenidos agrupando una sola vez' do
+        allow(contenido).to receive(:usuario_dio_like?).with([calif1]).and_return(true)
+        allow(contenido).to receive(:usuario_dio_like?).with([calif2]).and_return(false)
+
+        allow(contenido2).to receive(:usuario_dio_like?).with([calif1]).and_return(false)
+        allow(contenido2).to receive(:usuario_dio_like?).with([calif2]).and_return(false)
+
+        likes = interacciones.likes_por_contenidos([contenido, contenido2])
+
+        expect(likes['P1']).to eq(1)
+        expect(likes['P2']).to eq(0)
+      end
+    end
+
+    describe '#metricas_por_contenidos' do
+      it 'devuelve mapa de metricas para multiples contenidos agrupando una sola vez' do
+        allow(contenido).to receive(:usuario_dio_like?).with([calif1]).and_return(true)
+        allow(contenido).to receive(:usuario_dio_like?).with([calif2]).and_return(false)
+        allow(contenido).to receive(:usuario_dio_dislike?).with([calif1]).and_return(false)
+        allow(contenido).to receive(:usuario_dio_dislike?).with([calif2]).and_return(true)
+
+        allow(contenido2).to receive(:usuario_dio_like?).with([calif1]).and_return(false)
+        allow(contenido2).to receive(:usuario_dio_like?).with([calif2]).and_return(false)
+        allow(contenido2).to receive(:usuario_dio_dislike?).with([calif1]).and_return(false)
+        allow(contenido2).to receive(:usuario_dio_dislike?).with([calif2]).and_return(false)
+
+        metricas = interacciones.metricas_por_contenidos([contenido, contenido2])
+
+        expect(metricas['P1']).to eq({ likes: 1, dislikes: 1 })
+        expect(metricas['P2']).to eq({ likes: 0, dislikes: 0 })
+      end
+    end
+  end
 end

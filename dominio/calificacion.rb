@@ -15,14 +15,6 @@ class Calificacion
     validar_parametros
   end
 
-  def like?
-    @puntaje >= 4
-  end
-
-  def dislike?
-    @puntaje <= 2
-  end
-
   private
 
   def validar_visualizacion(visualizacion)

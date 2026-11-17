@@ -4,17 +4,17 @@ require_relative '../../dominio/sugerencias_likes'
 describe SugerenciasLikes do
   let(:catalogo) { instance_double('Catalogo') }
   let(:repositorio_visualizaciones) { instance_double('RepositorioVisualizaciones') }
-  let(:repositorio_calificaciones) { instance_double('RepositorioCalificaciones') }
+  let(:interacciones) { instance_double('Interacciones') }
   let(:usuario) { double('Usuario', email: 'juan@test.com') }
 
   let(:sugerencias_likes) do
-    described_class.new(catalogo, repositorio_visualizaciones, repositorio_calificaciones)
+    described_class.new(catalogo, repositorio_visualizaciones, interacciones)
   end
 
   it 'devuelve lista vacia si el catalogo no tiene contenidos' do
     allow(repositorio_visualizaciones).to receive(:buscar_por_usuario).with(usuario).and_return([])
     allow(catalogo).to receive(:todos_los_contenidos).and_return([])
-    allow(repositorio_calificaciones).to receive(:all).and_return([])
+    allow(interacciones).to receive(:likes_por_contenidos).with([]).and_return({})
 
     expect(sugerencias_likes.sugerir(usuario)).to eq([])
   end
@@ -29,13 +29,10 @@ describe SugerenciasLikes do
 
     peli_no_vista = double('PeliculaNoVista', codigo: 'P2', titulo: 'Matrix')
     allow(peli_no_vista).to receive(:totalmente_visualizada_por?).with(['P1']).and_return(false)
-    allow(peli_no_vista).to receive(:usuario_dio_like?).and_return(true)
 
     allow(catalogo).to receive(:todos_los_contenidos).and_return([peli_vista, peli_no_vista])
-
-    otro_usr = double('User', email: 'otro@test.com')
-    calif_otro = double('Calificacion', visualizacion: double('Vis', usuario: otro_usr))
-    allow(repositorio_calificaciones).to receive(:all).and_return([calif_otro])
+    allow(interacciones).to receive(:likes_por_contenidos).with([peli_no_vista])
+                                                          .and_return({ 'P2' => 1 })
 
     sugerencias = sugerencias_likes.sugerir(usuario)
     expect(sugerencias.size).to eq(1)
@@ -54,19 +51,8 @@ describe SugerenciasLikes do
 
     allow(catalogo).to receive(:todos_los_contenidos).and_return(contenidos)
 
-    usuarios_likers = (1..6).map { |i| double("User_#{i}", email: "user#{i}@test.com") }
-    calificaciones = usuarios_likers.map do |usr|
-      double('Calificacion', visualizacion: double('Vis', usuario: usr))
-    end
-    allow(repositorio_calificaciones).to receive(:all).and_return(calificaciones)
-
-    contenidos.each_with_index do |c, idx|
-      likes_count = idx + 1
-      allow(c).to receive(:usuario_dio_like?) do |califs_usr|
-        usr_idx = usuarios_likers.index(califs_usr.first.visualizacion.usuario)
-        usr_idx < likes_count
-      end
-    end
+    likes_mock = { 'C1' => 1, 'C2' => 2, 'C3' => 3, 'C4' => 4, 'C5' => 5, 'C6' => 6 }
+    allow(interacciones).to receive(:likes_por_contenidos).with(contenidos).and_return(likes_mock)
 
     sugerencias = sugerencias_likes.sugerir(usuario, 5)
 

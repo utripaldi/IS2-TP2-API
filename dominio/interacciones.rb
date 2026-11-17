@@ -22,8 +22,45 @@ class Interacciones
     calificacion
   end
 
+  def likes_por_contenidos(contenidos)
+    agrupadas = calificaciones_por_usuario
+    contenidos.each_with_object({}) do |contenido, hash|
+      hash[contenido.codigo] = calcular_likes(contenido, agrupadas)
+    end
+  end
+
+  def metricas_por_contenidos(contenidos)
+    agrupadas = calificaciones_por_usuario
+    contenidos.each_with_object({}) do |contenido, metricas|
+      metricas[contenido.codigo] = {
+        likes: calcular_likes(contenido, agrupadas),
+        dislikes: calcular_dislikes(contenido, agrupadas)
+      }
+    end
+  end
+
   def reset
     @calificaciones.delete_all
     @visualizaciones.delete_all
+  end
+
+  private
+
+  def calificaciones_por_usuario
+    @calificaciones.all.group_by do |c|
+      c.visualizacion.usuario.email
+    end
+  end
+
+  def calcular_likes(contenido, calificaciones_agrupadas)
+    calificaciones_agrupadas.values.count do |califs_usr|
+      contenido.usuario_dio_like?(califs_usr)
+    end
+  end
+
+  def calcular_dislikes(contenido, calificaciones_agrupadas)
+    calificaciones_agrupadas.values.count do |califs_usr|
+      contenido.usuario_dio_dislike?(califs_usr)
+    end
   end
 end

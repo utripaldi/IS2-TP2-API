@@ -23,7 +23,7 @@ class Sistema
       repositorio_usuarios, catalogo, interacciones.visualizaciones, notificador
     )
     @sugerencias_likes = SugerenciasLikes.new(@catalogo, interacciones.visualizaciones,
-                                              interacciones.calificaciones)
+                                              interacciones)
     @proveedor_clima = proveedor_clima
     @sugerencias_clima = SugerenciasClima.new(@catalogo, interacciones.visualizaciones,
                                               @proveedor_clima)
