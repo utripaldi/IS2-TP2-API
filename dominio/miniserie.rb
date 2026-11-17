@@ -36,13 +36,17 @@ class Miniserie < Contenido
   end
 
   def usuario_dio_like?(calificaciones_usuario)
-    calificaciones_propias = calificaciones_usuario.select do |c|
-      capitulos.key?(c.visualizacion.contenido.codigo)
-    end
-    return false if calificaciones_propias.size < MINIMO_CAPITULOS_CALIFICADOS
+    promedio = promedio_calificaciones(calificaciones_usuario)
+    return false if promedio.nil?
 
-    promedio = calificaciones_propias.sum(&:puntaje).to_f / calificaciones_propias.size
     promedio >= 4.0
+  end
+
+  def usuario_dio_dislike?(calificaciones_usuario)
+    promedio = promedio_calificaciones(calificaciones_usuario)
+    return false if promedio.nil?
+
+    promedio <= 2.0
   end
 
   def totalmente_visualizada_por?(codigos_vistos)
@@ -65,6 +69,15 @@ class Miniserie < Contenido
   end
 
   private
+
+  def promedio_calificaciones(calificaciones_usuario)
+    califs = calificaciones_usuario.select do |c|
+      capitulos.key?(c.visualizacion.contenido.codigo)
+    end
+    return nil if califs.size < MINIMO_CAPITULOS_CALIFICADOS
+
+    califs.sum(&:puntaje).to_f / califs.size
+  end
 
   def validar_temporada(temporada)
     return if temporada.is_a?(Temporada) && temporada.numero == TEMPORADA_UNICA

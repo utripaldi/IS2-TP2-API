@@ -37,14 +37,17 @@ class Serie < Contenido
   end
 
   def usuario_dio_like?(calificaciones_usuario)
-    codigos_propios = codigos_capitulos
-    calificaciones_propias = calificaciones_usuario.select do |c|
-      codigos_propios.include?(c.visualizacion.contenido.codigo)
-    end
-    return false if calificaciones_propias.size < MINIMO_CAPITULOS_CALIFICADOS
+    promedio = promedio_calificaciones(calificaciones_usuario)
+    return false if promedio.nil?
 
-    promedio = calificaciones_propias.sum(&:puntaje).to_f / calificaciones_propias.size
     promedio >= 4.0
+  end
+
+  def usuario_dio_dislike?(calificaciones_usuario)
+    promedio = promedio_calificaciones(calificaciones_usuario)
+    return false if promedio.nil?
+
+    promedio <= 2.0
   end
 
   def totalmente_visualizada_por?(codigos_vistos)
@@ -65,7 +68,6 @@ class Serie < Contenido
     end
 
     @temporadas[num_temporada] = Temporada.new(num_temporada) if temporadas[num_temporada].nil?
-
     @temporadas[num_temporada].agregar_capitulo(capitulo)
   end
 
@@ -79,6 +81,16 @@ class Serie < Contenido
   end
 
   private
+
+  def promedio_calificaciones(calificaciones_usuario)
+    codigos_propios = codigos_capitulos
+    califs = calificaciones_usuario.select do |c|
+      codigos_propios.include?(c.visualizacion.contenido.codigo)
+    end
+    return nil if califs.size < MINIMO_CAPITULOS_CALIFICADOS
+
+    califs.sum(&:puntaje).to_f / califs.size
+  end
 
   def temporada_de(codigo)
     temporadas.values.find { |temporada| temporada.capitulos.key?(codigo.to_s) }

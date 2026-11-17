@@ -18,6 +18,10 @@ class Contenido
     raise NotImplementedError, "#{self.class} debe implementar #usuario_dio_like?"
   end
 
+  def usuario_dio_dislike?(_calificaciones_usuario)
+    raise NotImplementedError, "#{self.class} debe implementar #usuario_dio_dislike?"
+  end
+
   def totalmente_visualizada_por?(_codigos_vistos)
     raise NotImplementedError, "#{self.class} debe implementar #totalmente_visualizada_por?"
   end

@@ -9,12 +9,17 @@ class Pelicula < Contenido
   end
 
   def usuario_dio_like?(calificaciones_usuario)
-    calificacion = calificaciones_usuario.find do |c|
-      c.visualizacion.contenido.codigo == codigo
-    end
+    calificacion = calificacion_de(calificaciones_usuario)
+    return false if calificacion.nil?
+    
+    calificacion.puntaje >= 4
+  end
+
+  def usuario_dio_dislike?(calificaciones_usuario)
+    calificacion = calificacion_de(calificaciones_usuario)
     return false if calificacion.nil?
 
-    calificacion.like?
+    calificacion.puntaje <= 2
   end
 
   def tipo
@@ -35,5 +40,13 @@ class Pelicula < Contenido
 
   def totalmente_visualizada_por?(codigos_vistos)
     codigos_vistos.include?(codigo)
+  end
+
+  private
+
+  def calificacion_de(calificaciones_usuario)
+    calificaciones_usuario.find do |c|
+      c.visualizacion.contenido.codigo == codigo
+    end
   end
 end

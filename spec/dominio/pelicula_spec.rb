@@ -32,37 +32,65 @@ describe Pelicula do
     expect { Pelicula.new(codigo, titulo, genero, nil) }.to raise_error(DatoInvalidoError)
   end
 
+  def crear_calificacion(cod_contenido, puntaje)
+    contenido = double('Contenido', codigo: cod_contenido)
+    visualizacion = double('Visualizacion', contenido: contenido)
+    double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
+  end
+
   describe '#usuario_dio_like?' do
     let(:pelicula) { described_class.new(codigo, titulo, genero, anio) }
 
-    def crear_calificacion_mock(cod_contenido, es_like)
-      contenido = double('Contenido', codigo: cod_contenido)
-      visualizacion = double('Visualizacion', contenido: contenido)
-      double('Calificacion', visualizacion: visualizacion, like?: es_like)
-    end
-
     it 'es true si el usuario tiene una calificacion de 4 o 5 para esta pelicula' do
-      calificacion_cuatro = crear_calificacion_mock('P1', true)
-      calificacion_cinco = crear_calificacion_mock('P1', true)
+      calificacion_cuatro = crear_calificacion(codigo, 4)
+      calificacion_cinco = crear_calificacion(codigo, 5)
 
       expect(pelicula.usuario_dio_like?([calificacion_cuatro])).to be true
       expect(pelicula.usuario_dio_like?([calificacion_cinco])).to be true
     end
 
     it 'ignora calificaciones pertenecientes a otras peliculas o contenidos' do
-      calificacion_otra = crear_calificacion_mock('OTRO_CODIGO', true)
+      calificacion_otra = crear_calificacion('OTRO_CODIGO', 5)
 
       expect(pelicula.usuario_dio_like?([calificacion_otra])).to be false
     end
 
     it 'es false si el usuario tiene una calificacion menor a 4' do
-      calificacion_tres = crear_calificacion_mock('P1', false)
+      calificacion_tres = crear_calificacion(codigo, 3)
 
       expect(pelicula.usuario_dio_like?([calificacion_tres])).to be false
     end
 
     it 'es false si el usuario no tiene calificaciones para la pelicula' do
       expect(pelicula.usuario_dio_like?([])).to be false
+    end
+  end
+
+  describe '#usuario_dio_dislike?' do
+    let(:pelicula) { described_class.new(codigo, titulo, genero, anio) }
+
+    it 'es true si el usuario tiene una calificacion de 1 o 2 para esta pelicula' do
+      calificacion_uno = crear_calificacion(codigo, 1)
+      calificacion_dos = crear_calificacion(codigo, 2)
+
+      expect(pelicula.usuario_dio_dislike?([calificacion_uno])).to be true
+      expect(pelicula.usuario_dio_dislike?([calificacion_dos])).to be true
+    end
+
+    it 'ignora calificaciones pertenecientes a otras peliculas o contenidos' do
+      calificacion_otra = crear_calificacion('OTRO_CODIGO', 1)
+
+      expect(pelicula.usuario_dio_dislike?([calificacion_otra])).to be false
+    end
+
+    it 'es false si el usuario tiene una calificacion mayor a 2' do
+      calificacion_tres = crear_calificacion(codigo, 3)
+
+      expect(pelicula.usuario_dio_dislike?([calificacion_tres])).to be false
+    end
+
+    it 'es false si el usuario no tiene calificaciones para la pelicula' do
+      expect(pelicula.usuario_dio_dislike?([])).to be false
     end
   end
 

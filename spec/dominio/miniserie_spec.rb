@@ -76,6 +76,46 @@ describe Miniserie do
     end
   end
 
+  describe '#usuario_dio_dislike?' do
+    let(:miniserie) { described_class.new(codigo, titulo, genero, anio) }
+
+    def crear_calificacion_capitulo(cod_capitulo, puntaje)
+      capitulo = Capitulo.new(cod_capitulo, 1)
+      miniserie.agregar_capitulo(capitulo) unless miniserie.capitulos.key?(cod_capitulo)
+      visualizacion = double('Visualizacion', contenido: capitulo)
+      double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
+    end
+
+    it 'es false si el usuario califico menos de 2 capitulos aunque tenga un 1' do
+      calificacion_uno = crear_calificacion_capitulo('CAP1', 1)
+
+      expect(miniserie.usuario_dio_dislike?([calificacion_uno])).to be false
+    end
+
+    it 'es true si califico al menos 2 capitulos y el promedio es menor o igual a 2.0' do
+      calificacion_uno = crear_calificacion_capitulo('CAP1', 1)
+      calificacion_dos = crear_calificacion_capitulo('CAP2', 2)
+
+      expect(miniserie.usuario_dio_dislike?([calificacion_uno, calificacion_dos])).to be true
+    end
+
+    it 'ignora calificaciones de capitulos que no pertenecen a esta miniserie' do
+      calificacion_propia = crear_calificacion_capitulo('CAP1', 1)
+      contenido_ajeno = double('Contenido', codigo: 'CAP_AJENO')
+      vis_ajena = double('Visualizacion', contenido: contenido_ajeno)
+      calificacion_ajena = double('Calificacion', visualizacion: vis_ajena, puntaje: 1)
+
+      expect(miniserie.usuario_dio_dislike?([calificacion_propia, calificacion_ajena])).to be false
+    end
+
+    it 'es false si califico al menos 2 capitulos pero el promedio es mayor a 2.0' do
+      calificacion_tres = crear_calificacion_capitulo('CAP1', 3)
+      calificacion_dos = crear_calificacion_capitulo('CAP2', 2)
+
+      expect(miniserie.usuario_dio_dislike?([calificacion_tres, calificacion_dos])).to be false
+    end
+  end
+
   describe '#totalmente_visualizada_por?' do
     let(:miniserie) { described_class.new(codigo, titulo, genero, anio) }
     let(:capitulo_uno) { Capitulo.new('CAP1', 1) }

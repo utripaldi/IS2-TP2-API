@@ -114,6 +114,58 @@ describe Serie do
     end
   end
 
+  describe '#usuario_dio_dislike?' do
+    let(:serie) { described_class.new(codigo, titulo, genero, anio) }
+
+    def crear_calificacion_serie(cod_capitulo, puntaje, num_temporada = 1)
+      capitulo = Capitulo.new(cod_capitulo, 1)
+      serie.agregar_capitulo(capitulo, num_temporada)
+      visualizacion = double('Visualizacion', contenido: capitulo)
+      double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
+    end
+
+    it 'es false si el usuario califico menos de 5 capitulos aunque todos tengan 1' do
+      calificaciones = (1..4).map { |i| crear_calificacion_serie("CAP#{i}", 1) }
+
+      expect(serie.usuario_dio_dislike?(calificaciones)).to be false
+    end
+
+    it 'es true si califico al menos 5 capitulos y el promedio es menor o igual a 2.0' do
+      calificaciones = [
+        crear_calificacion_serie('CAP1', 1),
+        crear_calificacion_serie('CAP2', 2),
+        crear_calificacion_serie('CAP3', 2),
+        crear_calificacion_serie('CAP4', 1),
+        crear_calificacion_serie('CAP5', 2)
+      ]
+
+      expect(serie.usuario_dio_dislike?(calificaciones)).to be true
+    end
+
+    it 'ignora calificaciones de capitulos que no pertenecen a esta serie' do
+      calificaciones_propias = (1..4).map { |i| crear_calificacion_serie("CAP#{i}", 1) }
+      contenido_ajeno = double('Contenido', codigo: 'CAP_AJENO')
+      vis_ajena = double('Visualizacion', contenido: contenido_ajeno)
+      calificacion_ajena = double('Calificacion', visualizacion: vis_ajena, puntaje: 1)
+
+      calificaciones = calificaciones_propias + [calificacion_ajena]
+
+      expect(serie.usuario_dio_dislike?(calificaciones)).to be false
+    end
+
+    it 'es false si califico al menos 5 capitulos pero el promedio es mayor a 2.0' do
+      calificaciones = [
+        crear_calificacion_serie('CAP1', 3),
+        crear_calificacion_serie('CAP2', 2),
+        crear_calificacion_serie('CAP3', 3),
+        crear_calificacion_serie('CAP4', 2),
+        crear_calificacion_serie('CAP5', 3)
+      ]
+
+      expect(serie.usuario_dio_dislike?(calificaciones)).to be false
+    end
+  end
+
   describe '#totalmente_visualizada_por?' do
     let(:serie) { described_class.new(codigo, titulo, genero, anio) }
 
