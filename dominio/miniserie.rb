@@ -18,6 +18,10 @@ class Miniserie < Contenido
     capitulos.map(&:created_on).compact.max
   end
 
+  def tipo
+    :miniserie
+  end
+
   def usuario_dio_like?(calificaciones_usuario)
     calificaciones_propias = calificaciones_usuario.select do |c|
       capitulos.key?(c.visualizacion.contenido.codigo)

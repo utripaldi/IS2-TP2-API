@@ -1,0 +1,25 @@
+require_relative './estrategia_sugerencias'
+
+class SugerenciasClima < EstrategiaSugerencias
+  def initialize(catalogo, repositorio_visualizaciones, proveedor_clima)
+    super(catalogo, repositorio_visualizaciones)
+    @proveedor_clima = proveedor_clima
+  end
+
+  def sugerir(usuario, limite = nil)
+    pronostico = @proveedor_clima.obtener_pronostico
+    tipo_clase = pronostico.tipo_recomendado
+    candidatos = contenidos_elegibles(usuario).select { |c| c.is_a?(tipo_clase) }
+
+    sugerencias = candidatos.map do |c|
+      {
+        codigo: c.codigo,
+        titulo: c.titulo,
+        tipo: c.tipo,
+        clima: pronostico.situacion
+      }
+    end
+
+    limite ? sugerencias.first(limite) : sugerencias
+  end
+end

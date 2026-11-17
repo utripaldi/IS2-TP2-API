@@ -1,7 +1,8 @@
-class SugerenciasLikes
+require_relative './estrategia_sugerencias'
+
+class SugerenciasLikes < EstrategiaSugerencias
   def initialize(catalogo, repositorio_visualizaciones, repositorio_calificaciones)
-    @catalogo = catalogo
-    @repositorio_visualizaciones = repositorio_visualizaciones
+    super(catalogo, repositorio_visualizaciones)
     @repositorio_calificaciones = repositorio_calificaciones
   end
 
@@ -21,19 +22,6 @@ class SugerenciasLikes
   end
 
   private
-
-  def contenidos_elegibles(usuario)
-    codigos_vistos = obtener_codigos_vistos(usuario)
-    @catalogo.todos_los_contenidos.reject do |contenido|
-      contenido.totalmente_visualizada_por?(codigos_vistos)
-    end
-  end
-
-  def obtener_codigos_vistos(usuario)
-    @repositorio_visualizaciones.buscar_por_usuario(usuario).map do |v|
-      v.contenido.codigo
-    end
-  end
 
   def agrupar_calificaciones_por_usuario
     @repositorio_calificaciones.all.group_by do |c|

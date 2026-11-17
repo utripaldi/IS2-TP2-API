@@ -22,6 +22,10 @@ class Contenido
     raise NotImplementedError, "#{self.class} debe implementar #totalmente_visualizada_por?"
   end
 
+  def tipo
+    raise NotImplementedError, "#{self.class} debe implementar #tipo"
+  end
+
   def titulo_coincide?(otro_titulo)
     return true if otro_titulo.nil?
     return true if otro_titulo.is_a?(String) && otro_titulo.strip.empty?

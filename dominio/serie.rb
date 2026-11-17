@@ -17,6 +17,10 @@ class Serie < Contenido
     capitulos.map(&:created_on).compact.max
   end
 
+  def tipo
+    :serie
+  end
+
   def usuario_dio_like?(calificaciones_usuario)
     codigos_propios = codigos_capitulos
     calificaciones_propias = calificaciones_usuario.select do |c|

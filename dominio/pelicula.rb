@@ -16,6 +16,10 @@ class Pelicula < Contenido
     calificacion.like?
   end
 
+  def tipo
+    :pelicula
+  end
+
   def totalmente_visualizada_por?(codigos_vistos)
     codigos_vistos.include?(codigo)
   end
