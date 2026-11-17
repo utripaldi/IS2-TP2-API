@@ -198,7 +198,7 @@ post '/calificaciones' do
                                                 @params[:puntaje])
   detalle = sistema.detalle_contenido(@params[:codigo])
   status 201
-  detalle.to_h.merge(puntaje: calificacion.puntaje).to_json
+  { descripcion: detalle.descripcion, puntaje: calificacion.puntaje }.to_json
 rescue VisualizacionInexistenteError
   halt 404, { error: 'No se encontró la visualización' }.to_json
 rescue CalificacionExistenteError

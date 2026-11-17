@@ -20,8 +20,7 @@ class Sistema
     @interacciones = interacciones
     @notificador = notificador
     @gestor_visualizaciones = GestorVisualizaciones.new(
-      repositorio_usuarios, catalogo.repositorio_peliculas, catalogo.repositorio_miniseries,
-      catalogo.repositorio_series, interacciones.visualizaciones, notificador
+      repositorio_usuarios, catalogo, interacciones.visualizaciones, notificador
     )
     @sugerencias_likes = SugerenciasLikes.new(@catalogo, interacciones.visualizaciones,
                                               interacciones.calificaciones)

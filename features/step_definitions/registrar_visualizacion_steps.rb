@@ -21,7 +21,7 @@ Dado(
   'y el capítulo con código {string} y número {int}'
 ) do |cod_ms, titulo, cod_cap, numero|
   @mensaje_esperado =
-    "🎬✨ ¡Hola, #{@nombre}! Acabás de ver el episodio #{numero} de #{titulo}. " \
+    "🎬✨ ¡Hola, #{@nombre}! Acabás de ver el capítulo #{numero} de #{titulo}. " \
     '¿Qué te pareció?'
   miniserie = RepositorioMiniseries.new.buscar_por_codigo(cod_ms)
   unless miniserie

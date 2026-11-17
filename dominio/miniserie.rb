@@ -31,6 +31,10 @@ class Miniserie < Contenido
     DetalleMiniserie.new(titulo: titulo, capitulo: capitulos[codigo.to_s].numero)
   end
 
+  def elemento_visualizado(codigo)
+    capitulos[codigo.to_s]
+  end
+
   def usuario_dio_like?(calificaciones_usuario)
     calificaciones_propias = calificaciones_usuario.select do |c|
       capitulos.key?(c.visualizacion.contenido.codigo)

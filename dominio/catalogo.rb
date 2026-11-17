@@ -37,9 +37,12 @@ class Catalogo
     agregar_capitulos(lista_capitulos_series, @repositorio_series, Serie)
   end
 
+  def buscar_contenido(codigo)
+    todos_los_contenidos.find { |c| c.contiene?(codigo) }
+  end
+
   def detalle_contenido(codigo)
-    contenido = todos_los_contenidos.find { |c| c.contiene?(codigo) }
-    contenido&.detalle(codigo)
+    buscar_contenido(codigo)&.detalle(codigo)
   end
 
   def todos_los_contenidos

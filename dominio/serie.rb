@@ -32,6 +32,10 @@ class Serie < Contenido
     DetalleSerie.new(titulo: titulo, capitulo: capitulo.numero, temporada: temporada.numero)
   end
 
+  def elemento_visualizado(codigo)
+    temporada_de(codigo).capitulos[codigo.to_s]
+  end
+
   def usuario_dio_like?(calificaciones_usuario)
     codigos_propios = codigos_capitulos
     calificaciones_propias = calificaciones_usuario.select do |c|

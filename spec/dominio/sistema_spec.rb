@@ -208,7 +208,9 @@ describe 'Sistema' do
     allow(usuario_repositorio).to receive(:buscar_por_email)
       .with('carlos@test.com')
       .and_return(usuario)
-    allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('P1').and_return(pelicula)
+    allow(pelicula_repositorio).to receive(:all).and_return([pelicula])
+    allow(miniserie_repositorio).to receive(:all).and_return([])
+    allow(serie_repositorio).to receive(:all).and_return([])
     allow(visualizacion_repositorio).to receive(:save)
     allow(notificador).to receive(:notificar_visualizacion)
 
@@ -221,7 +223,7 @@ describe 'Sistema' do
       .with(usuario, include('Carlos'), 'P1')
   end
 
-  it 'deberia registrar una visualizacion de miniserie y notificar titulo y episodio' do
+  it 'deberia registrar una visualizacion de miniserie y notificar titulo y capitulo' do
     usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
     miniserie = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
     capitulo = Capitulo.new('EP2', 2)
@@ -229,9 +231,9 @@ describe 'Sistema' do
     allow(usuario_repositorio).to receive(:buscar_por_email)
       .with('carlos@test.com')
       .and_return(usuario)
-    allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('EP2').and_return(nil)
-    allow(capitulo_repositorio).to receive(:buscar_por_codigo).with('EP2').and_return(capitulo)
+    allow(pelicula_repositorio).to receive(:all).and_return([])
     allow(miniserie_repositorio).to receive(:all).and_return([miniserie])
+    allow(serie_repositorio).to receive(:all).and_return([])
     allow(visualizacion_repositorio).to receive(:save)
     allow(notificador).to receive(:notificar_visualizacion)
 
@@ -240,11 +242,11 @@ describe 'Sistema' do
     expect(visualizacion.contenido).to eq(capitulo)
     expect(notificador).to have_received(:notificar_visualizacion)
       .with(usuario,
-            '🎬✨ ¡Hola, Carlos! Acabás de ver el episodio 2 de Stranger Things. ' \
+            '🎬✨ ¡Hola, Carlos! Acabás de ver el capítulo 2 de Stranger Things. ' \
             '¿Qué te pareció?', 'EP2')
   end
 
-  it 'deberia registrar una visualizacion de serie y notificar titulo y episodio' do
+  it 'deberia registrar una visualizacion de serie y notificar titulo y capitulo' do
     usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
     serie = Serie.new('S1', 'Friends', 'Comedia', 2000)
     capitulo = Capitulo.new('EP3', 3)
@@ -252,8 +254,7 @@ describe 'Sistema' do
     allow(usuario_repositorio).to receive(:buscar_por_email)
       .with('carlos@test.com')
       .and_return(usuario)
-    allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('EP3').and_return(nil)
-    allow(capitulo_repositorio).to receive(:buscar_por_codigo).with('EP3').and_return(capitulo)
+    allow(pelicula_repositorio).to receive(:all).and_return([])
     allow(miniserie_repositorio).to receive(:all).and_return([])
     allow(serie_repositorio).to receive(:all).and_return([serie])
     allow(visualizacion_repositorio).to receive(:save)
@@ -282,7 +283,7 @@ describe 'Sistema' do
     allow(usuario_repositorio).to receive(:buscar_por_email)
       .with('carlos@test.com')
       .and_return(usuario)
-    allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('X').and_return(nil)
+    allow(pelicula_repositorio).to receive(:all).and_return([])
     allow(miniserie_repositorio).to receive(:all).and_return([])
     allow(serie_repositorio).to receive(:all).and_return([])
 

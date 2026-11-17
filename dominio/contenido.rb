@@ -34,6 +34,10 @@ class Contenido
     raise NotImplementedError, "#{self.class} debe implementar #detalle"
   end
 
+  def elemento_visualizado(_codigo)
+    raise NotImplementedError, "#{self.class} debe implementar #elemento_visualizado"
+  end
+
   def titulo_coincide?(otro_titulo)
     return true if otro_titulo.nil?
     return true if otro_titulo.is_a?(String) && otro_titulo.strip.empty?

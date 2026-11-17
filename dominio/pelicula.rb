@@ -29,6 +29,10 @@ class Pelicula < Contenido
     DetallePelicula.new(titulo: titulo)
   end
 
+  def elemento_visualizado(_codigo)
+    self
+  end
+
   def totalmente_visualizada_por?(codigos_vistos)
     codigos_vistos.include?(codigo)
   end

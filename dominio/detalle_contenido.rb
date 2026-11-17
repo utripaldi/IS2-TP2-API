@@ -8,8 +8,4 @@ class DetalleContenido
   def descripcion
     raise NotImplementedError, "#{self.class} debe implementar #descripcion"
   end
-
-  def to_h
-    { descripcion: descripcion }
-  end
 end
