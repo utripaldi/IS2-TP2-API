@@ -7,6 +7,7 @@ require_relative './sugerencias_likes'
 require_relative './sugerencias_clima'
 require_relative './proveedor_clima_open_meteo'
 require_relative './proveedor_clima_mock'
+require_relative './reporte_calificaciones'
 
 class Sistema
   LIMITE_SUGERENCIAS = 5
@@ -115,6 +116,10 @@ class Sistema
 
   def obtener_novedades
     @catalogo.obtener_novedades
+  end
+
+  def reporte_calificaciones
+    ReporteCalificaciones.new(@catalogo, @interacciones)
   end
 
   private

@@ -445,4 +445,14 @@ describe 'Sistema' do
       expect(sistema.obtener_sugerencias('juan@test.com')).to eq(sugerencias_clima)
     end
   end
+
+  describe '#reporte_calificaciones' do
+    it 'deberia instanciar y devolver ReporteCalificaciones' do
+      reporte_mock = instance_double(ReporteCalificaciones)
+      allow(ReporteCalificaciones).to receive(:new).with(catalogo, interacciones)
+                                                   .and_return(reporte_mock)
+
+      expect(sistema.reporte_calificaciones).to eq(reporte_mock)
+    end
+  end
 end

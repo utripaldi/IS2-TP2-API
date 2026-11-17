@@ -246,3 +246,9 @@ get '/novedades' do
     }
   end)
 end
+
+get '/reportes/calificaciones' do
+  reporte = sistema.reporte_calificaciones
+  status 200
+  json reporte.to_h
+end

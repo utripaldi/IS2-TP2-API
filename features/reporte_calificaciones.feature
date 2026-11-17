@@ -10,13 +10,11 @@ Característica: Reporte de calificaciones
   - El reporte no incluye los capítulos de las series ni de las miniseries.
   - Los contenidos se agrupan por tipo: películas, series y miniseries.
 
-  @wip
   Escenario: RC1 - Reporte con el catálogo vacío
     Dado que no existen contenidos en el catálogo
     Cuando se pide el reporte de calificaciones
     Entonces se obtiene vacío
 
-  @wip
   Escenario: RC2 - Reporte con un contenido calificado
     Dado que existen los siguientes contenidos:
       | Código | Tipo     | Título    | Género          | Año  | Likes | Dislikes |
@@ -26,7 +24,6 @@ Característica: Reporte de calificaciones
       | Código | Tipo     | Título    | Género          | Año  | Likes | Dislikes |
       | P1     | Película | Inception | Ciencia Ficción | 2010 | 3     | 2        |
 
-  @wip
   Escenario: RC3 - Reporte con varios contenidos, incluyendo uno sin calificaciones
     Dado que existen los siguientes contenidos:
       | Código | Tipo     | Título     | Género          | Año  | Likes | Dislikes |
@@ -38,7 +35,6 @@ Característica: Reporte de calificaciones
       | P1     | Película | Inception  | Ciencia Ficción | 2010 | 3     | 2        |
       | P2     | Película | El Padrino | Drama           | 1972 | 0     | 0        |
 
-  @wip
   Escenario: RC4 - Reporte con varios contenidos de todos los tipos mezclados, agrupados por tipo
     Dado que existen los siguientes contenidos:
       | Código | Tipo      | Título          | Género          | Año  | Likes | Dislikes |
