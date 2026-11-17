@@ -1,5 +1,6 @@
 require_relative './calificacion'
 require_relative './catalogo'
+require_relative './interacciones'
 require_relative './errores'
 require_relative './gestor_visualizaciones'
 require_relative './sugerencias_likes'
@@ -7,43 +8,34 @@ require_relative './sugerencias_clima'
 require_relative './proveedor_clima_open_meteo'
 require_relative './proveedor_clima_mock'
 
-class Sistema # rubocop:disable Metrics/ClassLength
+class Sistema
   LIMITE_SUGERENCIAS = 5
 
   attr_reader :notificador, :sugerencias_likes, :sugerencias_clima,
-              :proveedor_clima, :algoritmos_sugerencias
+              :proveedor_clima, :algoritmos_sugerencias, :catalogo, :interacciones
 
-  def initialize(repositorio_usuarios, repositorio_peliculas, # rubocop:disable Metrics/ParameterLists
-                 repositorio_miniseries, repositorio_capitulos, repositorio_series,
-                 repositorio_visualizaciones, notificador, repositorio_calificaciones,
-                 proveedor_clima)
+  def initialize(repositorio_usuarios, catalogo, interacciones, notificador, proveedor_clima)
     @repositorio_usuarios = repositorio_usuarios
-    @repositorio_peliculas = repositorio_peliculas
-    @repositorio_miniseries = repositorio_miniseries
-    @repositorio_capitulos = repositorio_capitulos
-    @repositorio_series = repositorio_series
-    @repositorio_visualizaciones = repositorio_visualizaciones
-    @repositorio_calificaciones = repositorio_calificaciones
+    @catalogo = catalogo
+    @interacciones = interacciones
     @notificador = notificador
-    @catalogo = Catalogo.new(repositorio_peliculas, repositorio_capitulos, repositorio_miniseries,
-                             repositorio_series)
     @gestor_visualizaciones = GestorVisualizaciones.new(
-      repositorio_usuarios, repositorio_peliculas, repositorio_miniseries,
-      repositorio_series, repositorio_visualizaciones, notificador
+      repositorio_usuarios, catalogo.repositorio_peliculas, catalogo.repositorio_miniseries,
+      catalogo.repositorio_series, interacciones.visualizaciones, notificador
     )
-    @sugerencias_likes = SugerenciasLikes.new(@catalogo, repositorio_visualizaciones,
-                                              repositorio_calificaciones)
+    @sugerencias_likes = SugerenciasLikes.new(@catalogo, interacciones.visualizaciones,
+                                              interacciones.calificaciones)
     @proveedor_clima = proveedor_clima
-    @sugerencias_clima = SugerenciasClima.new(@catalogo, repositorio_visualizaciones,
+    @sugerencias_clima = SugerenciasClima.new(@catalogo, interacciones.visualizaciones,
                                               @proveedor_clima)
     @algoritmos_sugerencias = { 'likes' => @sugerencias_likes, 'clima' => @sugerencias_clima }
     @algoritmo_forzado = nil
   end
 
   def reset
-    [@repositorio_calificaciones, @repositorio_visualizaciones, @repositorio_usuarios,
-     @repositorio_peliculas, @repositorio_capitulos, @repositorio_miniseries,
-     @repositorio_series].each(&:delete_all)
+    @repositorio_usuarios.delete_all
+    @catalogo.reset
+    @interacciones.reset
     @algoritmo_forzado = nil
     @proveedor_clima = ProveedorClimaOpenMeteo.new
     @sugerencias_clima.proveedor_clima = @proveedor_clima
@@ -77,16 +69,7 @@ class Sistema # rubocop:disable Metrics/ClassLength
     usuario = @repositorio_usuarios.buscar_por_chat_id(chat_id.to_s)
     raise UsuarioInexistenteError if usuario.nil?
 
-    visualizacion = @repositorio_visualizaciones.buscar_visualizacion_usuario_codigo(usuario,
-                                                                                     codigo_conten)
-    raise VisualizacionInexistenteError if visualizacion.nil?
-
-    calificacion_existente = @repositorio_calificaciones.buscar_por_visualizacion(visualizacion)
-    raise CalificacionExistenteError if calificacion_existente
-
-    calificacion = Calificacion.new(visualizacion, puntaje)
-    @repositorio_calificaciones.save(calificacion)
-    calificacion
+    @interacciones.registrar_calificacion(usuario, codigo_conten, puntaje)
   end
 
   def buscar_usuario_por_chat_id(chat_id)
@@ -98,11 +81,11 @@ class Sistema # rubocop:disable Metrics/ClassLength
   end
 
   def peliculas
-    @repositorio_peliculas.all
+    @catalogo.repositorio_peliculas.all
   end
 
   def miniseries
-    @repositorio_miniseries.all
+    @catalogo.repositorio_miniseries.all
   end
 
   def detalle_contenido(codigo)

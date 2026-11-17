@@ -13,12 +13,13 @@ db = Configuration.db
 db.loggers << logger
 Sequel::Migrator.run(db, 'db/migrations')
 
+catalogo = Catalogo.new(RepositorioPeliculas.new, RepositorioCapitulos.new,
+                        RepositorioMiniseries.new, RepositorioSeries.new)
+interacciones = Interacciones.new(RepositorioVisualizaciones.new,
+                                  RepositorioCalificaciones.new)
 Sinatra::Application.set :sistema,
-                         Sistema.new(RepositorioUsuarios.new, RepositorioPeliculas.new,
-                                     RepositorioMiniseries.new, RepositorioCapitulos.new,
-                                     RepositorioSeries.new, RepositorioVisualizaciones.new,
-                                     NotificadorMock.new, RepositorioCalificaciones.new,
-                                     ProveedorClimaMock.new)
+                         Sistema.new(RepositorioUsuarios.new, catalogo, interacciones,
+                                     NotificadorMock.new, ProveedorClimaMock.new)
 
 include Rack::Test::Methods
 def app

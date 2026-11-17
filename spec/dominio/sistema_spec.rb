@@ -1,5 +1,6 @@
 require 'spec_helper'
 require_relative '../../dominio/sistema'
+require_relative '../../dominio/interacciones'
 require_relative '../../dominio/calificacion'
 require_relative '../../dominio/constantes'
 require_relative '../../dominio/detalle_contenido_data'
@@ -30,10 +31,16 @@ describe 'Sistema' do
   let(:calificacion_repositorio) { instance_double(RepositorioCalificaciones) }
   let(:notificador) { instance_double(Notificador) }
   let(:proveedor_clima) { instance_double('ProveedorClimaOpenMeteo') }
+  let(:catalogo) do
+    Catalogo.new(pelicula_repositorio, capitulo_repositorio,
+                 miniserie_repositorio, serie_repositorio)
+  end
+  let(:interacciones) do
+    Interacciones.new(visualizacion_repositorio, calificacion_repositorio)
+  end
   let(:sistema) do
-    Sistema.new(usuario_repositorio, pelicula_repositorio, miniserie_repositorio,
-                capitulo_repositorio, serie_repositorio, visualizacion_repositorio,
-                notificador, calificacion_repositorio, proveedor_clima)
+    Sistema.new(usuario_repositorio, catalogo, interacciones,
+                notificador, proveedor_clima)
   end
 
   it 'deberia crear un usuario con nombre, email, chat_id y username' do
@@ -174,29 +181,23 @@ describe 'Sistema' do
   end
 
   it 'deberia devolver la busqueda del detalle del contenido al catalogo' do
-    catalogo = instance_double(Catalogo)
     detalle = DetalleContenidoData.new(titulo: 'Inception', tipo: TIPO_PELICULA)
-    allow(Catalogo).to receive(:new).and_return(catalogo)
     allow(catalogo).to receive(:detalle_contenido).with('P1').and_return(detalle)
 
     expect(sistema.detalle_contenido('P1')).to eq(detalle)
   end
 
   it 'deberia devolver la busqueda del detalle de una miniserie al catalogo' do
-    catalogo = instance_double(Catalogo)
     detalle = DetalleContenidoData.new(titulo: 'Stranger Things', tipo: TIPO_MINISERIE,
                                        capitulo: 2)
-    allow(Catalogo).to receive(:new).and_return(catalogo)
     allow(catalogo).to receive(:detalle_contenido).with('EP2').and_return(detalle)
 
     expect(sistema.detalle_contenido('EP2')).to eq(detalle)
   end
 
   it 'deberia devolver la busqueda del detalle de una serie al catalogo' do
-    catalogo = instance_double(Catalogo)
     detalle = DetalleContenidoData.new(titulo: 'Friends', tipo: TIPO_SERIE, capitulo: 3,
                                        temporada: 1)
-    allow(Catalogo).to receive(:new).and_return(catalogo)
     allow(catalogo).to receive(:detalle_contenido).with('EP3').and_return(detalle)
 
     expect(sistema.detalle_contenido('EP3')).to eq(detalle)
@@ -404,6 +405,22 @@ describe 'Sistema' do
 
       sugerencias_mock = [{ codigo: 'P1', titulo: 'Inception', likes: 2 }]
       allow(sistema.sugerencias_likes).to receive(:sugerir)
+        .with(usuario, 5)
+        .and_return(sugerencias_mock)
+
+      resultado = sistema.obtener_sugerencias('juan@test.com')
+      expect(resultado).to eq(sugerencias_mock)
+    end
+
+    it 'devuelve las sugerencias de SugerenciasClima cuando esta fijado en clima' do
+      allow(usuario_repositorio).to receive(:buscar_por_email)
+        .with('juan@test.com')
+        .and_return(usuario)
+
+      sistema.forzar_algoritmo_sugerencias('clima')
+      sugerencias_mock = [{ codigo: 'P2', titulo: 'Rainy Day', tipo: 'pelicula',
+                            clima: 'despejado' }]
+      allow(sistema.sugerencias_clima).to receive(:sugerir)
         .with(usuario, 5)
         .and_return(sugerencias_mock)
 

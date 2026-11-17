@@ -22,11 +22,13 @@ configure do
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
   notificador = NotificadorTelegram.new
+  catalogo = Catalogo.new(RepositorioPeliculas.new, RepositorioCapitulos.new,
+                          RepositorioMiniseries.new, RepositorioSeries.new)
+  interacciones = Interacciones.new(RepositorioVisualizaciones.new,
+                                    RepositorioCalificaciones.new)
   set :sistema,
-      Sistema.new(RepositorioUsuarios.new, RepositorioPeliculas.new, RepositorioMiniseries.new,
-                  RepositorioCapitulos.new, RepositorioSeries.new,
-                  RepositorioVisualizaciones.new, notificador, RepositorioCalificaciones.new,
-                  ProveedorClimaOpenMeteo.new)
+      Sistema.new(RepositorioUsuarios.new, catalogo, interacciones,
+                  notificador, ProveedorClimaOpenMeteo.new)
   use LogMiddleware
   customer_logger.info('Iniciando sistema...')
 end

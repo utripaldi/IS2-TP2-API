@@ -3,6 +3,9 @@ require_relative './detalle_contenido_data'
 require_relative './errores'
 
 class Catalogo
+  attr_reader :repositorio_peliculas, :repositorio_miniseries,
+              :repositorio_capitulos, :repositorio_series
+
   def initialize(repositorio_peliculas, repositorio_capitulos, repositorio_miniseries,
                  repositorio_series)
     @repositorio_peliculas = repositorio_peliculas
@@ -29,25 +32,11 @@ class Catalogo
   end
 
   def agregar_capitulos_miniserie(lista_capitulos_miniseries)
-    cargadas = []
-    lista_capitulos_miniseries.each do |capitulo_datos|
-      capitulo_obj = procesar_capitulo(capitulo_datos, @repositorio_miniseries, Miniserie)
-      cargadas << capitulo_obj.codigo if capitulo_obj
-    rescue DatoInvalidoError
-      next
-    end
-    cargadas
+    agregar_capitulos(lista_capitulos_miniseries, @repositorio_miniseries, Miniserie)
   end
 
   def agregar_capitulos_serie(lista_capitulos_series)
-    cargadas = []
-    lista_capitulos_series.each do |capitulo_datos|
-      capitulo_obj = procesar_capitulo(capitulo_datos, @repositorio_series, Serie)
-      cargadas << capitulo_obj.codigo if capitulo_obj
-    rescue DatoInvalidoError
-      next
-    end
-    cargadas
+    agregar_capitulos(lista_capitulos_series, @repositorio_series, Serie)
   end
 
   def detalle_contenido(codigo)
@@ -68,7 +57,23 @@ class Catalogo
     todos_los_contenidos.sort_by(&:created_on).reverse.first(5)
   end
 
+  def reset
+    [@repositorio_peliculas, @repositorio_capitulos,
+     @repositorio_miniseries, @repositorio_series].each(&:delete_all)
+  end
+
   private
+
+  def agregar_capitulos(lista, repositorio, clase)
+    cargadas = []
+    lista.each do |capitulo_datos|
+      capitulo_obj = procesar_capitulo(capitulo_datos, repositorio, clase)
+      cargadas << capitulo_obj.codigo if capitulo_obj
+    rescue DatoInvalidoError
+      next
+    end
+    cargadas
+  end
 
   def detalle_de_miniserie(codigo, capitulo)
     miniserie = @repositorio_miniseries.all.find { |m| m.capitulos[codigo.to_s] }
