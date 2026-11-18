@@ -11,7 +11,7 @@ class ProveedorClimaMock < ProveedorClima
 
   def initialize
     super()
-    @pronostico = nil
+    @pronostico = Pronostico.new(0, 0, 0)
   end
 
   def forzar(situacion)

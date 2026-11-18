@@ -110,8 +110,12 @@ class Sistema
     usuario = @repositorio_usuarios.buscar_por_email(email)
     raise UsuarioInexistenteError if usuario.nil?
 
-    estrategia = seleccionar_estrategia_sugerencias
-    estrategia.sugerir(usuario, LIMITE_SUGERENCIAS)
+    sugerencias = []
+    algoritmos_sugerencias_ordenados.each do |algoritmo|
+      sugerencias = algoritmo.sugerir(usuario, LIMITE_SUGERENCIAS)
+      break if sugerencias.any?
+    end
+    sugerencias
   end
 
   def obtener_novedades
@@ -124,8 +128,10 @@ class Sistema
 
   private
 
-  def seleccionar_estrategia_sugerencias
-    clave = @algoritmo_forzado || @algoritmos_sugerencias.keys.sample
-    @algoritmos_sugerencias[clave]
+  def algoritmos_sugerencias_ordenados
+    return @algoritmos_sugerencias.values.shuffle unless @algoritmo_forzado
+
+    elegido = @algoritmos_sugerencias.fetch(@algoritmo_forzado)
+    [elegido] + (@algoritmos_sugerencias.values - [elegido])
   end
 end

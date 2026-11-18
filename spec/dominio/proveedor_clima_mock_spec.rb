@@ -4,6 +4,10 @@ require_relative '../../dominio/proveedor_clima_mock'
 describe ProveedorClimaMock do
   subject(:proveedor) { described_class.new }
 
+  it 'usa un pronostico despejado por defecto' do
+    expect(proveedor.obtener_pronostico.despejado?).to be true
+  end
+
   it 'permite forzar lluvia de 3 dias y obtener el pronostico' do
     proveedor.forzar(:lluvia_3_dias)
     expect(proveedor.obtener_pronostico.lluvia_tres_dias?).to be true

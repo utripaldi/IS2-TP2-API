@@ -428,6 +428,72 @@ describe 'Sistema' do
       expect(resultado).to eq(sugerencias_mock)
     end
 
+    it 'usa otro algoritmo si clima devuelve una lista vacia' do
+      allow(usuario_repositorio).to receive(:buscar_por_email)
+        .with('juan@test.com')
+        .and_return(usuario)
+
+      sistema.forzar_algoritmo_sugerencias('clima')
+      allow(sistema.sugerencias_clima).to receive(:sugerir)
+        .with(usuario, 5)
+        .and_return([])
+
+      sugerencias_mock = [{ codigo: 'P2', titulo: 'Matrix', likes: 1 }]
+      allow(sistema.sugerencias_likes).to receive(:sugerir)
+        .with(usuario, 5)
+        .and_return(sugerencias_mock)
+
+      resultado = sistema.obtener_sugerencias('juan@test.com')
+
+      expect(resultado).to eq(sugerencias_mock)
+      expect(sistema.sugerencias_likes).to have_received(:sugerir).with(usuario, 5)
+    end
+
+    it 'usa otro algoritmo si likes devuelve una lista vacia' do
+      allow(usuario_repositorio).to receive(:buscar_por_email)
+        .with('juan@test.com')
+        .and_return(usuario)
+
+      sistema.forzar_algoritmo_sugerencias('likes')
+      allow(sistema.sugerencias_likes).to receive(:sugerir)
+        .with(usuario, 5)
+        .and_return([])
+
+      sugerencias_mock = [{ codigo: 'P1', titulo: 'Inception', tipo: 'pelicula',
+                            clima: 'despejado' }]
+      allow(sistema.sugerencias_clima).to receive(:sugerir)
+        .with(usuario, 5)
+        .and_return(sugerencias_mock)
+
+      expect(sistema.obtener_sugerencias('juan@test.com')).to eq(sugerencias_mock)
+    end
+
+    it 'prueba las alternativas hasta encontrar sugerencias sin repetir la elegida' do
+      allow(usuario_repositorio).to receive(:buscar_por_email)
+        .with('juan@test.com')
+        .and_return(usuario)
+
+      estrategia_extra = instance_double('EstrategiaExtra')
+      sistema.algoritmos_sugerencias['extra'] = estrategia_extra
+      sistema.forzar_algoritmo_sugerencias('likes')
+
+      allow(sistema.sugerencias_likes).to receive(:sugerir)
+        .with(usuario, 5)
+        .and_return([])
+      allow(sistema.sugerencias_clima).to receive(:sugerir)
+        .with(usuario, 5)
+        .and_return([])
+      sugerencias_mock = [{ codigo: 'P9', titulo: 'Extra' }]
+      allow(estrategia_extra).to receive(:sugerir)
+        .with(usuario, 5)
+        .and_return(sugerencias_mock)
+
+      resultado = sistema.obtener_sugerencias('juan@test.com')
+
+      expect(resultado).to eq(sugerencias_mock)
+      expect(sistema.sugerencias_likes).to have_received(:sugerir).once
+    end
+
     it 'permite seleccionar una estrategia distinta si esta forzada o registrada' do
       allow(usuario_repositorio).to receive(:buscar_por_email)
         .with('juan@test.com')

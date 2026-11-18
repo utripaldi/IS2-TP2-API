@@ -81,3 +81,20 @@ Característica: Obtener sugerencias por clima
       Y que no existe ningún usuario con mail "inexistente@test.com"
       Cuando el usuario "inexistente@test.com" solicita sugerencias
       Entonces el sistema rechaza la solicitud de sugerencias indicando que el usuario no existe
+
+  Regla: Reintento con otro algoritmo
+    - Si el usuario ya visualizó todo el contenido del tipo recomendado por el clima,
+      se vuelve a ejecutar otro algoritmo de sugerencias.
+
+    Antecedentes:
+      Dado que existe la película con código "P1" y título "Inception"
+      Y existe la miniserie "MS1" con título "Chernobyl" y capítulos "CAP-MS1-1" y "CAP-MS1-2"
+      Y que existe el usuario registrado con mail "carlos@test.com", nombre "Carlos" y chat_id "1002"
+
+    Escenario: CL10 - Usuario que vio todo el tipo recomendado recibe sugerencias de otro algoritmo
+      Dado que el pronóstico indica "despejado"
+      Y el usuario "juan@test.com" visualizó el contenido "P1"
+      Y el usuario "carlos@test.com" visualizó y calificó el contenido "CAP-MS1-1" con 5
+      Y el usuario "carlos@test.com" visualizó y calificó el contenido "CAP-MS1-2" con 5
+      Cuando el usuario "juan@test.com" solicita sugerencias
+      Entonces se le recomienda la miniserie "Chernobyl"
