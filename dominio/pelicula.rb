@@ -11,7 +11,7 @@ class Pelicula < Contenido
   def usuario_dio_like?(calificaciones_usuario)
     calificacion = calificacion_de(calificaciones_usuario)
     return false if calificacion.nil?
-    
+
     calificacion.puntaje >= 4
   end
 

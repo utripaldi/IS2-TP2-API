@@ -43,6 +43,10 @@
         {
             "name": "visualizaciones",
             "description": "Operaciones para registrar y notificar visualizaciones de contenidos"
+        },
+        {
+            "name": "reportes",
+            "description": "Reportes y métricas consolidadas de contenidos"
         }
     ],
     "paths": {
@@ -487,6 +491,61 @@
                     }
                 }
             }
+        },
+        "/reportes/calificaciones": {
+            "get": {
+                "summary": "Reporte consolidado de calificaciones",
+                "description": "Devuelve un reporte agrupado por películas, series y miniseries del catálogo, con el total acumulado de likes y dislikes de toda la base de usuarios. No incluye capítulos individuales.",
+                "operationId": "Reporte de calificaciones",
+                "tags": [
+                    "reportes"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Reporte consolidado de métricas por tipo de contenido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "": "#/components/schemas/Response200ReporteCalificaciones"
+                                },
+                                "example": {
+                                    "peliculas": [
+                                        {
+                                            "codigo": "P1",
+                                            "titulo": "Inception",
+                                            "genero": "Ciencia Ficción",
+                                            "anio": 2010,
+                                            "likes": 3,
+                                            "dislikes": 1
+                                        }
+                                    ],
+                                    "series": [
+                                        {
+                                            "codigo": "S1",
+                                            "titulo": "Breaking Bad",
+                                            "genero": "Drama",
+                                            "anio": 2008,
+                                            "likes": 8,
+                                            "dislikes": 2
+                                        }
+                                    ],
+                                    "miniseries": [
+                                        {
+                                            "codigo": "MS1",
+                                            "titulo": "Chernobyl",
+                                            "genero": "Drama",
+                                            "anio": 2019,
+                                            "likes": 0,
+                                            "dislikes": 2
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -879,6 +938,60 @@
                     "error": {
                         "type": "string",
                         "example": "No se encontró el usuario o el contenido"
+                    }
+                }
+            },
+            "ItemReporteCalificaciones": {
+                "type": "object",
+                "properties": {
+                    "codigo": {
+                        "type": "string",
+                        "example": "P1"
+                    },
+                    "titulo": {
+                        "type": "string",
+                        "example": "Inception"
+                    },
+                    "genero": {
+                        "type": "string",
+                        "example": "Ciencia Ficción"
+                    },
+                    "anio": {
+                        "type": "integer",
+                        "example": 2010
+                    },
+                    "likes": {
+                        "type": "integer",
+                        "description": "Cantidad de usuarios que otorgaron like (promedio >= 4.0)",
+                        "example": 3
+                    },
+                    "dislikes": {
+                        "type": "integer",
+                        "description": "Cantidad de usuarios que otorgaron dislike (promedio <= 2.0)",
+                        "example": 1
+                    }
+                }
+            },
+            "Response200ReporteCalificaciones": {
+                "type": "object",
+                "properties": {
+                    "peliculas": {
+                        "type": "array",
+                        "items": {
+                            "": "#/components/schemas/ItemReporteCalificaciones"
+                        }
+                    },
+                    "series": {
+                        "type": "array",
+                        "items": {
+                            "": "#/components/schemas/ItemReporteCalificaciones"
+                        }
+                    },
+                    "miniseries": {
+                        "type": "array",
+                        "items": {
+                            "": "#/components/schemas/ItemReporteCalificaciones"
+                        }
                     }
                 }
             }
