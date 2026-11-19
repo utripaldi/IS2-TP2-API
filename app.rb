@@ -12,6 +12,7 @@ Dir[File.join(__dir__, 'notificacion', '*.rb')].each { |file| require file }
 
 CARPETA_VISTAS = 'vistas'.freeze
 FILEPATH_RELATIVO_OPENAPI = './openapi.json'.freeze
+RUTAS_SILENCIOSAS = ['/version', '/health'].freeze
 
 configure do
   customer_logger = Configuration.logger
@@ -47,12 +48,18 @@ before do
     @params = JSON.parse(request.body.read, symbolize_names: true)
   end
 
-  params_log = @params || params
-  logger.info("Entrada: #{request.request_method} #{request.path_info} - params: #{params_log}")
+  unless RUTAS_SILENCIOSAS.include?(request.path_info)
+    params_log = @params || params
+    logger.info("Entrada: #{request.request_method} #{request.path_info} - params: #{params_log}")
+  end
 end
 
 after do
-  logger.info("Salida: #{request.request_method} #{request.path_info} - status: #{response.status}")
+  unless RUTAS_SILENCIOSAS.include?(request.path_info)
+    info_salida = "Salida: #{request.request_method} #{request.path_info} " \
+                  "- status: #{response.status}"
+    logger.info(info_salida)
+  end
 end
 
 def sistema
@@ -81,6 +88,16 @@ end
 
 get '/version' do
   json({ version: Version.current, equipo: 'parana' })
+end
+
+get '/health' do
+  DB.run('SELECT 1')
+  status 200
+  json({ status: 'ok', db: 'connected' })
+rescue StandardError => e
+  logger.error("Error en healthcheck: #{e.message}")
+  status 500
+  json({ status: 'error', db: e.message })
 end
 
 get '/openapi.json' do
