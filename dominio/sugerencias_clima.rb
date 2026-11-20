@@ -1,4 +1,6 @@
 require_relative './estrategia_sugerencias'
+require_relative '../proveedores/proveedor_clima'
+require_relative './errores'
 
 class SugerenciasClima < EstrategiaSugerencias
   attr_accessor :proveedor_clima
@@ -23,5 +25,7 @@ class SugerenciasClima < EstrategiaSugerencias
     end
 
     limite ? sugerencias.first(limite) : sugerencias
+  rescue ErrorConsultaClima
+    []
   end
 end

@@ -1,6 +1,6 @@
 require 'spec_helper'
 require_relative '../../dominio/sugerencias_clima'
-require_relative '../../dominio/proveedor_clima_mock'
+require_relative '../../proveedores/proveedor_clima_mock'
 require_relative '../../dominio/pelicula'
 require_relative '../../dominio/miniserie'
 require_relative '../../dominio/serie'
@@ -90,5 +90,12 @@ describe SugerenciasClima do
     proveedor_clima.forzar(:lluvia_3_dias)
 
     expect(sugerencias_clima.sugerir(usuario)).to be_empty
+  end
+
+  it 'devuelve lista vacia si el proveedor de clima falla' do
+    allow(proveedor_clima).to receive(:obtener_pronostico)
+      .and_raise(ErrorConsultaClima)
+
+    expect(sugerencias_clima.sugerir(usuario)).to eq([])
   end
 end

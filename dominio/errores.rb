@@ -11,3 +11,5 @@ class UsuarioInexistenteError < StandardError; end
 class CalificacionExistenteError < StandardError; end
 
 class VisualizacionInexistenteError < StandardError; end
+
+class ErrorConsultaClima < StandardError; end

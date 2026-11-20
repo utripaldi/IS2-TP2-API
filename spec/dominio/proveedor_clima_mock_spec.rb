@@ -1,5 +1,5 @@
 require 'spec_helper'
-require_relative '../../dominio/proveedor_clima_mock'
+require_relative '../../proveedores/proveedor_clima_mock'
 
 describe ProveedorClimaMock do
   subject(:proveedor) { described_class.new }

@@ -1,6 +1,6 @@
 require 'spec_helper'
 require 'faraday'
-require_relative '../../dominio/proveedor_clima_open_meteo'
+require_relative '../../proveedores/proveedor_clima_open_meteo'
 
 describe ProveedorClimaOpenMeteo do
   let(:http_client) { instance_double(Faraday::Connection) }
@@ -32,27 +32,24 @@ describe ProveedorClimaOpenMeteo do
     expect(pronostico.tipo_recomendado).to eq(Serie)
   end
 
-  it 'devuelve pronostico despejado si el status de la API no es 200' do
+  it 'lanza una excepcion si el status de la API no es 200' do
     allow(http_client).to receive(:get).with(url, described_class::PARAMS_POR_DEFECTO)
                                        .and_return(fake_response(500, 'Server Error'))
 
-    pronostico = proveedor.obtener_pronostico
-    expect(pronostico.despejado?).to be true
+    expect { proveedor.obtener_pronostico }.to raise_error(ErrorConsultaClima)
   end
 
-  it 'devuelve pronostico despejado si el cuerpo no contiene los datos esperados' do
+  it 'lanza una excepcion si el cuerpo no contiene los datos esperados' do
     allow(http_client).to receive(:get).with(url, described_class::PARAMS_POR_DEFECTO)
                                        .and_return(fake_response(200, '{}'))
 
-    pronostico = proveedor.obtener_pronostico
-    expect(pronostico.despejado?).to be true
+    expect { proveedor.obtener_pronostico }.to raise_error(ErrorConsultaClima)
   end
 
-  it 'devuelve pronostico despejado si ocurre un error de conexion' do
+  it 'lanza una excepcion si ocurre un error de conexion' do
     allow(http_client).to receive(:get).with(url, described_class::PARAMS_POR_DEFECTO)
                                        .and_raise(Faraday::ConnectionFailed, 'Timeout')
 
-    pronostico = proveedor.obtener_pronostico
-    expect(pronostico.despejado?).to be true
+    expect { proveedor.obtener_pronostico }.to raise_error(ErrorConsultaClima)
   end
 end

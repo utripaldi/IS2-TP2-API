@@ -2,7 +2,8 @@ require 'faraday'
 require 'json'
 require 'semantic_logger'
 require_relative './proveedor_clima'
-require_relative './pronostico'
+require_relative '../dominio/pronostico'
+require_relative '../dominio/errores'
 
 class ProveedorClimaOpenMeteo < ProveedorClima
   LATITUD_CABA = -34.6037
@@ -28,25 +29,28 @@ class ProveedorClimaOpenMeteo < ProveedorClima
     @logger.info("Consultando pronóstico a Open-Meteo en #{@url}")
     response = @client.get(@url, PARAMS_POR_DEFECTO)
     @logger.info("Respuesta de Open-Meteo (status #{response&.status}): #{response&.body}")
+    validar_respuesta(response)
 
     prob = extraer_probabilidades(response)
-    prob ? Pronostico.new(prob[0], prob[1], prob[2]) : pronostico_por_defecto
+    raise ErrorConsultaClima unless prob
+
+    Pronostico.new(prob[0], prob[1], prob[2])
   rescue StandardError => e
     @logger.error("Error al consultar API de clima Open-Meteo: #{e.message}")
-    pronostico_por_defecto
+    raise ErrorConsultaClima
   end
 
   private
 
-  def extraer_probabilidades(response)
-    return nil unless response&.status == 200
+  def validar_respuesta(response)
+    return if response&.status == 200
 
+    raise ErrorConsultaClima
+  end
+
+  def extraer_probabilidades(response)
     datos = JSON.parse(response.body)
     prob = datos.dig('daily', 'precipitation_probability_max')
     prob if prob.is_a?(Array) && prob.size >= 3
-  end
-
-  def pronostico_por_defecto
-    Pronostico.new(0, 0, 0)
   end
 end

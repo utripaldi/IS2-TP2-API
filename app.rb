@@ -117,7 +117,8 @@ end
 post '/reset' do
   requerir_ambiente_test
   sistema.reset
-  sistema.catalogo.proveedor_fecha = ProveedorFechaHoraReal.new
+  sistema.forzar_fecha_hora(ProveedorFechaHoraReal.new)
+  sistema.forzar_clima(ProveedorClimaOpenMeteo.new)
   status 200
 end
 
@@ -250,7 +251,15 @@ post '/forzar-clima' do
   requerir_ambiente_test
 
   clima = @params ? @params[:clima] : nil
-  sistema.forzar_clima(clima)
+
+  proveedor_clima = if clima.nil?
+                      ProveedorClimaOpenMeteo.new
+                    else
+                      mock = ProveedorClimaMock.new
+                      mock.forzar(clima)
+                      mock
+                    end
+  sistema.forzar_clima(proveedor_clima)
   status 200
   { status: 'ok', clima_fijado: clima }.to_json
 end

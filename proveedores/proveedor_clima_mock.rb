@@ -1,5 +1,5 @@
 require_relative './proveedor_clima'
-require_relative './pronostico'
+require_relative '../dominio/pronostico'
 
 class ProveedorClimaMock < ProveedorClima
   PROBABILIDADES_POR_SITUACION = {

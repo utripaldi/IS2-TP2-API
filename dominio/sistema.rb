@@ -5,11 +5,9 @@ require_relative './errores'
 require_relative './gestor_visualizaciones'
 require_relative './sugerencias_likes'
 require_relative './sugerencias_clima'
-require_relative './proveedor_clima_open_meteo'
-require_relative './proveedor_clima_mock'
 require_relative './reporte_calificaciones'
 
-class Sistema # rubocop:disable Metrics/ClassLength
+class Sistema
   LIMITE_SUGERENCIAS = 5
 
   attr_reader :notificador, :sugerencias_likes, :sugerencias_clima,
@@ -25,9 +23,8 @@ class Sistema # rubocop:disable Metrics/ClassLength
     )
     @sugerencias_likes = SugerenciasLikes.new(@catalogo, interacciones.visualizaciones,
                                               interacciones)
-    @proveedor_clima = proveedor_clima
     @sugerencias_clima = SugerenciasClima.new(@catalogo, interacciones.visualizaciones,
-                                              @proveedor_clima)
+                                              proveedor_clima)
     @algoritmos_sugerencias = { 'likes' => @sugerencias_likes, 'clima' => @sugerencias_clima }
     @algoritmo_forzado = nil
   end
@@ -37,8 +34,6 @@ class Sistema # rubocop:disable Metrics/ClassLength
     @catalogo.reset
     @interacciones.reset
     @algoritmo_forzado = nil
-    @proveedor_clima = ProveedorClimaOpenMeteo.new
-    @sugerencias_clima.proveedor_clima = @proveedor_clima
   end
 
   def crear_usuario(email, nombre, chat_id, username)
@@ -96,14 +91,8 @@ class Sistema # rubocop:disable Metrics/ClassLength
     @algoritmo_forzado = algoritmo
   end
 
-  def forzar_clima(situacion)
-    if situacion.nil?
-      @proveedor_clima = ProveedorClimaOpenMeteo.new
-    else
-      @proveedor_clima = ProveedorClimaMock.new
-      @proveedor_clima.forzar(situacion)
-    end
-    @sugerencias_clima.proveedor_clima = @proveedor_clima
+  def forzar_clima(proveedor_clima)
+    @sugerencias_clima.proveedor_clima = proveedor_clima
   end
 
   def forzar_fecha_hora(proveedor_fecha)
