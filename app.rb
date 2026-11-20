@@ -6,6 +6,7 @@ require 'uuid'
 require_relative './config/configuration'
 require_relative './config/middleware'
 require_relative './lib/version'
+Dir[File.join(__dir__, 'proveedores', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'dominio', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'persistencia', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'notificacion', '*.rb')].each { |file| require file }
@@ -23,8 +24,10 @@ configure do
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
   notificador = NotificadorTelegram.new
+  proveedor_fecha = ProveedorFechaHoraReal.new
   catalogo = Catalogo.new(RepositorioPeliculas.new, RepositorioCapitulos.new,
-                          RepositorioMiniseries.new, RepositorioSeries.new)
+                          RepositorioMiniseries.new, RepositorioSeries.new,
+                          proveedor_fecha)
   interacciones = Interacciones.new(RepositorioVisualizaciones.new,
                                     RepositorioCalificaciones.new)
   set :sistema,
@@ -114,6 +117,7 @@ end
 post '/reset' do
   requerir_ambiente_test
   sistema.reset
+  sistema.catalogo.proveedor_fecha = ProveedorFechaHoraReal.new
   status 200
 end
 
@@ -249,6 +253,20 @@ post '/forzar-clima' do
   sistema.forzar_clima(clima)
   status 200
   { status: 'ok', clima_fijado: clima }.to_json
+end
+
+post '/forzar-fecha-hora' do
+  requerir_ambiente_test
+
+  fecha = @params ? @params[:fecha] : nil
+  proveedor_fecha = if fecha.nil?
+                      ProveedorFechaHoraReal.new
+                    else
+                      ProveedorFechaHoraFija.new(fecha)
+                    end
+  sistema.forzar_fecha_hora(proveedor_fecha)
+  status 200
+  { status: 'ok', fecha_fijada: fecha }.to_json
 end
 
 get '/novedades' do

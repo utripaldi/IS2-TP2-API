@@ -3,11 +3,6 @@ require_relative './contenido'
 require_relative './detalle_pelicula'
 
 class Pelicula < Contenido
-  def initialize(codigo, titulo, genero, anio, datos_persistencia = {})
-    super(codigo, titulo, genero, anio, datos_persistencia[:id])
-    @created_on = datos_persistencia[:created_on]
-  end
-
   def usuario_dio_like?(calificaciones_usuario)
     calificacion = calificacion_de(calificaciones_usuario)
     return false if calificacion.nil?

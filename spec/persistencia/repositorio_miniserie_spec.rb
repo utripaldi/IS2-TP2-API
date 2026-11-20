@@ -1,9 +1,11 @@
 require 'integration_helper'
+require_relative '../../proveedores/proveedor_fecha_hora_real'
 require_relative '../../dominio/capitulo'
 require_relative '../../dominio/miniserie'
 require_relative '../../persistencia/repositorio_miniseries'
 
 describe RepositorioMiniseries do
+  let(:proveedor_fecha) { ProveedorFechaHoraReal.new }
   let(:repositorio) { RepositorioMiniseries.new }
 
   it 'deberia guardar y asignar id si la miniserie es nueva' do
@@ -23,8 +25,8 @@ describe RepositorioMiniseries do
     miniserie = Miniserie.new('MS1', 'Chernobyl', 'Drama', 1999)
     capitulo1 = Capitulo.new('C1', 1)
     capitulo2 = Capitulo.new('C2', 2)
-    miniserie.agregar_capitulo(capitulo1)
-    miniserie.agregar_capitulo(capitulo2)
+    miniserie.agregar_capitulo(capitulo1, proveedor_fecha.hoy)
+    miniserie.agregar_capitulo(capitulo2, proveedor_fecha.hoy)
     repositorio.save(miniserie)
     miniserie_recuperada = repositorio.find(miniserie.id)
     expect(miniserie_recuperada.capitulos.size).to eq(2)

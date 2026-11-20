@@ -1,7 +1,7 @@
 require_relative './errores'
 
 class Contenido
-  attr_reader :codigo, :titulo, :genero, :anio, :updated_on, :created_on
+  attr_reader :codigo, :titulo, :genero, :anio, :fecha_hora_actualizacion, :updated_on, :created_on
   attr_accessor :id
 
   def initialize(codigo, titulo, genero, anio, id = nil)
@@ -10,8 +10,13 @@ class Contenido
     @genero = genero
     @anio = Integer(anio, exception: false)
     @id = id
+    @fecha_hora_actualizacion = nil
 
     validar_parametros
+  end
+
+  def actualizar_fecha_hora(fecha_hora)
+    @fecha_hora_actualizacion = fecha_hora
   end
 
   def usuario_dio_like?(_calificaciones_usuario)

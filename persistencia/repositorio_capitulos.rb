@@ -23,8 +23,7 @@ class RepositorioCapitulos < AbstractRepository
   protected
 
   def load_object(a_hash)
-    Capitulo.new(a_hash[:codigo], a_hash[:numero], a_hash[:temporada_id], a_hash[:id],
-                 a_hash[:created_on])
+    Capitulo.new(a_hash[:codigo], a_hash[:numero], a_hash[:temporada_id], a_hash[:id])
   end
 
   def changeset(capitulo)
@@ -33,9 +32,5 @@ class RepositorioCapitulos < AbstractRepository
       numero: capitulo.numero,
       temporada_id: capitulo.temporada_id || @temporada_id
     }
-  end
-
-  def insert_changeset(capitulo)
-    super.merge(created_on: Time.now)
   end
 end

@@ -1,80 +1,77 @@
-require 'time'
-
-def establecer_fecha_incorporacion(contenido, fecha)
-  tabla = contenido.is_a?(Pelicula) ? :peliculas : :capitulos
-
-  filas_actualizadas = DB[tabla]
-                       .where(id: contenido.id)
-                       .update(created_on: fecha)
-
-  raise "No se pudo actualizar la fecha de #{contenido.codigo}" unless filas_actualizadas == 1
+def forzar_fecha_hora(fecha)
+  post '/forzar-fecha-hora', { fecha: fecha }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
 
 def cargar_capitulos_serie(tabla)
-  repositorio = RepositorioSeries.new
-  tabla.hashes.each { |fila| cargar_capitulo_serie(fila, repositorio) }
+  tabla.hashes.each { |fila| cargar_capitulo_serie(fila) }
 end
 
-def cargar_capitulo_serie(fila, repositorio)
-  serie = buscar_o_crear_serie_novedad(fila, repositorio)
-  capitulo = Capitulo.new(fila['Código capítulo'], siguiente_numero_serie(serie))
+def cargar_capitulo_serie(fila)
+  forzar_fecha_hora(fila['Fecha y hora'])
+  serie = RepositorioSeries.new.buscar_por_codigo(fila['Código serie'])
+  payload = {
+    codigo_serie: fila['Código serie'],
+    codigo_capitulo: fila['Código capítulo'],
+    numero: siguiente_numero_serie(serie),
+    temporada: 1,
+    titulo: fila['Título serie'],
+    genero: 'Drama',
+    anio: fila['Año']
+  }.compact
 
-  serie.agregar_capitulo(capitulo, 1)
-  repositorio.save(serie)
-  fecha = Time.strptime(fila['Fecha y hora'], '%Y-%m-%d %H:%M')
-  establecer_fecha_incorporacion(capitulo, fecha)
-end
-
-def buscar_o_crear_serie_novedad(fila, repositorio)
-  codigo = fila['Código serie']
-  repositorio.buscar_por_codigo(codigo) ||
-    Serie.new(codigo, fila['Título serie'], 'Drama', fila['Año'].to_i)
+  post '/series', payload.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
 
 def siguiente_numero_serie(serie)
+  return 1 if serie.nil?
+
   capitulos = serie.temporadas.values.flat_map { |temporada| temporada.capitulos.values }
   capitulos.map(&:numero).max.to_i + 1
 end
 
 def cargar_capitulos_miniserie(tabla)
-  repositorio = RepositorioMiniseries.new
-  tabla.hashes.each { |fila| cargar_capitulo_miniserie(fila, repositorio) }
+  tabla.hashes.each { |fila| cargar_capitulo_miniserie(fila) }
 end
 
-def cargar_capitulo_miniserie(fila, repositorio)
-  miniserie = buscar_o_crear_miniserie_novedad(fila, repositorio)
-  capitulo = Capitulo.new(fila['Código capítulo'], siguiente_numero_miniserie(miniserie))
+def cargar_capitulo_miniserie(fila)
+  forzar_fecha_hora(fila['Fecha y hora'])
+  miniserie = RepositorioMiniseries.new.buscar_por_codigo(fila['Código miniserie'])
+  payload = {
+    codigo_miniserie: fila['Código miniserie'],
+    codigo_capitulo: fila['Código capítulo'],
+    numero: siguiente_numero_miniserie(miniserie),
+    titulo: fila['Título miniserie'],
+    genero: 'Drama',
+    anio: fila['Año']
+  }.compact
 
-  miniserie.agregar_capitulo(capitulo)
-  repositorio.save(miniserie)
-  fecha = Time.strptime(fila['Fecha y hora'], '%Y-%m-%d %H:%M')
-  establecer_fecha_incorporacion(capitulo, fecha)
-end
-
-def buscar_o_crear_miniserie_novedad(fila, repositorio)
-  codigo = fila['Código miniserie']
-  repositorio.buscar_por_codigo(codigo) ||
-    Miniserie.new(codigo, fila['Título miniserie'], 'Drama', fila['Año'].to_i)
+  post '/miniseries', payload.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
 
 def siguiente_numero_miniserie(miniserie)
+  return 1 if miniserie.nil?
+
   miniserie.capitulos.values.map(&:numero).max.to_i + 1
 end
 
+def cargar_peliculas(tabla)
+  tabla.hashes.each { |fila| cargar_pelicula(fila) }
+end
+
+def cargar_pelicula(fila)
+  forzar_fecha_hora(fila['Fecha y hora'])
+  payload = {
+    codigo: fila['Código'],
+    titulo: fila['Título'],
+    genero: 'Drama',
+    anio: fila['Año']
+  }
+
+  post '/peliculas', payload.to_json, { 'CONTENT_TYPE' => 'application/json' }
+end
+
 Dado('que se cargaron las películas:') do |tabla|
-  tabla.hashes.each do |fila|
-    pelicula = Pelicula.new(
-      fila['Código'],
-      fila['Título'],
-      'Drama',
-      fila['Año'].to_i
-    )
-
-    RepositorioPeliculas.new.save(pelicula)
-
-    fecha = Time.strptime(fila['Fecha y hora'], '%Y-%m-%d %H:%M')
-    establecer_fecha_incorporacion(pelicula, fecha)
-  end
+  cargar_peliculas(tabla)
 end
 
 Dado('que se registró el capítulo de una serie:') do |tabla|

@@ -1,4 +1,5 @@
 require 'integration_helper'
+require_relative '../../proveedores/proveedor_fecha_hora_real'
 require_relative '../../dominio/capitulo'
 require_relative '../../dominio/miniserie'
 require_relative '../../dominio/temporada'
@@ -6,6 +7,7 @@ require_relative '../../persistencia/repositorio_temporadas'
 require_relative '../../persistencia/repositorio_miniseries'
 
 describe RepositorioTemporadas do
+  let(:proveedor_fecha) { ProveedorFechaHoraReal.new }
   let(:repositorio) { RepositorioTemporadas.new }
   let(:repositorio_miniseries) { RepositorioMiniseries.new }
   let(:miniserie) { Miniserie.new('MS1', 'Chernobyl', 'Drama', 2019) }
@@ -24,7 +26,7 @@ describe RepositorioTemporadas do
 
   it 'deberia recuperar las temporadas con sus capitulos' do
     capitulo = Capitulo.new('C1', 1)
-    miniserie.agregar_capitulo(capitulo)
+    miniserie.agregar_capitulo(capitulo, proveedor_fecha.hoy)
     repositorio_miniseries.save(miniserie)
 
     temporada = repositorio.buscar_por_contenido('Miniserie', miniserie.id).first

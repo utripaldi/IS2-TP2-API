@@ -1,8 +1,11 @@
 require 'spec_helper'
+require_relative '../../proveedores/proveedor_fecha_hora_real'
 require_relative '../../dominio/miniserie'
 require_relative '../../dominio/errores'
+require_relative '../../proveedores/proveedor_fecha_hora_fija'
 
 describe Miniserie do
+  let(:proveedor_fecha) { ProveedorFechaHoraReal.new }
   let(:codigo) { 'MS1' }
   let(:titulo) { 'Chernobyl' }
   let(:genero) { 'Drama' }
@@ -41,7 +44,9 @@ describe Miniserie do
 
     def crear_calificacion_capitulo(cod_capitulo, puntaje)
       capitulo = Capitulo.new(cod_capitulo, 1)
-      miniserie.agregar_capitulo(capitulo) unless miniserie.capitulos.key?(cod_capitulo)
+      unless miniserie.capitulos.key?(cod_capitulo)
+        miniserie.agregar_capitulo(capitulo, proveedor_fecha.hoy)
+      end
       visualizacion = double('Visualizacion', contenido: capitulo)
       double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
     end
@@ -81,7 +86,9 @@ describe Miniserie do
 
     def crear_calificacion_capitulo(cod_capitulo, puntaje)
       capitulo = Capitulo.new(cod_capitulo, 1)
-      miniserie.agregar_capitulo(capitulo) unless miniserie.capitulos.key?(cod_capitulo)
+      unless miniserie.capitulos.key?(cod_capitulo)
+        miniserie.agregar_capitulo(capitulo, proveedor_fecha.hoy)
+      end
       visualizacion = double('Visualizacion', contenido: capitulo)
       double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
     end
@@ -122,8 +129,8 @@ describe Miniserie do
     let(:capitulo_dos) { Capitulo.new('CAP2', 2) }
 
     before do
-      miniserie.agregar_capitulo(capitulo_uno)
-      miniserie.agregar_capitulo(capitulo_dos)
+      miniserie.agregar_capitulo(capitulo_uno, proveedor_fecha.hoy)
+      miniserie.agregar_capitulo(capitulo_dos, proveedor_fecha.hoy)
     end
 
     it 'es true si todos sus capitulos fueron visualizados' do
@@ -141,7 +148,7 @@ describe Miniserie do
   describe '#contiene?' do
     let(:miniserie) { described_class.new(codigo, titulo, genero, anio) }
 
-    before { miniserie.agregar_capitulo(Capitulo.new('CAP1', 1)) }
+    before { miniserie.agregar_capitulo(Capitulo.new('CAP1', 1), proveedor_fecha.hoy) }
 
     it 'es true si el codigo pertenece a uno de sus capitulos' do
       expect(miniserie.contiene?('CAP1')).to be true
@@ -156,7 +163,7 @@ describe Miniserie do
     let(:miniserie) { described_class.new(codigo, titulo, genero, anio) }
 
     it 'devuelve el detalle del capitulo de la miniserie' do
-      miniserie.agregar_capitulo(Capitulo.new('CAP1', 1))
+      miniserie.agregar_capitulo(Capitulo.new('CAP1', 1), proveedor_fecha.hoy)
 
       detalle = miniserie.detalle('CAP1')
 
@@ -166,19 +173,18 @@ describe Miniserie do
     end
   end
 
-  it 'deberia tomar la fecha de incorporacion del capitulo mas reciente' do
-    miniserie = Miniserie.new(codigo, titulo, genero, anio)
-    capitulo_antiguo = Capitulo.new('C1', 1)
-    capitulo_reciente = Capitulo.new('C2', 2)
+  it 'deberia actualizar su fecha al agregar un capitulo nuevo' do
     fecha_antigua = Time.new(2026, 1, 1, 10, 0)
     fecha_reciente = Time.new(2026, 6, 1, 12, 0)
+    proveedor_fecha = ProveedorFechaHoraFija.new(fecha_antigua)
+    miniserie = Miniserie.new(codigo, titulo, genero, anio)
 
-    allow(capitulo_antiguo).to receive(:created_on).and_return(fecha_antigua)
-    allow(capitulo_reciente).to receive(:created_on).and_return(fecha_reciente)
+    miniserie.agregar_capitulo(Capitulo.new('C1', 1), proveedor_fecha.hoy)
+    expect(miniserie.fecha_hora_actualizacion).to eq(fecha_antigua)
 
-    miniserie.agregar_capitulo(capitulo_antiguo)
-    miniserie.agregar_capitulo(capitulo_reciente)
+    proveedor_fecha.fecha = fecha_reciente
+    miniserie.agregar_capitulo(Capitulo.new('C2', 2), proveedor_fecha.hoy)
 
-    expect(miniserie.created_on).to eq(fecha_reciente)
+    expect(miniserie.fecha_hora_actualizacion).to eq(fecha_reciente)
   end
 end

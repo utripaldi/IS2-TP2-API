@@ -1,4 +1,5 @@
 require 'integration_helper'
+require_relative '../../proveedores/proveedor_fecha_hora_real'
 require_relative '../../dominio/calificacion'
 require_relative '../../dominio/visualizacion'
 require_relative '../../dominio/usuario'
@@ -13,6 +14,7 @@ require_relative '../../persistencia/repositorio_visualizaciones'
 require_relative '../../persistencia/repositorio_calificaciones'
 
 describe RepositorioCalificaciones do
+  let(:proveedor_fecha) { ProveedorFechaHoraReal.new }
   let(:repositorio) { RepositorioCalificaciones.new }
   let(:repositorio_usuarios) { RepositorioUsuarios.new }
   let(:repositorio_peliculas) { RepositorioPeliculas.new }
@@ -71,7 +73,7 @@ describe RepositorioCalificaciones do
   it 'deberia recuperar una calificacion de un capitulo' do
     miniserie = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
     capitulo = Capitulo.new('EP2', 2)
-    miniserie.agregar_capitulo(capitulo)
+    miniserie.agregar_capitulo(capitulo, proveedor_fecha.hoy)
     RepositorioMiniseries.new.save(miniserie)
 
     visualizacion_capitulo = Visualizacion.new(usuario, capitulo)

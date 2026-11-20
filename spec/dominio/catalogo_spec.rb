@@ -8,15 +8,17 @@ require_relative '../../persistencia/repositorio_peliculas'
 require_relative '../../persistencia/repositorio_capitulos'
 require_relative '../../persistencia/repositorio_miniseries'
 require_relative '../../persistencia/repositorio_series'
+require_relative '../../proveedores/proveedor_fecha_hora_real'
 
 describe Catalogo do
   let(:repositorio_peliculas) { instance_double(RepositorioPeliculas) }
   let(:repositorio_capitulos) { instance_double(RepositorioCapitulos) }
   let(:repositorio_miniseries) { instance_double(RepositorioMiniseries) }
   let(:repositorio_series) { instance_double(RepositorioSeries) }
+  let(:proveedor_fecha) { ProveedorFechaHoraReal.new }
   let(:catalogo) do
     described_class.new(repositorio_peliculas, repositorio_capitulos,
-                        repositorio_miniseries, repositorio_series)
+                        repositorio_miniseries, repositorio_series, proveedor_fecha)
   end
 
   it 'deberia devolver el detalle de una pelicula' do
@@ -34,7 +36,7 @@ describe Catalogo do
   it 'deberia devolver el detalle de un capitulo de miniserie' do
     miniserie = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
     capitulo = Capitulo.new('EP2', 2)
-    miniserie.agregar_capitulo(capitulo)
+    miniserie.agregar_capitulo(capitulo, proveedor_fecha.hoy)
     allow(repositorio_peliculas).to receive(:all).and_return([])
     allow(repositorio_miniseries).to receive(:all).and_return([miniserie])
     allow(repositorio_series).to receive(:all).and_return([])
@@ -49,7 +51,7 @@ describe Catalogo do
   it 'deberia devolver el detalle de un capitulo de serie' do
     serie = Serie.new('S1', 'Friends', 'Comedia', 2000)
     capitulo = Capitulo.new('EP3', 3)
-    serie.agregar_capitulo(capitulo, 1)
+    serie.agregar_capitulo(capitulo, 1, proveedor_fecha.hoy)
     allow(repositorio_peliculas).to receive(:all).and_return([])
     allow(repositorio_miniseries).to receive(:all).and_return([])
     allow(repositorio_series).to receive(:all).and_return([serie])
@@ -116,7 +118,7 @@ describe Catalogo do
     contenidos = [pelicula1, pelicula2, miniserie1, miniserie2, serie1, serie2]
     fecha_actual = Time.now
     contenidos.each_with_index do |contenido, index|
-      allow(contenido).to receive(:created_on).and_return(fecha_actual - (index * 60))
+      allow(contenido).to receive(:fecha_hora_actualizacion).and_return(fecha_actual - (index * 60))
     end
 
     novedades = catalogo.obtener_novedades

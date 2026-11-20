@@ -1,9 +1,11 @@
 require 'integration_helper'
+require_relative '../../proveedores/proveedor_fecha_hora_real'
 require_relative '../../dominio/capitulo'
 require_relative '../../dominio/serie'
 require_relative '../../persistencia/repositorio_series'
 
 describe RepositorioSeries do
+  let(:proveedor_fecha) { ProveedorFechaHoraReal.new }
   let(:repositorio) { RepositorioSeries.new }
 
   it 'deberia guardar y asignar id si la serie es nueva' do
@@ -23,8 +25,8 @@ describe RepositorioSeries do
     serie = Serie.new('S1', 'Chernobyl', 'Drama', 1999)
     capitulo1 = Capitulo.new('C1', 1)
     capitulo2 = Capitulo.new('C2', 2)
-    serie.agregar_capitulo(capitulo1, 1)
-    serie.agregar_capitulo(capitulo2, 1)
+    serie.agregar_capitulo(capitulo1, 1, proveedor_fecha.hoy)
+    serie.agregar_capitulo(capitulo2, 1, proveedor_fecha.hoy)
     repositorio.save(serie)
     serie_recuperada = repositorio.find(serie.id)
     expect(serie_recuperada.capitulos_temporada(1).size).to eq(2)

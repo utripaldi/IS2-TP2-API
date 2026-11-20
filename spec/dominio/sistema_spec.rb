@@ -13,6 +13,7 @@ require_relative '../../dominio/miniserie'
 require_relative '../../dominio/capitulo'
 require_relative '../../dominio/serie'
 require_relative '../../dominio/temporada'
+require_relative '../../proveedores/proveedor_fecha_hora_real'
 require_relative '../../persistencia/repositorio_usuarios'
 require_relative '../../persistencia/repositorio_peliculas'
 require_relative '../../persistencia/repositorio_miniseries'
@@ -32,9 +33,10 @@ describe 'Sistema' do
   let(:calificacion_repositorio) { instance_double(RepositorioCalificaciones) }
   let(:notificador) { instance_double(Notificador) }
   let(:proveedor_clima) { instance_double('ProveedorClimaOpenMeteo') }
+  let(:proveedor_fecha) { ProveedorFechaHoraReal.new }
   let(:catalogo) do
     Catalogo.new(pelicula_repositorio, capitulo_repositorio,
-                 miniserie_repositorio, serie_repositorio)
+                 miniserie_repositorio, serie_repositorio, proveedor_fecha)
   end
   let(:interacciones) do
     Interacciones.new(visualizacion_repositorio, calificacion_repositorio)
@@ -173,9 +175,9 @@ describe 'Sistema' do
 
   it 'deberia devolver todas las miniseries' do
     miniserie1 = Miniserie.new('M1', 'Titanic', 'Drama', 2000)
-    miniserie1.agregar_capitulo(Capitulo.new('C1', 1))
+    miniserie1.agregar_capitulo(Capitulo.new('C1', 1), proveedor_fecha.hoy)
     miniserie2 = Miniserie.new('M2', 'Inception', 'Drama', 2010)
-    miniserie2.agregar_capitulo(Capitulo.new('C2', 1))
+    miniserie2.agregar_capitulo(Capitulo.new('C2', 1), proveedor_fecha.hoy)
     allow(miniserie_repositorio).to receive(:all).and_return([miniserie1, miniserie2])
     miniseries_recuperadas = sistema.miniseries
     expect(miniseries_recuperadas).to contain_exactly(miniserie1, miniserie2)
@@ -227,7 +229,7 @@ describe 'Sistema' do
     usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
     miniserie = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
     capitulo = Capitulo.new('EP2', 2)
-    miniserie.agregar_capitulo(capitulo)
+    miniserie.agregar_capitulo(capitulo, proveedor_fecha.hoy)
     allow(usuario_repositorio).to receive(:buscar_por_email)
       .with('carlos@test.com')
       .and_return(usuario)
@@ -250,7 +252,7 @@ describe 'Sistema' do
     usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
     serie = Serie.new('S1', 'Friends', 'Comedia', 2000)
     capitulo = Capitulo.new('EP3', 3)
-    serie.agregar_capitulo(capitulo, 1)
+    serie.agregar_capitulo(capitulo, 1, proveedor_fecha.hoy)
     allow(usuario_repositorio).to receive(:buscar_por_email)
       .with('carlos@test.com')
       .and_return(usuario)

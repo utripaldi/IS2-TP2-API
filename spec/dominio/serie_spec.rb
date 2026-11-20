@@ -1,8 +1,11 @@
 require 'spec_helper'
+require_relative '../../proveedores/proveedor_fecha_hora_real'
 require_relative '../../dominio/serie'
 require_relative '../../dominio/errores'
+require_relative '../../proveedores/proveedor_fecha_hora_fija'
 
 describe Serie do
+  let(:proveedor_fecha) { ProveedorFechaHoraReal.new }
   let(:codigo) { 'S1' }
   let(:titulo) { 'Breaking Bad' }
   let(:genero) { 'Drama' }
@@ -40,14 +43,16 @@ describe Serie do
     serie = Serie.new(codigo, titulo, genero, anio)
     capitulo = Capitulo.new('C1', 1)
     num_temporada = 1
-    serie.agregar_capitulo(capitulo, num_temporada)
+    serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.hoy)
     expect(serie.temporadas[num_temporada].capitulos.values).to include(capitulo)
   end
 
   it 'deberia lanzar DatoInvalidoError si se intenta agregar un capitulo nulo' do
     serie = Serie.new(codigo, titulo, genero, anio)
     num_temporada = 1
-    expect { serie.agregar_capitulo(nil, num_temporada) }.to raise_error(DatoInvalidoError)
+    expect do
+      serie.agregar_capitulo(nil, num_temporada, proveedor_fecha.hoy)
+    end.to raise_error(DatoInvalidoError)
   end
 
   it 'deberia lanzar DatoInvalidoError si se intenta agregar un
@@ -55,10 +60,10 @@ describe Serie do
     serie = Serie.new(codigo, titulo, genero, anio)
     capitulo = Capitulo.new('C1', 1)
     num_temporada = 1
-    serie.agregar_capitulo(capitulo, num_temporada)
+    serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.hoy)
     capitulo_repetido = Capitulo.new('C1', 1)
     expect do
-      serie.agregar_capitulo(capitulo_repetido, num_temporada)
+      serie.agregar_capitulo(capitulo_repetido, num_temporada, proveedor_fecha.hoy)
     end.to raise_error(DatoInvalidoError)
   end
 
@@ -67,7 +72,7 @@ describe Serie do
 
     def crear_calificacion_serie(cod_capitulo, puntaje, num_temporada = 1)
       capitulo = Capitulo.new(cod_capitulo, 1)
-      serie.agregar_capitulo(capitulo, num_temporada)
+      serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.hoy)
       visualizacion = double('Visualizacion', contenido: capitulo)
       double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
     end
@@ -119,7 +124,7 @@ describe Serie do
 
     def crear_calificacion_serie(cod_capitulo, puntaje, num_temporada = 1)
       capitulo = Capitulo.new(cod_capitulo, 1)
-      serie.agregar_capitulo(capitulo, num_temporada)
+      serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.hoy)
       visualizacion = double('Visualizacion', contenido: capitulo)
       double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
     end
@@ -170,9 +175,9 @@ describe Serie do
     let(:serie) { described_class.new(codigo, titulo, genero, anio) }
 
     before do
-      serie.agregar_capitulo(Capitulo.new('CAP1', 1), 1)
-      serie.agregar_capitulo(Capitulo.new('CAP2', 2), 1)
-      serie.agregar_capitulo(Capitulo.new('CAP3', 1), 2)
+      serie.agregar_capitulo(Capitulo.new('CAP1', 1), 1, proveedor_fecha.hoy)
+      serie.agregar_capitulo(Capitulo.new('CAP2', 2), 1, proveedor_fecha.hoy)
+      serie.agregar_capitulo(Capitulo.new('CAP3', 1), 2, proveedor_fecha.hoy)
     end
 
     it 'es true si todos sus capitulos de todas las temporadas fueron visualizados' do
@@ -191,7 +196,7 @@ describe Serie do
   describe '#contiene?' do
     let(:serie) { described_class.new(codigo, titulo, genero, anio) }
 
-    before { serie.agregar_capitulo(Capitulo.new('CAP1', 1), 2) }
+    before { serie.agregar_capitulo(Capitulo.new('CAP1', 1), 2, proveedor_fecha.hoy) }
 
     it 'es true si el codigo pertenece a un capitulo de alguna temporada' do
       expect(serie.contiene?('CAP1')).to be true
@@ -206,7 +211,7 @@ describe Serie do
     let(:serie) { described_class.new(codigo, titulo, genero, anio) }
 
     it 'devuelve el detalle del capitulo con su temporada' do
-      serie.agregar_capitulo(Capitulo.new('CAP1', 3), 2)
+      serie.agregar_capitulo(Capitulo.new('CAP1', 3), 2, proveedor_fecha.hoy)
 
       detalle = serie.detalle('CAP1')
 
@@ -217,19 +222,18 @@ describe Serie do
     end
   end
 
-  it 'deberia tomar la fecha de incorporacion del capitulo mas reciente' do
-    serie = Serie.new(codigo, titulo, genero, anio)
-    capitulo_antiguo = Capitulo.new('C1', 1)
-    capitulo_reciente = Capitulo.new('C2', 2)
+  it 'deberia actualizar su fecha al agregar un capitulo nuevo' do
     fecha_antigua = Time.new(2026, 1, 1, 10, 0)
     fecha_reciente = Time.new(2026, 6, 1, 12, 0)
+    proveedor_fecha = ProveedorFechaHoraFija.new(fecha_antigua)
+    serie = Serie.new(codigo, titulo, genero, anio)
 
-    allow(capitulo_antiguo).to receive(:created_on).and_return(fecha_antigua)
-    allow(capitulo_reciente).to receive(:created_on).and_return(fecha_reciente)
+    serie.agregar_capitulo(Capitulo.new('C1', 1), 1, proveedor_fecha.hoy)
+    expect(serie.fecha_hora_actualizacion).to eq(fecha_antigua)
 
-    serie.agregar_capitulo(capitulo_antiguo, 1)
-    serie.agregar_capitulo(capitulo_reciente, 1)
+    proveedor_fecha.fecha = fecha_reciente
+    serie.agregar_capitulo(Capitulo.new('C2', 2), 1, proveedor_fecha.hoy)
 
-    expect(serie.created_on).to eq(fecha_reciente)
+    expect(serie.fecha_hora_actualizacion).to eq(fecha_reciente)
   end
 end

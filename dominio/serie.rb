@@ -13,11 +13,6 @@ class Serie < Contenido
     @temporadas = {}
   end
 
-  def created_on
-    capitulos = temporadas.values.flat_map { |temporada| temporada.capitulos.values }
-    capitulos.map(&:created_on).compact.max
-  end
-
   def tipo
     :serie
   end
@@ -61,7 +56,7 @@ class Serie < Contenido
     temporadas.values.flat_map { |temporada| temporada.capitulos.keys }
   end
 
-  def agregar_capitulo(capitulo, num_temporada)
+  def agregar_capitulo(capitulo, num_temporada, fecha_hora)
     num_temporada = Integer(num_temporada, exception: false)
     if num_temporada.nil? || num_temporada <= 0
       raise DatoInvalidoError, 'El número de temporada debe ser un entero positivo'
@@ -69,6 +64,7 @@ class Serie < Contenido
 
     @temporadas[num_temporada] = Temporada.new(num_temporada) if temporadas[num_temporada].nil?
     @temporadas[num_temporada].agregar_capitulo(capitulo)
+    actualizar_fecha_hora(fecha_hora)
   end
 
   def temporadas=(temporadas)

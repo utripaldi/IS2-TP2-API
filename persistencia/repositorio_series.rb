@@ -19,19 +19,21 @@ class RepositorioSeries < AbstractRepository
   protected
 
   def load_object(a_hash)
-    serie = Serie.new(
-      a_hash[:codigo],
-      a_hash[:titulo],
-      a_hash[:genero],
-      a_hash[:anio],
-      a_hash[:id]
-    )
-    temporadas = RepositorioTemporadas.new
-                                      .buscar_por_contenido('Serie', a_hash[:id])
-
-    temporadas = temporadas.to_h { |temporada| [temporada.numero, temporada] }
-    serie.temporadas = temporadas unless temporadas.nil?
+    serie = construir_serie(a_hash)
+    serie.temporadas = temporadas_de(a_hash)
     serie
+  end
+
+  def construir_serie(a_hash)
+    serie = Serie.new(a_hash[:codigo], a_hash[:titulo], a_hash[:genero], a_hash[:anio])
+    serie.id = a_hash[:id]
+    serie.actualizar_fecha_hora(a_hash[:fecha_hora_actualizacion])
+    serie
+  end
+
+  def temporadas_de(a_hash)
+    temporadas = RepositorioTemporadas.new.buscar_por_contenido('Serie', a_hash[:id])
+    temporadas.to_h { |temporada| [temporada.numero, temporada] }
   end
 
   def changeset(serie)
@@ -39,7 +41,8 @@ class RepositorioSeries < AbstractRepository
       codigo: serie.codigo,
       titulo: serie.titulo,
       genero: serie.genero,
-      anio: serie.anio
+      anio: serie.anio,
+      fecha_hora_actualizacion: serie.fecha_hora_actualizacion
     }
   end
 

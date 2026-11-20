@@ -9,7 +9,7 @@ require_relative './proveedor_clima_open_meteo'
 require_relative './proveedor_clima_mock'
 require_relative './reporte_calificaciones'
 
-class Sistema
+class Sistema # rubocop:disable Metrics/ClassLength
   LIMITE_SUGERENCIAS = 5
 
   attr_reader :notificador, :sugerencias_likes, :sugerencias_clima,
@@ -104,6 +104,10 @@ class Sistema
       @proveedor_clima.forzar(situacion)
     end
     @sugerencias_clima.proveedor_clima = @proveedor_clima
+  end
+
+  def forzar_fecha_hora(proveedor_fecha)
+    @catalogo.proveedor_fecha = proveedor_fecha
   end
 
   def obtener_sugerencias(email)

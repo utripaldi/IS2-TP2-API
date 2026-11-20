@@ -19,17 +19,18 @@ class RepositorioMiniseries < AbstractRepository
   protected
 
   def load_object(a_hash)
-    miniserie = Miniserie.new(
-      a_hash[:codigo],
-      a_hash[:titulo],
-      a_hash[:genero],
-      a_hash[:anio],
-      a_hash[:id]
-    )
+    miniserie = construir_miniserie(a_hash)
     temporada = RepositorioTemporadas.new
                                      .buscar_por_contenido('Miniserie', a_hash[:id])
                                      .first
     miniserie.temporada = temporada unless temporada.nil?
+    miniserie
+  end
+
+  def construir_miniserie(a_hash)
+    miniserie = Miniserie.new(a_hash[:codigo], a_hash[:titulo], a_hash[:genero], a_hash[:anio])
+    miniserie.id = a_hash[:id]
+    miniserie.actualizar_fecha_hora(a_hash[:fecha_hora_actualizacion])
     miniserie
   end
 
@@ -38,7 +39,8 @@ class RepositorioMiniseries < AbstractRepository
       codigo: miniserie.codigo,
       titulo: miniserie.titulo,
       genero: miniserie.genero,
-      anio: miniserie.anio
+      anio: miniserie.anio,
+      fecha_hora_actualizacion: miniserie.fecha_hora_actualizacion
     }
   end
 

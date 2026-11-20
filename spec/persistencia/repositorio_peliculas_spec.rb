@@ -1,6 +1,7 @@
 require 'integration_helper'
 require_relative '../../dominio/pelicula'
 require_relative '../../persistencia/repositorio_peliculas'
+require_relative '../../proveedores/proveedor_fecha_hora_fija'
 
 describe RepositorioPeliculas do
   let(:repositorio) { RepositorioPeliculas.new }
@@ -26,15 +27,15 @@ describe RepositorioPeliculas do
     expect(pelicula_recuperada.titulo).to eq('Interstellar')
   end
 
-  it 'deberia recuperar la fecha y hora de incorporacion de una pelicula' do
-    antes_de_guardar = Time.now
+  it 'deberia recuperar la fecha de actualizacion de una pelicula' do
+    fecha = Time.new(2026, 1, 1, 10, 0)
+    proveedor_fecha = ProveedorFechaHoraFija.new(fecha)
     pelicula = Pelicula.new('P4', 'Avatar', 'Sci-Fi', 2009)
+    pelicula.actualizar_fecha_hora(proveedor_fecha.hoy)
 
     repositorio.save(pelicula)
     pelicula_recuperada = repositorio.buscar_por_codigo('P4')
 
-    expect(pelicula_recuperada.created_on).to be_a(Time)
-    expect(pelicula_recuperada.created_on)
-      .to be_between(antes_de_guardar - 1, Time.now + 1)
+    expect(pelicula_recuperada.fecha_hora_actualizacion).to eq(fecha)
   end
 end

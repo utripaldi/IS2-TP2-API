@@ -14,11 +14,6 @@ class Miniserie < Contenido
     @temporada = Temporada.new(TEMPORADA_UNICA)
   end
 
-  def created_on
-    capitulos = temporada.capitulos.values
-    capitulos.map(&:created_on).compact.max
-  end
-
   def tipo
     :miniserie
   end
@@ -55,8 +50,9 @@ class Miniserie < Contenido
     capitulos.keys.all? { |cod_cap| codigos_vistos.include?(cod_cap) }
   end
 
-  def agregar_capitulo(capitulo)
+  def agregar_capitulo(capitulo, fecha_hora)
     temporada.agregar_capitulo(capitulo)
+    actualizar_fecha_hora(fecha_hora)
   end
 
   def capitulos

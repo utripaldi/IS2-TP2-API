@@ -1,4 +1,5 @@
 require 'integration_helper'
+require_relative '../../proveedores/proveedor_fecha_hora_real'
 require_relative '../../dominio/visualizacion'
 require_relative '../../dominio/usuario'
 require_relative '../../dominio/pelicula'
@@ -11,6 +12,7 @@ require_relative '../../persistencia/repositorio_series'
 require_relative '../../persistencia/repositorio_visualizaciones'
 
 describe RepositorioVisualizaciones do
+  let(:proveedor_fecha) { ProveedorFechaHoraReal.new }
   let(:repositorio) { RepositorioVisualizaciones.new }
   let(:repositorio_usuarios) { RepositorioUsuarios.new }
   let(:repositorio_peliculas) { RepositorioPeliculas.new }
@@ -65,7 +67,7 @@ describe RepositorioVisualizaciones do
   it 'deberia recuperar una visualizacion de un capitulo' do
     miniserie = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
     capitulo = Capitulo.new('EP2', 2)
-    miniserie.agregar_capitulo(capitulo)
+    miniserie.agregar_capitulo(capitulo, proveedor_fecha.hoy)
     RepositorioMiniseries.new.save(miniserie)
 
     visualizacion = Visualizacion.new(usuario, capitulo)

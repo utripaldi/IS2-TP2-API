@@ -14,7 +14,8 @@ db.loggers << logger
 Sequel::Migrator.run(db, 'db/migrations')
 
 catalogo = Catalogo.new(RepositorioPeliculas.new, RepositorioCapitulos.new,
-                        RepositorioMiniseries.new, RepositorioSeries.new)
+                        RepositorioMiniseries.new, RepositorioSeries.new,
+                        ProveedorFechaHoraReal.new)
 interacciones = Interacciones.new(RepositorioVisualizaciones.new,
                                   RepositorioCalificaciones.new)
 Sinatra::Application.set :sistema,

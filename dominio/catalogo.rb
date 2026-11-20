@@ -3,13 +3,15 @@ require_relative './errores'
 class Catalogo
   attr_reader :repositorio_peliculas, :repositorio_miniseries,
               :repositorio_capitulos, :repositorio_series
+  attr_accessor :proveedor_fecha
 
   def initialize(repositorio_peliculas, repositorio_capitulos, repositorio_miniseries,
-                 repositorio_series)
+                 repositorio_series, proveedor_fecha)
     @repositorio_peliculas = repositorio_peliculas
     @repositorio_miniseries = repositorio_miniseries
     @repositorio_capitulos = repositorio_capitulos
     @repositorio_series = repositorio_series
+    @proveedor_fecha = proveedor_fecha
   end
 
   def agregar_peliculas(lista_peliculas)
@@ -18,6 +20,7 @@ class Catalogo
     lista_peliculas.each do |pelicula|
       pelicula_obj = Pelicula.new(pelicula[:codigo], pelicula[:titulo], pelicula[:genero],
                                   pelicula[:anio])
+      pelicula_obj.actualizar_fecha_hora(@proveedor_fecha.hoy)
 
       next if @repositorio_peliculas.buscar_por_codigo(pelicula_obj.codigo)
 
@@ -50,7 +53,7 @@ class Catalogo
   end
 
   def obtener_novedades
-    todos_los_contenidos.sort_by(&:created_on).reverse.first(5)
+    todos_los_contenidos.sort_by(&:fecha_hora_actualizacion).reverse.first(5)
   end
 
   def reset
@@ -87,9 +90,9 @@ class Catalogo
 
   def agregar_capitulo(contenido_obj, capitulo_obj, temporada)
     if temporada
-      contenido_obj.agregar_capitulo(capitulo_obj, temporada)
+      contenido_obj.agregar_capitulo(capitulo_obj, temporada, @proveedor_fecha.hoy)
     else
-      contenido_obj.agregar_capitulo(capitulo_obj)
+      contenido_obj.agregar_capitulo(capitulo_obj, @proveedor_fecha.hoy)
     end
   end
 
