@@ -1,5 +1,4 @@
 # language: es
-@wip
 Característica: Agregar a mi lista (US 5.1)
   Como usuario
   Quiero agregar una película, serie o miniserie a mi lista
