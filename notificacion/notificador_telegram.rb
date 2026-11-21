@@ -11,9 +11,10 @@ class NotificadorTelegram < Notificador
     @client = client || Faraday.new(url: "https://api.telegram.org/bot#{@token}")
   end
 
-  def notificar_visualizacion(usuario, mensaje, codigo_contenido = nil)
+  def notificar_visualizacion(usuario, descripcion, codigo_contenido = nil)
     return unless @token && usuario.chat_id
 
+    mensaje = mensaje_visualizacion(usuario, descripcion)
     payload = { chat_id: usuario.chat_id, text: mensaje }
     payload[:reply_markup] = teclado_calificacion(codigo_contenido) if codigo_contenido
 

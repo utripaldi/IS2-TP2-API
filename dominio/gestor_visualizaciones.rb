@@ -1,5 +1,4 @@
 require_relative './errores'
-require_relative './mensajes'
 require_relative './visualizacion'
 
 class GestorVisualizaciones
@@ -26,8 +25,8 @@ class GestorVisualizaciones
     elemento = contenido.elemento_visualizado(codigo)
     visualizacion = Visualizacion.new(usuario, elemento)
     @repositorio_visualizaciones.save(visualizacion)
-    mensaje = Mensajes.registro_visualizacion(usuario, contenido.detalle(codigo).descripcion)
-    @notificador.notificar_visualizacion(usuario, mensaje, elemento.codigo)
+    descripcion = contenido.detalle(codigo).descripcion
+    @notificador.notificar_visualizacion(usuario, descripcion, elemento.codigo)
     visualizacion
   end
 end

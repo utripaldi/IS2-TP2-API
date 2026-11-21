@@ -222,7 +222,7 @@ describe 'Sistema' do
     expect(visualizacion.contenido).to eq(pelicula)
     expect(visualizacion_repositorio).to have_received(:save).with(visualizacion)
     expect(notificador).to have_received(:notificar_visualizacion)
-      .with(usuario, include('Carlos'), 'P1')
+      .with(usuario, 'Inception', 'P1')
   end
 
   it 'deberia registrar una visualizacion de miniserie y notificar titulo y capitulo' do
@@ -243,9 +243,7 @@ describe 'Sistema' do
 
     expect(visualizacion.contenido).to eq(capitulo)
     expect(notificador).to have_received(:notificar_visualizacion)
-      .with(usuario,
-            '🎬✨ ¡Hola, Carlos! Acabás de ver el capítulo 2 de Stranger Things. ' \
-            '¿Qué te pareció?', 'EP2')
+      .with(usuario, 'el capítulo 2 de Stranger Things', 'EP2')
   end
 
   it 'deberia registrar una visualizacion de serie y notificar titulo y capitulo' do
@@ -266,8 +264,7 @@ describe 'Sistema' do
 
     expect(visualizacion.contenido).to eq(capitulo)
     expect(notificador).to have_received(:notificar_visualizacion)
-      .with(usuario, '🎬✨ ¡Hola, Carlos! Acabás de ver el capítulo 3 de la temporada 1 ' \
-                     'de Friends. ¿Qué te pareció?', 'EP3')
+      .with(usuario, 'el capítulo 3 de la temporada 1 de Friends', 'EP3')
   end
 
   it 'deberia rechazar la visualizacion si el usuario no existe' do
