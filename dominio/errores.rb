@@ -13,3 +13,5 @@ class CalificacionExistenteError < StandardError; end
 class VisualizacionInexistenteError < StandardError; end
 
 class ErrorConsultaClima < StandardError; end
+
+class LimiteListaSuperadoError < StandardError; end
