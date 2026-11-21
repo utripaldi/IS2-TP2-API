@@ -23,7 +23,7 @@ Característica: Ver mi lista (US 5.2)
       | Miniserie | Band of Brothers| Bélico          | 2001 |
     Y el usuario "juan@test.com" tiene en su lista "Titanic", "Avatar", "Stranger Things", "Breaking Bad", "Chernobyl" y "Band of Brothers"
     Cuando el usuario "juan@test.com" consulta su lista
-    Entonces los contenidos de su lista se presentan asi:
+    Entonces se presentan los siguientes contenidos en su lista:
       | Tipo       | Título           | Género          | Año  |
       | Películas  | Avatar           | Ciencia Ficción | 2009 |
       | Películas  | Titanic          | Drama           | 1997 |
@@ -32,7 +32,7 @@ Característica: Ver mi lista (US 5.2)
       | Miniseries | Band of Brothers | Bélico          | 2001 |
       | Miniseries | Chernobyl        | Drama           | 2019 |
 
-  Escenario: VL2 - Usuario registrado con lista vacía devuelve lista vacía
+  Escenario: VL2 - Consulta de lista sin contenidos
     Dado que el usuario "juan@test.com" no tiene contenidos en su lista
     Cuando el usuario "juan@test.com" consulta su lista
     Entonces se devuelve una lista vacía
