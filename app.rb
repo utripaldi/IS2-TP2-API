@@ -35,7 +35,7 @@ configure do
   repo_usuarios = RepositorioUsuarios.new
   set :sistema, Sistema.new(repo_usuarios, catalogo, interacciones,
                             notificador, ProveedorClimaOpenMeteo.new)
-  set :servicio_listas, ServicioListas.new(repo_usuarios, catalogo, RepositorioListas.new(catalogo))
+  set :servicio_listas, ServicioListas.new(repo_usuarios, catalogo, RepositorioListas.new)
   use LogMiddleware
   use AuthMiddleware
   customer_logger.info('Iniciando sistema...')

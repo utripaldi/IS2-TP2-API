@@ -8,11 +8,6 @@ class RepositorioListas < AbstractRepository
   self.table_name = :items_lista
   self.model_class = 'Lista'
 
-  def initialize(catalogo = nil)
-    super()
-    @catalogo = catalogo
-  end
-
   def buscar_por_usuario(usuario)
     return Lista.new(usuario) if usuario&.id.nil?
 
@@ -64,12 +59,8 @@ class RepositorioListas < AbstractRepository
   end
 
   def buscar_contenido(codigo)
-    if @catalogo
-      @catalogo.todos_los_contenidos.find { |c| c.codigo == codigo }
-    else
-      RepositorioPeliculas.new.buscar_por_codigo(codigo) ||
-        RepositorioMiniseries.new.buscar_por_codigo(codigo) ||
-        RepositorioSeries.new.buscar_por_codigo(codigo)
-    end
+    RepositorioPeliculas.new.buscar_por_codigo(codigo) ||
+      RepositorioMiniseries.new.buscar_por_codigo(codigo) ||
+      RepositorioSeries.new.buscar_por_codigo(codigo)
   end
 end
