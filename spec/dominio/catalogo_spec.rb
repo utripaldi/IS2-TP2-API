@@ -4,6 +4,7 @@ require_relative '../../dominio/pelicula'
 require_relative '../../dominio/miniserie'
 require_relative '../../dominio/serie'
 require_relative '../../dominio/capitulo'
+require_relative '../../dominio/capitulo_nuevo'
 require_relative '../../persistencia/repositorio_peliculas'
 require_relative '../../persistencia/repositorio_capitulos'
 require_relative '../../persistencia/repositorio_miniseries'
@@ -73,33 +74,34 @@ describe Catalogo do
   end
 
   it 'rechaza un capitulo si el titulo no coincide con la serie existente' do
-    serie = Serie.new('S1', 'Stranger Things', 'Ficción', 2016)
-    datos = {
-      codigo_serie: 'S1', codigo_capitulo: 'EP2', numero: 2, temporada: 1,
-      titulo: 'Breaking Bad'
-    }
+    serie_existente = Serie.new('S1', 'Stranger Things', 'Ficción', 2016)
+    capitulo_nuevo = CapituloNuevo.new(
+      codigo_contenido: 'S1', titulo: 'Breaking Bad', genero: 'Ficción', anio: 2016,
+      capitulo: Capitulo.new('EP2', 2), temporada: 1
+    )
     allow(repositorio_capitulos).to receive(:buscar_por_codigo).with('EP2').and_return(nil)
-    allow(repositorio_series).to receive(:buscar_por_codigo).with('S1').and_return(serie)
+    allow(repositorio_series).to receive(:buscar_por_codigo).with('S1')
+                                                            .and_return(serie_existente)
     allow(repositorio_series).to receive(:save)
 
-    expect(catalogo.agregar_capitulos_serie([datos])).to be_empty
-    expect(serie.codigos_capitulos).not_to include('EP2')
+    expect { catalogo.agregar_capitulo_serie(capitulo_nuevo) }.to raise_error(DatoInvalidoError)
+    expect(serie_existente.codigos_capitulos).not_to include('EP2')
     expect(repositorio_series).not_to have_received(:save)
   end
 
   it 'rechaza un capitulo si el titulo no coincide con la miniserie existente' do
-    miniserie = Miniserie.new('MS1', 'Chernobyl', 'Drama', 2019)
-    datos = {
-      codigo_miniserie: 'MS1', codigo_capitulo: 'EP2', numero: 2,
-      titulo: 'Pluribus'
-    }
+    miniserie_existente = Miniserie.new('MS1', 'Chernobyl', 'Drama', 2019)
+    capitulo_nuevo = CapituloNuevo.new(
+      codigo_contenido: 'MS1', titulo: 'Pluribus', genero: 'Drama', anio: 2019,
+      capitulo: Capitulo.new('EP2', 2)
+    )
     allow(repositorio_capitulos).to receive(:buscar_por_codigo).with('EP2').and_return(nil)
     allow(repositorio_miniseries).to receive(:buscar_por_codigo).with('MS1')
-                                                                .and_return(miniserie)
+                                                                .and_return(miniserie_existente)
     allow(repositorio_miniseries).to receive(:save)
 
-    expect(catalogo.agregar_capitulos_miniserie([datos])).to be_empty
-    expect(miniserie.capitulos).not_to have_key('EP2')
+    expect { catalogo.agregar_capitulo_miniserie(capitulo_nuevo) }.to raise_error(DatoInvalidoError)
+    expect(miniserie_existente.capitulos).not_to have_key('EP2')
     expect(repositorio_miniseries).not_to have_received(:save)
   end
 

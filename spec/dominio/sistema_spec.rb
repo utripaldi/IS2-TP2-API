@@ -11,6 +11,7 @@ require_relative '../../dominio/errores'
 require_relative '../../dominio/pelicula'
 require_relative '../../dominio/miniserie'
 require_relative '../../dominio/capitulo'
+require_relative '../../dominio/capitulo_nuevo'
 require_relative '../../adaptadores/mapeador_pelicula'
 require_relative '../../dominio/serie'
 require_relative '../../dominio/temporada'
@@ -157,15 +158,17 @@ describe 'Sistema' do
     allow(miniserie_repositorio).to receive(:buscar_por_codigo).with('M1')
     allow(miniserie_repositorio).to receive(:buscar_por_codigo).with('M2')
 
-    lista = [
-      {codigo_miniserie: 'M1', codigo_capitulo: 'CAP1', numero: 1, titulo: 'Miniserie 1',
-       genero: 'Drama', anio: 2020},
-      {codigo_miniserie: 'M2', codigo_capitulo: 'CAP2', numero: 1, titulo: 'Miniserie 2',
-       genero: 'Drama', anio: 2020}
-    ]
-    cargadas = sistema.registrar_capitulos_miniserie(lista)
+    capitulo1 = CapituloNuevo.new(
+      codigo_contenido: 'M1', titulo: 'Miniserie 1', genero: 'Drama', anio: 2020,
+      capitulo: Capitulo.new('CAP1', 1)
+    )
+    capitulo2 = CapituloNuevo.new(
+      codigo_contenido: 'M2', titulo: 'Miniserie 2', genero: 'Drama', anio: 2020,
+      capitulo: Capitulo.new('CAP2', 1)
+    )
 
-    expect(cargadas).to eq(%w[CAP1 CAP2])
+    expect(sistema.registrar_capitulo_miniserie(capitulo1)).to eq('CAP1')
+    expect(sistema.registrar_capitulo_miniserie(capitulo2)).to eq('CAP2')
   end
 
   it 'deberia devolver todas las miniseries' do
@@ -174,8 +177,7 @@ describe 'Sistema' do
     miniserie2 = Miniserie.new('M2', 'Inception', 'Drama', 2010)
     miniserie2.agregar_capitulo(Capitulo.new('C2', 1), proveedor_fecha.obtener_fecha_hora)
     allow(miniserie_repositorio).to receive(:all).and_return([miniserie1, miniserie2])
-    miniseries_recuperadas = sistema.miniseries
-    expect(miniseries_recuperadas).to contain_exactly(miniserie1, miniserie2)
+    expect(sistema.miniseries).to eq([miniserie1, miniserie2])
   end
 
   it 'deberia devolver la busqueda del detalle del contenido al catalogo' do

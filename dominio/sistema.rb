@@ -48,12 +48,12 @@ class Sistema
     @catalogo.agregar_pelicula(pelicula)
   end
 
-  def registrar_capitulos_miniserie(lista_capitulos_miniseries)
-    @catalogo.agregar_capitulos_miniserie(lista_capitulos_miniseries)
+  def registrar_capitulo_miniserie(capitulo)
+    @catalogo.agregar_capitulo_miniserie(capitulo)
   end
 
-  def registrar_capitulos_serie(lista_capitulos_series)
-    @catalogo.agregar_capitulos_serie(lista_capitulos_series)
+  def registrar_capitulo_serie(capitulo)
+    @catalogo.agregar_capitulo_serie(capitulo)
   end
 
   def registrar_visualizacion(email, codigo_contenido)

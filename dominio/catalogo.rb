@@ -1,5 +1,8 @@
 require_relative './errores'
+require_relative './capitulo_nuevo'
 require_relative './pelicula'
+require_relative './miniserie'
+require_relative './serie'
 
 class Catalogo
   attr_reader :repositorio_peliculas, :repositorio_miniseries,
@@ -25,12 +28,25 @@ class Catalogo
     pelicula.codigo
   end
 
-  def agregar_capitulos_miniserie(lista_capitulos_miniseries)
-    agregar_capitulos(lista_capitulos_miniseries, @repositorio_miniseries, Miniserie)
+  def agregar_capitulo_miniserie(capitulo)
+    validar_capitulo(capitulo)
+    return nil if @repositorio_capitulos.buscar_por_codigo(capitulo.capitulo.codigo)
+
+    contenido = contenido_para(capitulo, @repositorio_miniseries, Miniserie)
+    contenido.agregar_capitulo(capitulo.capitulo, @proveedor_fecha.obtener_fecha_hora)
+    @repositorio_miniseries.save(contenido)
+    capitulo.capitulo.codigo
   end
 
-  def agregar_capitulos_serie(lista_capitulos_series)
-    agregar_capitulos(lista_capitulos_series, @repositorio_series, Serie)
+  def agregar_capitulo_serie(capitulo)
+    validar_capitulo(capitulo)
+    return nil if @repositorio_capitulos.buscar_por_codigo(capitulo.capitulo.codigo)
+
+    contenido = contenido_para(capitulo, @repositorio_series, Serie)
+    contenido.agregar_capitulo(capitulo.capitulo, capitulo.temporada,
+                               @proveedor_fecha.obtener_fecha_hora)
+    @repositorio_series.save(contenido)
+    capitulo.capitulo.codigo
   end
 
   def buscar_contenido(codigo)
@@ -62,50 +78,23 @@ class Catalogo
 
   private
 
-  def agregar_capitulos(lista, repositorio, clase)
-    cargadas = []
-    lista.each do |capitulo_datos|
-      capitulo_obj = procesar_capitulo(capitulo_datos, repositorio, clase)
-      cargadas << capitulo_obj.codigo if capitulo_obj
-    rescue DatoInvalidoError
-      next
-    end
-    cargadas
+  def validar_capitulo(capitulo)
+    raise DatoInvalidoError, 'El capítulo no es válido' unless capitulo.is_a?(CapituloNuevo)
   end
 
-  def procesar_capitulo(datos, repositorio, clase)
-    codigo_cap = datos[:codigo_capitulo]
+  def contenido_para(capitulo, repositorio, clase)
+    existente = repositorio.buscar_por_codigo(capitulo.codigo_contenido)
+    return validar_titulo(existente, capitulo) if existente
 
-    return nil if @repositorio_capitulos.buscar_por_codigo(codigo_cap)
-
-    contenido_obj = contenido_por_codigo(datos, repositorio, clase)
-    capitulo_obj = Capitulo.new(codigo_cap, datos[:numero])
-
-    agregar_capitulo(contenido_obj, capitulo_obj, datos[:temporada])
-    repositorio.save(contenido_obj)
-
-    capitulo_obj
+    contenido = clase.new(capitulo.codigo_contenido, capitulo.titulo,
+                          capitulo.genero, capitulo.anio)
+    repositorio.save(contenido)
+    contenido
   end
 
-  def agregar_capitulo(contenido_obj, capitulo_obj, temporada)
-    if temporada
-      contenido_obj.agregar_capitulo(capitulo_obj, temporada, @proveedor_fecha.obtener_fecha_hora)
-    else
-      contenido_obj.agregar_capitulo(capitulo_obj, @proveedor_fecha.obtener_fecha_hora)
-    end
-  end
+  def validar_titulo(contenido, capitulo)
+    raise DatoInvalidoError unless contenido.titulo_coincide?(capitulo.titulo)
 
-  def contenido_por_codigo(datos, repositorio, clase)
-    codigo = datos[:codigo_miniserie] || datos[:codigo_serie]
-    contenido_obj = repositorio.buscar_por_codigo(codigo)
-    if contenido_obj
-      raise DatoInvalidoError unless contenido_obj.titulo_coincide?(datos[:titulo])
-
-      return contenido_obj
-    end
-
-    contenido_obj = clase.new(codigo, datos[:titulo], datos[:genero], datos[:anio])
-    repositorio.save(contenido_obj)
-    contenido_obj
+    contenido
   end
 end

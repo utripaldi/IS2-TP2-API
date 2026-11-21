@@ -87,6 +87,34 @@ def registrar_peliculas_desde_json(lista)
   cargadas
 end
 
+def registrar_miniseries_desde_json(lista)
+  cargadas = []
+  lista.each do |datos|
+    capitulo_nuevo = MapeadorCapitulo.desde_json(datos, datos[:codigo_miniserie])
+    next unless capitulo_nuevo
+
+    codigo = sistema.registrar_capitulo_miniserie(capitulo_nuevo)
+    cargadas << codigo if codigo
+  rescue DatoInvalidoError
+    nil
+  end
+  cargadas
+end
+
+def registrar_series_desde_json(lista)
+  cargadas = []
+  lista.each do |datos|
+    capitulo_nuevo = MapeadorCapitulo.desde_json(datos, datos[:codigo_serie])
+    next unless capitulo_nuevo
+
+    codigo = sistema.registrar_capitulo_serie(capitulo_nuevo)
+    cargadas << codigo if codigo
+  rescue DatoInvalidoError
+    nil
+  end
+  cargadas
+end
+
 def endpoints_test_habilitados?
   ambiente = ENV['ENVIRONMENT'] || ENV['APP_MODE']
   ambiente != 'production'
@@ -191,7 +219,7 @@ end
 
 post '/miniseries' do
   lista = @params.is_a?(Array) ? @params : [@params]
-  cargadas = sistema.registrar_capitulos_miniserie(lista)
+  cargadas = registrar_miniseries_desde_json(lista)
 
   if cargadas.any?
     status 201
@@ -213,7 +241,7 @@ end
 
 post '/series' do
   lista = @params.is_a?(Array) ? @params : [@params]
-  cargadas = sistema.registrar_capitulos_serie(lista)
+  cargadas = registrar_series_desde_json(lista)
 
   if cargadas.any?
     status 201
