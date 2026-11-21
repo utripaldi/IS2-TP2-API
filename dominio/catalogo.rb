@@ -44,6 +44,12 @@ class Catalogo
     todos_los_contenidos.find { |c| c.contiene?(codigo) }
   end
 
+  def buscar_por_titulo(titulo)
+    return nil if titulo.nil? || titulo.to_s.strip.empty?
+
+    todos_los_contenidos.find { |c| c.titulo.casecmp?(titulo.to_s.strip) }
+  end
+
   def detalle_contenido(codigo)
     buscar_contenido(codigo)&.detalle(codigo)
   end

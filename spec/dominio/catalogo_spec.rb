@@ -125,4 +125,36 @@ describe Catalogo do
 
     expect(novedades).to eq(contenidos.first(5))
   end
+
+  describe '#buscar_por_titulo' do
+    let(:pelicula) { Pelicula.new('P1', 'Inception', 'Ficción', 2010) }
+    let(:serie) { Serie.new('S1', 'Breaking Bad', 'Drama', 2008) }
+
+    before do
+      allow(repositorio_peliculas).to receive(:all).and_return([pelicula])
+      allow(repositorio_miniseries).to receive(:all).and_return([])
+      allow(repositorio_series).to receive(:all).and_return([serie])
+    end
+
+    it 'encuentra contenido con el titulo exacto' do
+      expect(catalogo.buscar_por_titulo('Inception')).to eq(pelicula)
+    end
+
+    it 'encuentra contenido con titulo en minusculas (case-insensitive)' do
+      expect(catalogo.buscar_por_titulo('inception')).to eq(pelicula)
+    end
+
+    it 'encuentra contenido con titulo en mayusculas (case-insensitive)' do
+      expect(catalogo.buscar_por_titulo('BREAKING BAD')).to eq(serie)
+    end
+
+    it 'devuelve nil si el titulo no existe' do
+      expect(catalogo.buscar_por_titulo('Inexistente')).to be_nil
+    end
+
+    it 'devuelve nil si el titulo es nulo o vacio' do
+      expect(catalogo.buscar_por_titulo(nil)).to be_nil
+      expect(catalogo.buscar_por_titulo('   ')).to be_nil
+    end
+  end
 end
