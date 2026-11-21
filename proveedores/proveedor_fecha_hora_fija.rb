@@ -1,5 +1,5 @@
 require 'time'
-require_relative '../dominio/proveedor_fecha_hora'
+require_relative './proveedor_fecha_hora'
 
 class ProveedorFechaHoraFija < ProveedorFechaHora
   attr_accessor :fecha_hora

@@ -1,7 +1,7 @@
 require 'faraday'
 require 'json'
 require 'semantic_logger'
-require_relative '../dominio/proveedor_clima'
+require_relative './proveedor_clima'
 require_relative '../dominio/pronostico'
 require_relative '../dominio/errores'
 
