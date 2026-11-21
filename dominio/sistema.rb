@@ -44,8 +44,8 @@ class Sistema
     usuario
   end
 
-  def crear_peliculas(lista_peliculas)
-    @catalogo.agregar_peliculas(lista_peliculas)
+  def crear_pelicula(pelicula)
+    @catalogo.agregar_pelicula(pelicula)
   end
 
   def registrar_capitulos_miniserie(lista_capitulos_miniseries)

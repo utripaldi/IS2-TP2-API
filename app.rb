@@ -8,6 +8,7 @@ require_relative './config/middleware'
 require_relative './lib/version'
 Dir[File.join(__dir__, 'proveedores', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'dominio', '*.rb')].each { |file| require file }
+Dir[File.join(__dir__, 'adaptadores', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'persistencia', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'notificacion', '*.rb')].each { |file| require file }
 
@@ -72,6 +73,18 @@ end
 
 def servicio_listas
   settings.servicio_listas
+end
+
+def registrar_peliculas_desde_json(lista)
+  cargadas = []
+  lista.each do |datos|
+    pelicula = MapeadorPelicula.desde_json(datos)
+    next unless pelicula
+
+    codigo = sistema.crear_pelicula(pelicula)
+    cargadas << codigo if codigo
+  end
+  cargadas
 end
 
 def endpoints_test_habilitados?
@@ -157,7 +170,7 @@ end
 
 post '/peliculas' do
   lista = @params.is_a?(Array) ? @params : [@params]
-  cargadas = sistema.crear_peliculas(lista)
+  cargadas = registrar_peliculas_desde_json(lista)
 
   if cargadas.any?
     status 201

@@ -1,4 +1,5 @@
 require_relative './errores'
+require_relative './pelicula'
 
 class Catalogo
   attr_reader :repositorio_peliculas, :repositorio_miniseries,
@@ -14,22 +15,14 @@ class Catalogo
     @proveedor_fecha = proveedor_fecha
   end
 
-  def agregar_peliculas(lista_peliculas)
-    cargadas = []
+  def agregar_pelicula(pelicula)
+    raise DatoInvalidoError, 'La película no es válida' unless pelicula.is_a?(Pelicula)
 
-    lista_peliculas.each do |pelicula|
-      pelicula_obj = Pelicula.new(pelicula[:codigo], pelicula[:titulo], pelicula[:genero],
-                                  pelicula[:anio])
-      pelicula_obj.actualizar_fecha_hora(@proveedor_fecha.obtener_fecha_hora)
+    pelicula.actualizar_fecha_hora(@proveedor_fecha.obtener_fecha_hora)
+    return nil if @repositorio_peliculas.buscar_por_codigo(pelicula.codigo)
 
-      next if @repositorio_peliculas.buscar_por_codigo(pelicula_obj.codigo)
-
-      @repositorio_peliculas.save(pelicula_obj)
-      cargadas << pelicula_obj.codigo
-    rescue DatoInvalidoError
-      next
-    end
-    cargadas
+    @repositorio_peliculas.save(pelicula)
+    pelicula.codigo
   end
 
   def agregar_capitulos_miniserie(lista_capitulos_miniseries)

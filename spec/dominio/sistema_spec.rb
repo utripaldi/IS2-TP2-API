@@ -11,6 +11,7 @@ require_relative '../../dominio/errores'
 require_relative '../../dominio/pelicula'
 require_relative '../../dominio/miniserie'
 require_relative '../../dominio/capitulo'
+require_relative '../../adaptadores/mapeador_pelicula'
 require_relative '../../dominio/serie'
 require_relative '../../dominio/temporada'
 require_relative '../../proveedores/proveedor_fecha_hora_real'
@@ -100,10 +101,9 @@ describe 'Sistema' do
     allow(pelicula_repositorio).to receive(:save).and_return(true)
     allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('P1')
 
-    lista = [{codigo: 'P1', titulo: 'Inception', genero: 'Drama', anio: 2010}]
-    cargadas = sistema.crear_peliculas(lista)
+    pelicula = Pelicula.new('P1', 'Inception', 'Drama', 2010)
 
-    expect(cargadas[0]).to eq('P1')
+    expect(sistema.crear_pelicula(pelicula)).to eq('P1')
   end
 
   it 'deberia omitir peliculas con codigo duplicado' do
@@ -113,13 +113,8 @@ describe 'Sistema' do
       .and_return(Pelicula.new('P1', 'Inception', 'Drama', 2010))
     allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('P2')
 
-    lista = [
-      {codigo: 'P1', titulo: 'Inception', genero: 'Drama', anio: 2010},
-      {codigo: 'P2', titulo: 'The Matrix', genero: 'Sci-Fi', anio: 1999}
-    ]
-    cargadas = sistema.crear_peliculas(lista)
-
-    expect(cargadas).to eq(['P2'])
+    expect(sistema.crear_pelicula(Pelicula.new('P1', 'Inception', 'Drama', 2010))).to be_nil
+    expect(sistema.crear_pelicula(Pelicula.new('P2', 'The Matrix', 'Sci-Fi', 1999))).to eq('P2')
   end
 
   it 'deberia omitir peliculas con datos incompletos' do
@@ -127,16 +122,16 @@ describe 'Sistema' do
     allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('P1')
     allow(pelicula_repositorio).to receive(:buscar_por_codigo).with('P2')
 
-    lista = [
-      {codigo: 'P1', titulo: 'Inception', genero: 'Drama', anio: 2010},
+    datos_validos = {codigo: 'P1', titulo: 'Inception', genero: 'Drama', anio: 2010}
+    datos_invalidos = [
       {codigo: '', titulo: 'Inception', genero: 'Sci-Fi', anio: 1999},
       {codigo: 'P2', titulo: '', genero: 'Sci-Fi', anio: 1999},
       {codigo: 'P2', titulo: 'Inception', genero: '', anio: 1999},
       {codigo: 'P2', titulo: 'Inception', genero: 'Sci-Fi', anio: nil}
     ]
-    cargadas = sistema.crear_peliculas(lista)
 
-    expect(cargadas).to eq(['P1'])
+    expect(MapeadorPelicula.desde_json(datos_validos)).to be_a(Pelicula)
+    datos_invalidos.each { |datos| expect(MapeadorPelicula.desde_json(datos)).to be_nil }
   end
 
   it 'deberia devolver todos los usuarios' do
