@@ -43,7 +43,7 @@ describe Serie do
     serie = Serie.new(codigo, titulo, genero, anio)
     capitulo = Capitulo.new('C1', 1)
     num_temporada = 1
-    serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.hoy)
+    serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.obtener_fecha_hora)
     expect(serie.temporadas[num_temporada].capitulos.values).to include(capitulo)
   end
 
@@ -51,7 +51,7 @@ describe Serie do
     serie = Serie.new(codigo, titulo, genero, anio)
     num_temporada = 1
     expect do
-      serie.agregar_capitulo(nil, num_temporada, proveedor_fecha.hoy)
+      serie.agregar_capitulo(nil, num_temporada, proveedor_fecha.obtener_fecha_hora)
     end.to raise_error(DatoInvalidoError)
   end
 
@@ -60,10 +60,10 @@ describe Serie do
     serie = Serie.new(codigo, titulo, genero, anio)
     capitulo = Capitulo.new('C1', 1)
     num_temporada = 1
-    serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.hoy)
+    serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.obtener_fecha_hora)
     capitulo_repetido = Capitulo.new('C1', 1)
     expect do
-      serie.agregar_capitulo(capitulo_repetido, num_temporada, proveedor_fecha.hoy)
+      serie.agregar_capitulo(capitulo_repetido, num_temporada, proveedor_fecha.obtener_fecha_hora)
     end.to raise_error(DatoInvalidoError)
   end
 
@@ -72,7 +72,7 @@ describe Serie do
 
     def crear_calificacion_serie(cod_capitulo, puntaje, num_temporada = 1)
       capitulo = Capitulo.new(cod_capitulo, 1)
-      serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.hoy)
+      serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.obtener_fecha_hora)
       visualizacion = double('Visualizacion', contenido: capitulo)
       double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
     end
@@ -124,7 +124,7 @@ describe Serie do
 
     def crear_calificacion_serie(cod_capitulo, puntaje, num_temporada = 1)
       capitulo = Capitulo.new(cod_capitulo, 1)
-      serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.hoy)
+      serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.obtener_fecha_hora)
       visualizacion = double('Visualizacion', contenido: capitulo)
       double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
     end
@@ -175,9 +175,9 @@ describe Serie do
     let(:serie) { described_class.new(codigo, titulo, genero, anio) }
 
     before do
-      serie.agregar_capitulo(Capitulo.new('CAP1', 1), 1, proveedor_fecha.hoy)
-      serie.agregar_capitulo(Capitulo.new('CAP2', 2), 1, proveedor_fecha.hoy)
-      serie.agregar_capitulo(Capitulo.new('CAP3', 1), 2, proveedor_fecha.hoy)
+      serie.agregar_capitulo(Capitulo.new('CAP1', 1), 1, proveedor_fecha.obtener_fecha_hora)
+      serie.agregar_capitulo(Capitulo.new('CAP2', 2), 1, proveedor_fecha.obtener_fecha_hora)
+      serie.agregar_capitulo(Capitulo.new('CAP3', 1), 2, proveedor_fecha.obtener_fecha_hora)
     end
 
     it 'es true si todos sus capitulos de todas las temporadas fueron visualizados' do
@@ -196,7 +196,9 @@ describe Serie do
   describe '#contiene?' do
     let(:serie) { described_class.new(codigo, titulo, genero, anio) }
 
-    before { serie.agregar_capitulo(Capitulo.new('CAP1', 1), 2, proveedor_fecha.hoy) }
+    before do
+      serie.agregar_capitulo(Capitulo.new('CAP1', 1), 2, proveedor_fecha.obtener_fecha_hora)
+    end
 
     it 'es true si el codigo pertenece a un capitulo de alguna temporada' do
       expect(serie.contiene?('CAP1')).to be true
@@ -211,7 +213,7 @@ describe Serie do
     let(:serie) { described_class.new(codigo, titulo, genero, anio) }
 
     it 'devuelve el detalle del capitulo con su temporada' do
-      serie.agregar_capitulo(Capitulo.new('CAP1', 3), 2, proveedor_fecha.hoy)
+      serie.agregar_capitulo(Capitulo.new('CAP1', 3), 2, proveedor_fecha.obtener_fecha_hora)
 
       detalle = serie.detalle('CAP1')
 
@@ -228,11 +230,11 @@ describe Serie do
     proveedor_fecha = ProveedorFechaHoraFija.new(fecha_antigua)
     serie = Serie.new(codigo, titulo, genero, anio)
 
-    serie.agregar_capitulo(Capitulo.new('C1', 1), 1, proveedor_fecha.hoy)
+    serie.agregar_capitulo(Capitulo.new('C1', 1), 1, proveedor_fecha.obtener_fecha_hora)
     expect(serie.fecha_hora_actualizacion).to eq(fecha_antigua)
 
-    proveedor_fecha.fecha = fecha_reciente
-    serie.agregar_capitulo(Capitulo.new('C2', 2), 1, proveedor_fecha.hoy)
+    proveedor_fecha.fecha_hora = fecha_reciente
+    serie.agregar_capitulo(Capitulo.new('C2', 2), 1, proveedor_fecha.obtener_fecha_hora)
 
     expect(serie.fecha_hora_actualizacion).to eq(fecha_reciente)
   end

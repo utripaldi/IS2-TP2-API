@@ -175,9 +175,9 @@ describe 'Sistema' do
 
   it 'deberia devolver todas las miniseries' do
     miniserie1 = Miniserie.new('M1', 'Titanic', 'Drama', 2000)
-    miniserie1.agregar_capitulo(Capitulo.new('C1', 1), proveedor_fecha.hoy)
+    miniserie1.agregar_capitulo(Capitulo.new('C1', 1), proveedor_fecha.obtener_fecha_hora)
     miniserie2 = Miniserie.new('M2', 'Inception', 'Drama', 2010)
-    miniserie2.agregar_capitulo(Capitulo.new('C2', 1), proveedor_fecha.hoy)
+    miniserie2.agregar_capitulo(Capitulo.new('C2', 1), proveedor_fecha.obtener_fecha_hora)
     allow(miniserie_repositorio).to receive(:all).and_return([miniserie1, miniserie2])
     miniseries_recuperadas = sistema.miniseries
     expect(miniseries_recuperadas).to contain_exactly(miniserie1, miniserie2)
@@ -229,7 +229,7 @@ describe 'Sistema' do
     usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
     miniserie = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
     capitulo = Capitulo.new('EP2', 2)
-    miniserie.agregar_capitulo(capitulo, proveedor_fecha.hoy)
+    miniserie.agregar_capitulo(capitulo, proveedor_fecha.obtener_fecha_hora)
     allow(usuario_repositorio).to receive(:buscar_por_email)
       .with('carlos@test.com')
       .and_return(usuario)
@@ -252,7 +252,7 @@ describe 'Sistema' do
     usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
     serie = Serie.new('S1', 'Friends', 'Comedia', 2000)
     capitulo = Capitulo.new('EP3', 3)
-    serie.agregar_capitulo(capitulo, 1, proveedor_fecha.hoy)
+    serie.agregar_capitulo(capitulo, 1, proveedor_fecha.obtener_fecha_hora)
     allow(usuario_repositorio).to receive(:buscar_por_email)
       .with('carlos@test.com')
       .and_return(usuario)

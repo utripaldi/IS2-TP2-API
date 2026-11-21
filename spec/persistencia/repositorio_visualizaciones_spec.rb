@@ -67,7 +67,7 @@ describe RepositorioVisualizaciones do
   it 'deberia recuperar una visualizacion de un capitulo' do
     miniserie = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
     capitulo = Capitulo.new('EP2', 2)
-    miniserie.agregar_capitulo(capitulo, proveedor_fecha.hoy)
+    miniserie.agregar_capitulo(capitulo, proveedor_fecha.obtener_fecha_hora)
     RepositorioMiniseries.new.save(miniserie)
 
     visualizacion = Visualizacion.new(usuario, capitulo)

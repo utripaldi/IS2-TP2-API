@@ -31,7 +31,7 @@ Dado(
   capitulo = RepositorioCapitulos.new.buscar_por_codigo(cod_cap)
   unless capitulo
     capitulo = Capitulo.new(cod_cap, numero)
-    miniserie.agregar_capitulo(capitulo, ProveedorFechaHoraReal.new.hoy)
+    miniserie.agregar_capitulo(capitulo, ProveedorFechaHoraReal.new.obtener_fecha_hora)
     RepositorioMiniseries.new.save(miniserie)
   end
 end
@@ -59,7 +59,7 @@ Dado(
   capitulo = RepositorioCapitulos.new.buscar_por_codigo(cod_cap)
   unless capitulo
     capitulo = Capitulo.new(cod_cap, numero)
-    serie.agregar_capitulo(capitulo, 1, ProveedorFechaHoraReal.new.hoy)
+    serie.agregar_capitulo(capitulo, 1, ProveedorFechaHoraReal.new.obtener_fecha_hora)
     RepositorioSeries.new.save(serie)
   end
 end

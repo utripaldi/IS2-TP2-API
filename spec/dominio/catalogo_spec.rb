@@ -36,7 +36,7 @@ describe Catalogo do
   it 'deberia devolver el detalle de un capitulo de miniserie' do
     miniserie = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
     capitulo = Capitulo.new('EP2', 2)
-    miniserie.agregar_capitulo(capitulo, proveedor_fecha.hoy)
+    miniserie.agregar_capitulo(capitulo, proveedor_fecha.obtener_fecha_hora)
     allow(repositorio_peliculas).to receive(:all).and_return([])
     allow(repositorio_miniseries).to receive(:all).and_return([miniserie])
     allow(repositorio_series).to receive(:all).and_return([])
@@ -51,7 +51,7 @@ describe Catalogo do
   it 'deberia devolver el detalle de un capitulo de serie' do
     serie = Serie.new('S1', 'Friends', 'Comedia', 2000)
     capitulo = Capitulo.new('EP3', 3)
-    serie.agregar_capitulo(capitulo, 1, proveedor_fecha.hoy)
+    serie.agregar_capitulo(capitulo, 1, proveedor_fecha.obtener_fecha_hora)
     allow(repositorio_peliculas).to receive(:all).and_return([])
     allow(repositorio_miniseries).to receive(:all).and_return([])
     allow(repositorio_series).to receive(:all).and_return([serie])

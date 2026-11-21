@@ -50,7 +50,7 @@ def guardar_serie_con_capitulos(codigo, codigos_capitulos = ['EP_EXISTENTE'])
 
   codigos_capitulos.each_with_index do |codigo_capitulo, indice|
     capitulo = Capitulo.new(codigo_capitulo, indice + 1)
-    serie.agregar_capitulo(capitulo, 1, ProveedorFechaHoraReal.new.hoy)
+    serie.agregar_capitulo(capitulo, 1, ProveedorFechaHoraReal.new.obtener_fecha_hora)
   end
 
   RepositorioSeries.new.save(serie)

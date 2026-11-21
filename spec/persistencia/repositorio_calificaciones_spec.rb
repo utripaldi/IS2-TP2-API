@@ -73,7 +73,7 @@ describe RepositorioCalificaciones do
   it 'deberia recuperar una calificacion de un capitulo' do
     miniserie = Miniserie.new('MS1', 'Stranger Things', 'Drama', 2019)
     capitulo = Capitulo.new('EP2', 2)
-    miniserie.agregar_capitulo(capitulo, proveedor_fecha.hoy)
+    miniserie.agregar_capitulo(capitulo, proveedor_fecha.obtener_fecha_hora)
     RepositorioMiniseries.new.save(miniserie)
 
     visualizacion_capitulo = Visualizacion.new(usuario, capitulo)

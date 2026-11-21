@@ -36,7 +36,7 @@ def guardar_miniserie_con_capitulo(cod_miniserie, datos_miniserie, datos_capitul
     datos_miniserie[:anio]
   )
   capitulo = Capitulo.new(datos_capitulo[:codigo], datos_capitulo[:numero])
-  miniserie.agregar_capitulo(capitulo, ProveedorFechaHoraReal.new.hoy)
+  miniserie.agregar_capitulo(capitulo, ProveedorFechaHoraReal.new.obtener_fecha_hora)
 
   RepositorioMiniseries.new.save(miniserie)
 end

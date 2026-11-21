@@ -31,7 +31,7 @@ describe RepositorioPeliculas do
     fecha = Time.new(2026, 1, 1, 10, 0)
     proveedor_fecha = ProveedorFechaHoraFija.new(fecha)
     pelicula = Pelicula.new('P4', 'Avatar', 'Sci-Fi', 2009)
-    pelicula.actualizar_fecha_hora(proveedor_fecha.hoy)
+    pelicula.actualizar_fecha_hora(proveedor_fecha.obtener_fecha_hora)
 
     repositorio.save(pelicula)
     pelicula_recuperada = repositorio.buscar_por_codigo('P4')

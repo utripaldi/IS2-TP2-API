@@ -26,7 +26,7 @@ describe RepositorioTemporadas do
 
   it 'deberia recuperar las temporadas con sus capitulos' do
     capitulo = Capitulo.new('C1', 1)
-    miniserie.agregar_capitulo(capitulo, proveedor_fecha.hoy)
+    miniserie.agregar_capitulo(capitulo, proveedor_fecha.obtener_fecha_hora)
     repositorio_miniseries.save(miniserie)
 
     temporada = repositorio.buscar_por_contenido('Miniserie', miniserie.id).first

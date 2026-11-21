@@ -2,14 +2,14 @@ require 'time'
 require_relative '../dominio/proveedor_fecha_hora'
 
 class ProveedorFechaHoraFija < ProveedorFechaHora
-  attr_accessor :fecha
+  attr_accessor :fecha_hora
 
   def initialize(fecha)
     super()
-    @fecha = fecha.is_a?(String) ? Time.parse(fecha) : fecha
+    @fecha_hora = fecha.is_a?(String) ? Time.parse(fecha) : fecha
   end
 
-  def hoy
-    @fecha
+  def obtener_fecha_hora
+    @fecha_hora
   end
 end

@@ -20,7 +20,7 @@ class Catalogo
     lista_peliculas.each do |pelicula|
       pelicula_obj = Pelicula.new(pelicula[:codigo], pelicula[:titulo], pelicula[:genero],
                                   pelicula[:anio])
-      pelicula_obj.actualizar_fecha_hora(@proveedor_fecha.hoy)
+      pelicula_obj.actualizar_fecha_hora(@proveedor_fecha.obtener_fecha_hora)
 
       next if @repositorio_peliculas.buscar_por_codigo(pelicula_obj.codigo)
 
@@ -90,9 +90,9 @@ class Catalogo
 
   def agregar_capitulo(contenido_obj, capitulo_obj, temporada)
     if temporada
-      contenido_obj.agregar_capitulo(capitulo_obj, temporada, @proveedor_fecha.hoy)
+      contenido_obj.agregar_capitulo(capitulo_obj, temporada, @proveedor_fecha.obtener_fecha_hora)
     else
-      contenido_obj.agregar_capitulo(capitulo_obj, @proveedor_fecha.hoy)
+      contenido_obj.agregar_capitulo(capitulo_obj, @proveedor_fecha.obtener_fecha_hora)
     end
   end
 
