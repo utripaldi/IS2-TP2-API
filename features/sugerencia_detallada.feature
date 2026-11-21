@@ -47,3 +47,44 @@ Característica: Sugerencia detallada (US 3.3)
     Dado que no existe ningún usuario con mail "inexistente@test.com"
     Cuando el usuario "inexistente@test.com" solicita sugerencias
     Entonces el sistema rechaza la solicitud de sugerencias indicando que el usuario no existe
+
+  Escenario: SD6 - Miniserie con capítulos pendientes de ver se sigue recomendando
+    Dado que existe la miniserie "MS1" con título "Chernobyl" y capítulos "CAP-MS1-1", "CAP-MS1-2" y "CAP-MS1-3"
+    Y que OMDB contiene los datos de "Chernobyl":
+      | Director    | Actores                                       | Sinopsis                                                      |
+      | Johan Renck | Jared Harris, Stellan Skarsgård, Emily Watson | Los hombres y mujeres que se sacrificaron para salvar a Europa del desastre. |
+    Y el usuario "juan@test.com" visualizó el contenido "CAP-MS1-1"
+    Cuando el usuario "juan@test.com" solicita sugerencias
+    Entonces la sugerencia es "Chernobyl"
+
+  Escenario: SD7 - Serie con capítulos pendientes de ver se sigue recomendando
+    Dado que existe la serie "S1" con título "Breaking Bad" y capítulos "CAP-S1-1" y "CAP-S1-2"
+    Y que OMDB contiene los datos de "Breaking Bad":
+      | Director       | Actores                      | Sinopsis                                                            |
+      | Vince Gilligan | Bryan Cranston, Aaron Paul   | Un profesor de química con cáncer empieza a fabricar metanfetamina. |
+    Y el usuario "juan@test.com" visualizó el contenido "CAP-S1-1"
+    Cuando el usuario "juan@test.com" solicita sugerencias
+    Entonces la sugerencia es "Breaking Bad"
+
+  Escenario: SD8 - Miniserie con todos sus capítulos visualizados no se sugiere
+    Dado que existe la miniserie "MS1" con título "Chernobyl" y capítulos "CAP-MS1-1" y "CAP-MS1-2"
+    Y que existe la película con código "P1" y título "Inception"
+    Y que OMDB contiene los datos de "Inception":
+      | Director          | Actores                             | Sinopsis                              |
+      | Christopher Nolan | Leonardo DiCaprio, Elliot Page     | Un ladrón que se infiltra en los sueños. |
+    Y el usuario "juan@test.com" visualizó el contenido "CAP-MS1-1"
+    Y el usuario "juan@test.com" visualizó el contenido "CAP-MS1-2"
+    Cuando el usuario "juan@test.com" solicita sugerencias
+    Entonces la sugerencia es "Inception"
+
+  Escenario: SD9 - Serie con todos sus capítulos visualizados no se sugiere
+    Dado que existe la serie "S1" con título "Breaking Bad" y capítulos "CAP-S1-1" y "CAP-S1-2"
+    Y que existe la película con código "P1" y título "Inception"
+    Y que OMDB contiene los datos de "Inception":
+      | Director          | Actores                             | Sinopsis                              |
+      | Christopher Nolan | Leonardo DiCaprio, Elliot Page     | Un ladrón que se infiltra en los sueños. |
+    Y el usuario "juan@test.com" visualizó el contenido "CAP-S1-1"
+    Y el usuario "juan@test.com" visualizó el contenido "CAP-S1-2"
+    Cuando el usuario "juan@test.com" solicita sugerencias
+    Entonces la sugerencia es "Inception"
+  
