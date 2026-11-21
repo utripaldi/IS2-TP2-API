@@ -125,7 +125,9 @@ describe Catalogo do
 
     novedades = catalogo.obtener_novedades
 
-    expect(novedades).to eq(contenidos.first(5))
+    esperados = contenidos.first(5)
+    esperados.each { |contenido| expect(novedades.siguiente).to eq(contenido) }
+    expect(novedades.hay_siguiente?).to be(false)
   end
 
   describe '#buscar_por_titulo' do
