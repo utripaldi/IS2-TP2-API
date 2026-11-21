@@ -33,9 +33,17 @@ class Contenidos
     construir(recientes)
   end
 
+  def de_tipo(clase)
+    filtrar { |contenido| contenido.is_a?(clase) }
+  end
+
   private
 
   def construir(contenidos)
     contenidos.each_with_object(Contenidos.new) { |c, nuevos| nuevos.agregar(c) }
+  end
+
+  def filtrar(&condicion)
+    construir(@contenidos.select(&condicion))
   end
 end

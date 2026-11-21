@@ -366,5 +366,22 @@ end
 get '/reportes/calificaciones' do
   reporte = sistema.reporte_calificaciones
   status 200
-  json reporte.to_h
+  peliculas_reporte = reporte.peliculas
+  series_reporte = reporte.series
+  miniseries_reporte = reporte.miniseries
+
+  peliculas = []
+  while peliculas_reporte.hay_siguiente?
+    peliculas << MapeadorContenidoCalificado.to_json(peliculas_reporte.siguiente)
+  end
+  series = []
+  while series_reporte.hay_siguiente?
+    series << MapeadorContenidoCalificado.to_json(series_reporte.siguiente)
+  end
+  miniseries = []
+  while miniseries_reporte.hay_siguiente?
+    miniseries << MapeadorContenidoCalificado.to_json(miniseries_reporte.siguiente)
+  end
+
+  json({ peliculas: peliculas, series: series, miniseries: miniseries })
 end

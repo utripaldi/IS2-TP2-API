@@ -1,5 +1,7 @@
 require_relative './calificacion'
 require_relative './errores'
+require_relative './metricas_contenidos'
+require_relative './metrica_contenido'
 
 class Interacciones
   attr_reader :visualizaciones, :calificaciones
@@ -31,12 +33,18 @@ class Interacciones
 
   def metricas_por_contenidos(contenidos)
     agrupadas = calificaciones_por_usuario
-    contenidos.each_with_object({}) do |contenido, metricas|
-      metricas[contenido.codigo] = {
-        likes: calcular_likes(contenido, agrupadas),
-        dislikes: calcular_dislikes(contenido, agrupadas)
-      }
+    metricas = MetricasContenidos.new
+    while contenidos.hay_siguiente?
+      contenido = contenidos.siguiente
+      metricas.agregar(
+        contenido.codigo,
+        MetricaContenido.new(
+          likes: calcular_likes(contenido, agrupadas),
+          dislikes: calcular_dislikes(contenido, agrupadas)
+        )
+      )
     end
+    metricas
   end
 
   def reset
