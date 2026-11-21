@@ -30,4 +30,12 @@ class Configuration
     Sequel::Model.raise_on_save_failure = true
     Sequel.connect(database_url)
   end
+
+  def self.bot_api_key
+    ENV['BOT_API_KEY'] || (ENV['APP_MODE'] == 'production' ? nil : 'test_bot_api_key')
+  end
+
+  def self.admin_api_key
+    ENV['ADMIN_API_KEY'] || (ENV['APP_MODE'] == 'production' ? nil : 'test_admin_api_key')
+  end
 end

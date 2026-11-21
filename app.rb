@@ -5,6 +5,7 @@ require 'sinatra/custom_logger'
 require 'uuid'
 require_relative './config/configuration'
 require_relative './config/middleware'
+require_relative './config/auth_middleware'
 require_relative './lib/version'
 Dir[File.join(__dir__, 'proveedores', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'dominio', '*.rb')].each { |file| require file }
@@ -36,13 +37,15 @@ configure do
                             notificador, ProveedorClimaOpenMeteo.new)
   set :servicio_listas, ServicioListas.new(repo_usuarios, catalogo, RepositorioListas.new(catalogo))
   use LogMiddleware
+  use AuthMiddleware
   customer_logger.info('Iniciando sistema...')
 end
 
 def habilitar_cors(response)
   response.headers['Access-Control-Allow-Origin'] = '*'
   response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
-  response.headers['Access-Control-Allow-Headers'] = 'Origin, Content-Type, Accept, Authorization'
+  response.headers['Access-Control-Allow-Headers'] =
+    'Origin, Content-Type, Accept, Authorization, X-Api-Key, cid'
 end
 
 before do

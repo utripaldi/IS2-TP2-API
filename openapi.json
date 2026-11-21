@@ -1550,9 +1550,20 @@
             }
         },
         "requestBodies": {},
-        "securitySchemes": {},
+        "securitySchemes": {
+            "ApiKeyAuth": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-Api-Key",
+                "description": "API Key estática para autenticación y autorización (BOT_API_KEY o ADMIN_API_KEY según el rol del endpoint)"
+            }
+        },
         "links": {},
         "callbacks": {}
     },
-    "security": []
+    "security": [
+        {
+            "ApiKeyAuth": []
+        }
+    ]
 }

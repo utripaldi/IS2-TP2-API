@@ -22,9 +22,35 @@ Sinatra::Application.set :sistema,
                          Sistema.new(RepositorioUsuarios.new, catalogo, interacciones,
                                      NotificadorMock.new, ProveedorClimaMock.new)
 
+class TestAuthHelperMiddleware
+  ADMIN_PREFIXES = ['/peliculas', '/series', '/miniseries', '/visualizaciones',
+                      '/reportes', '/reset', '/forzar'].freeze
+
+  def initialize(app)
+    @app = app
+  end
+
+  def call(env)
+    unless env['HTTP_X_API_KEY']
+      path = env['PATH_INFO']
+      key = if ADMIN_PREFIXES.any? { |prefix| path.start_with?(prefix) }
+              Configuration.admin_api_key
+            else
+              Configuration.bot_api_key
+            end
+      env['HTTP_X_API_KEY'] = key
+    end
+    @app.call(env)
+  end
+
+  def settings
+    @app.settings
+  end
+end
+
 include Rack::Test::Methods
 def app
-  Sinatra::Application
+  @test_app ||= TestAuthHelperMiddleware.new(Sinatra::Application)
 end
 
 
