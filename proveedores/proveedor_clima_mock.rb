@@ -1,4 +1,4 @@
-require_relative './proveedor_clima'
+require_relative '../dominio/proveedor_clima'
 require_relative '../dominio/pronostico'
 
 class ProveedorClimaMock < ProveedorClima

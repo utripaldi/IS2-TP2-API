@@ -1,5 +1,5 @@
 require_relative './estrategia_sugerencias'
-require_relative '../proveedores/proveedor_clima'
+require_relative './proveedor_clima'
 require_relative './errores'
 
 class SugerenciasClima < EstrategiaSugerencias

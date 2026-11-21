@@ -1,4 +1,4 @@
-require_relative 'proveedor_fecha_hora'
+require_relative '../dominio/proveedor_fecha_hora'
 
 class ProveedorFechaHoraReal < ProveedorFechaHora
   def hoy
