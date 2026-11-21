@@ -30,9 +30,10 @@ configure do
                           proveedor_fecha)
   interacciones = Interacciones.new(RepositorioVisualizaciones.new,
                                     RepositorioCalificaciones.new)
-  set :sistema,
-      Sistema.new(RepositorioUsuarios.new, catalogo, interacciones,
-                  notificador, ProveedorClimaOpenMeteo.new)
+  repo_usuarios = RepositorioUsuarios.new
+  set :sistema, Sistema.new(repo_usuarios, catalogo, interacciones,
+                            notificador, ProveedorClimaOpenMeteo.new)
+  set :servicio_listas, ServicioListas.new(repo_usuarios, catalogo, RepositorioListas.new(catalogo))
   use LogMiddleware
   customer_logger.info('Iniciando sistema...')
 end
@@ -67,6 +68,10 @@ end
 
 def sistema
   settings.sistema
+end
+
+def servicio_listas
+  settings.servicio_listas
 end
 
 def endpoints_test_habilitados?
@@ -117,6 +122,7 @@ end
 post '/reset' do
   requerir_ambiente_test
   sistema.reset
+  servicio_listas.reset
   sistema.forzar_fecha_hora(ProveedorFechaHoraReal.new)
   sistema.forzar_clima(ProveedorClimaOpenMeteo.new)
   status 200
@@ -236,6 +242,25 @@ get '/sugerencias' do
   json(sugerencias)
 rescue UsuarioInexistenteError
   halt 404, { error: 'Usuario inexistente' }.to_json
+end
+
+post '/lista' do
+  contenido = servicio_listas.agregar_a_mi_lista(@params[:email], @params[:titulo])
+  lista = servicio_listas.obtener_lista(@params[:email])
+
+  status 201
+  {
+    codigo: contenido.codigo, titulo: contenido.titulo,
+    tipo: contenido.tipo, cantidad: lista.cantidad
+  }.to_json
+rescue UsuarioInexistenteError
+  halt 404, { error: 'Usuario inexistente' }.to_json
+rescue ContenidoInexistenteError
+  halt 404, { error: 'Contenido inexistente en el catálogo' }.to_json
+rescue LimiteListaSuperadoError
+  halt 400, { error: 'Se alcanzó el límite máximo de 20 contenidos en la lista' }.to_json
+rescue DatoInvalidoError => e
+  halt 400, { error: e.message }.to_json
 end
 
 post '/forzar-sugerencias' do

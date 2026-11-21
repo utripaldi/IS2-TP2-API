@@ -33,6 +33,10 @@ class Lista
     @contenidos.any? { |c| c.codigo == codigo }
   end
 
+  def cantidad
+    @contenidos.size
+  end
+
   private
 
   def validar_usuario(usuario)

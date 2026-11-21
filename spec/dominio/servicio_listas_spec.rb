@@ -1,0 +1,90 @@
+require 'spec_helper'
+require_relative '../../dominio/servicio_listas'
+require_relative '../../dominio/usuario'
+require_relative '../../dominio/pelicula'
+require_relative '../../dominio/lista'
+require_relative '../../dominio/errores'
+
+describe ServicioListas do
+  let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
+  let(:catalogo) { instance_double('Catalogo') }
+  let(:repositorio_listas) { instance_double('RepositorioListas') }
+  let(:usuario) { Usuario.new('juan@test.com', 'Juan', '1001', '@juan') }
+  let(:pelicula) { Pelicula.new('P1', 'Inception', 'Ficción', 2010) }
+  let(:lista) { Lista.new(usuario) }
+
+  subject(:servicio) { described_class.new(repositorio_usuarios, catalogo, repositorio_listas) }
+
+  describe '#agregar_a_mi_lista' do
+    it 'agrega contenido a la lista del usuario, la guarda y devuelve el contenido' do
+      allow(repositorio_usuarios).to receive(:buscar_por_email)
+        .with('juan@test.com').and_return(usuario)
+      allow(catalogo).to receive(:buscar_por_titulo).with('Inception').and_return(pelicula)
+      allow(repositorio_listas).to receive(:buscar_por_usuario).with(usuario).and_return(lista)
+      expect(repositorio_listas).to receive(:save).with(lista)
+
+      resultado = servicio.agregar_a_mi_lista('juan@test.com', 'Inception')
+
+      expect(resultado).to eq(pelicula)
+      expect(lista.contiene?(pelicula)).to be true
+      expect(lista.cantidad).to eq(1)
+    end
+
+    it 'lanza UsuarioInexistenteError si el usuario no existe' do
+      allow(repositorio_usuarios).to receive(:buscar_por_email)
+        .with('inexistente@test.com').and_return(nil)
+
+      expect do
+        servicio.agregar_a_mi_lista('inexistente@test.com', 'Inception')
+      end.to raise_error(UsuarioInexistenteError)
+    end
+
+    it 'lanza ContenidoInexistenteError si el contenido no existe en el catalogo' do
+      allow(repositorio_usuarios).to receive(:buscar_por_email)
+        .with('juan@test.com').and_return(usuario)
+      allow(catalogo).to receive(:buscar_por_titulo).with('Desconocido').and_return(nil)
+
+      expect do
+        servicio.agregar_a_mi_lista('juan@test.com', 'Desconocido')
+      end.to raise_error(ContenidoInexistenteError)
+    end
+
+    it 'lanza LimiteListaSuperadoError si la lista ya alcanzo el maximo de 20 contenidos' do
+      allow(repositorio_usuarios).to receive(:buscar_por_email)
+        .with('juan@test.com').and_return(usuario)
+      allow(catalogo).to receive(:buscar_por_titulo).with('Inception').and_return(pelicula)
+      20.times { |i| lista.agregar(Pelicula.new("PREVIA_#{i}", "Peli #{i}", 'Ficción', 2000 + i)) }
+      allow(repositorio_listas).to receive(:buscar_por_usuario).with(usuario).and_return(lista)
+
+      expect do
+        servicio.agregar_a_mi_lista('juan@test.com', 'Inception')
+      end.to raise_error(LimiteListaSuperadoError)
+    end
+  end
+
+  describe '#obtener_lista' do
+    it 'devuelve la lista del usuario' do
+      allow(repositorio_usuarios).to receive(:buscar_por_email)
+        .with('juan@test.com').and_return(usuario)
+      allow(repositorio_listas).to receive(:buscar_por_usuario).with(usuario).and_return(lista)
+
+      expect(servicio.obtener_lista('juan@test.com')).to eq(lista)
+    end
+
+    it 'lanza UsuarioInexistenteError si el usuario no existe' do
+      allow(repositorio_usuarios).to receive(:buscar_por_email)
+        .with('inexistente@test.com').and_return(nil)
+
+      expect do
+        servicio.obtener_lista('inexistente@test.com')
+      end.to raise_error(UsuarioInexistenteError)
+    end
+  end
+
+  describe '#reset' do
+    it 'llama a delete_all en el repositorio de listas' do
+      expect(repositorio_listas).to receive(:delete_all)
+      servicio.reset
+    end
+  end
+end

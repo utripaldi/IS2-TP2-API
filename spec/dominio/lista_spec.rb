@@ -83,4 +83,10 @@ describe Lista do
     expect { lista.agregar(peli_extra) }.to raise_error(LimiteListaSuperadoError)
     expect(lista.contenidos.size).to eq(20)
   end
+
+  it 'devuelve la cantidad de contenidos de la lista' do
+    expect(lista.cantidad).to eq(0)
+    lista.agregar(pelicula)
+    expect(lista.cantidad).to eq(1)
+  end
 end
