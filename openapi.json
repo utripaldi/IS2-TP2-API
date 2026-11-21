@@ -45,8 +45,28 @@
             "description": "Operaciones para registrar y notificar visualizaciones de contenidos"
         },
         {
+            "name": "calificaciones",
+            "description": "Operaciones para registrar calificaciones de contenidos"
+        },
+        {
+            "name": "sugerencias",
+            "description": "Operaciones para obtener sugerencias de contenidos personalizadas"
+        },
+        {
+            "name": "novedades",
+            "description": "Operaciones para consultar las últimas novedades incorporadas al catálogo"
+        },
+        {
             "name": "reportes",
             "description": "Reportes y métricas consolidadas de contenidos"
+        },
+        {
+            "name": "lista",
+            "description": "Operaciones sobre la lista personalizada de contenidos del usuario"
+        },
+        {
+            "name": "sistema",
+            "description": "Operaciones del sistema, versión y configuración de pruebas"
         }
     ],
     "paths": {
@@ -492,6 +512,243 @@
                 }
             }
         },
+        "/calificaciones": {
+            "post": {
+                "summary": "Registrar una calificación",
+                "description": "Registra una calificación numérica (del 1 al 5) para un contenido previamente visualizado por el usuario identificado por su chat_id. Si el puntaje es >= 4 se considera like; si es <= 2 se considera dislike.",
+                "operationId": "Registrar calificacion",
+                "tags": [
+                    "calificaciones"
+                ],
+                "requestBody": {
+                    "description": "Datos de la calificación: chat_id del usuario, código del contenido visualizado y puntaje (1-5)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestRegistrarCalificacion"
+                            },
+                            "example": {
+                                "chat_id": "123456",
+                                "codigo": "P1",
+                                "puntaje": 5
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Calificación registrada exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response201Calificacion"
+                                },
+                                "example": {
+                                    "descripcion": "Inception",
+                                    "puntaje": 5
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Calificación inválida (por ejemplo puntaje fuera del rango 1..5)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response400ErrorCalificacion"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No se encontró el usuario o la visualización previa del contenido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response404ErrorCalificacion"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "El contenido ya fue calificado previamente para esa visualización",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response409ErrorCalificacion"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/sugerencias": {
+            "get": {
+                "summary": "Obtener sugerencias de contenidos",
+                "description": "Devuelve una lista de contenidos sugeridos para el usuario indicado por su email, descartando los contenidos totalmente vistos por el mismo.",
+                "operationId": "Obtener sugerencias",
+                "tags": [
+                    "sugerencias"
+                ],
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "query",
+                        "required": true,
+                        "description": "Email del usuario registrado",
+                        "schema": {
+                            "type": "string",
+                            "format": "email"
+                        },
+                        "example": "carlos@test.com"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista de contenidos sugeridos según el algoritmo activo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response200Sugerencias"
+                                },
+                                "examples": {
+                                    "por_likes": {
+                                        "summary": "Sugerencias ordenadas por popularidad (likes)",
+                                        "value": [
+                                            {
+                                                "codigo": "P1",
+                                                "titulo": "Inception",
+                                                "likes": 5
+                                            }
+                                        ]
+                                    },
+                                    "por_clima": {
+                                        "summary": "Sugerencias basadas en el pronóstico meteorológico",
+                                        "value": [
+                                            {
+                                                "codigo": "P1",
+                                                "titulo": "Inception",
+                                                "tipo": "pelicula",
+                                                "clima": "despejado"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Usuario inexistente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response404ErrorUsuarioInexistente"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/lista": {
+            "post": {
+                "summary": "Agregar contenido a mi lista",
+                "description": "Agrega una película, serie o miniserie completa a la lista personal del usuario a partir de su título.",
+                "operationId": "Agregar a mi lista",
+                "tags": [
+                    "lista"
+                ],
+                "parameters": [],
+                "requestBody": {
+                    "description": "Email del usuario y título del contenido a agregar",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestAgregarLista"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Contenido agregado exitosamente a la lista",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response201AgregarLista"
+                                },
+                                "example": {
+                                    "codigo": "P1",
+                                    "titulo": "Inception",
+                                    "tipo": "pelicula",
+                                    "cantidad": 8
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Límite máximo de contenidos superado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response400ErrorLista"
+                                },
+                                "example": {
+                                    "error": "Se alcanzó el límite máximo de 20 contenidos en la lista"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Usuario o contenido inexistente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response404ErrorLista"
+                                },
+                                "example": {
+                                    "error": "Usuario inexistente"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/novedades": {
+            "get": {
+                "summary": "Obtener novedades del catálogo",
+                "description": "Devuelve las 5 incorporaciones más recientes al catálogo de la plataforma ordenadas de forma descendente por fecha de incorporación.",
+                "operationId": "Obtener novedades",
+                "tags": [
+                    "novedades"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Lista de las últimas novedades incorporadas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response200Novedades"
+                                },
+                                "example": [
+                                    {
+                                        "codigo": "P1",
+                                        "titulo": "Inception",
+                                        "anio": 2010,
+                                        "tipo": "pelicula"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/reportes/calificaciones": {
             "get": {
                 "summary": "Reporte consolidado de calificaciones",
@@ -507,7 +764,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "": "#/components/schemas/Response200ReporteCalificaciones"
+                                    "$ref": "#/components/schemas/Response200ReporteCalificaciones"
                                 },
                                 "example": {
                                     "peliculas": [
@@ -540,6 +797,104 @@
                                             "dislikes": 2
                                         }
                                     ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reset": {
+            "post": {
+                "summary": "Reiniciar base de datos (ambiente de test)",
+                "description": "Borra todos los registros y reinicia el estado de la aplicación. Disponible únicamente en ambiente de test.",
+                "operationId": "Reset sistema",
+                "tags": [
+                    "sistema"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Base de datos y memoria reiniciadas exitosamente"
+                    }
+                }
+            }
+        },
+        "/forzar-sugerencias": {
+            "post": {
+                "summary": "Fijar algoritmo de sugerencias (ambiente de test)",
+                "description": "Fija la estrategia de sugerencias activa (likes o clima). Disponible únicamente en ambiente de test.",
+                "operationId": "Forzar algoritmo de sugerencias",
+                "tags": [
+                    "sistema"
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "algoritmo": {
+                                        "type": "string",
+                                        "enum": [
+                                            "likes",
+                                            "clima"
+                                        ],
+                                        "example": "likes"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Estrategia de sugerencia fijada",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "status": "ok",
+                                    "algoritmo_fijado": "likes"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/forzar-clima": {
+            "post": {
+                "summary": "Fijar situación climática simulada (ambiente de test)",
+                "description": "Fija el pronóstico simulado en el mock de clima. Disponible únicamente en ambiente de test.",
+                "operationId": "Forzar clima",
+                "tags": [
+                    "sistema"
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "clima": {
+                                        "type": "string",
+                                        "example": "lluvia hoy"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Clima simulado fijado",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "status": "ok",
+                                    "clima_fijado": "lluvia hoy"
                                 }
                             }
                         }
@@ -941,6 +1296,145 @@
                     }
                 }
             },
+            "RequestRegistrarCalificacion": {
+                "type": "object",
+                "properties": {
+                    "chat_id": {
+                        "type": "string",
+                        "description": "Identificador de chat de Telegram del usuario registrado",
+                        "example": "123456"
+                    },
+                    "codigo": {
+                        "type": "string",
+                        "description": "Código de la película o capítulo previamente visualizado",
+                        "example": "P1"
+                    },
+                    "puntaje": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5,
+                        "description": "Puntaje otorgado (de 1 a 5)",
+                        "example": 5
+                    }
+                },
+                "required": [
+                    "chat_id",
+                    "codigo",
+                    "puntaje"
+                ]
+            },
+            "Response201Calificacion": {
+                "type": "object",
+                "properties": {
+                    "descripcion": {
+                        "type": "string",
+                        "description": "Descripción del contenido calificado",
+                        "example": "Inception"
+                    },
+                    "puntaje": {
+                        "type": "integer",
+                        "description": "Puntaje otorgado",
+                        "example": 5
+                    }
+                }
+            },
+            "Response400ErrorCalificacion": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "La calificación es inválida"
+                    }
+                }
+            },
+            "Response404ErrorCalificacion": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "No se encontró la visualización"
+                    }
+                }
+            },
+            "Response409ErrorCalificacion": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "El contenido ya fue calificado"
+                    }
+                }
+            },
+            "SugerenciaItem": {
+                "type": "object",
+                "properties": {
+                    "codigo": {
+                        "type": "string",
+                        "example": "P1"
+                    },
+                    "titulo": {
+                        "type": "string",
+                        "example": "Inception"
+                    },
+                    "likes": {
+                        "type": "integer",
+                        "description": "Presente cuando la sugerencia es por likes",
+                        "example": 5
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "description": "Presente cuando la sugerencia es por clima (pelicula, miniserie, serie)",
+                        "example": "pelicula"
+                    },
+                    "clima": {
+                        "type": "string",
+                        "description": "Presente cuando la sugerencia es por clima",
+                        "example": "despejado"
+                    }
+                }
+            },
+            "Response200Sugerencias": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/SugerenciaItem"
+                }
+            },
+            "Response404ErrorUsuarioInexistente": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "Usuario inexistente"
+                    }
+                }
+            },
+            "NovedadItem": {
+                "type": "object",
+                "properties": {
+                    "codigo": {
+                        "type": "string",
+                        "example": "P1"
+                    },
+                    "titulo": {
+                        "type": "string",
+                        "example": "Inception"
+                    },
+                    "anio": {
+                        "type": "integer",
+                        "example": 2010
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "example": "pelicula"
+                    }
+                }
+            },
+            "Response200Novedades": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/NovedadItem"
+                }
+            },
             "ItemReporteCalificaciones": {
                 "type": "object",
                 "properties": {
@@ -978,20 +1472,79 @@
                     "peliculas": {
                         "type": "array",
                         "items": {
-                            "": "#/components/schemas/ItemReporteCalificaciones"
+                            "$ref": "#/components/schemas/ItemReporteCalificaciones"
                         }
                     },
                     "series": {
                         "type": "array",
                         "items": {
-                            "": "#/components/schemas/ItemReporteCalificaciones"
+                            "$ref": "#/components/schemas/ItemReporteCalificaciones"
                         }
                     },
                     "miniseries": {
                         "type": "array",
                         "items": {
-                            "": "#/components/schemas/ItemReporteCalificaciones"
+                            "$ref": "#/components/schemas/ItemReporteCalificaciones"
                         }
+                    }
+                }
+            },
+            "RequestAgregarLista": {
+                "type": "object",
+                "required": [
+                    "email",
+                    "titulo"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "description": "Email del usuario",
+                        "example": "juan@test.com"
+                    },
+                    "titulo": {
+                        "type": "string",
+                        "description": "Título de la obra completa (película, serie o miniserie)",
+                        "example": "Inception"
+                    }
+                }
+            },
+            "Response201AgregarLista": {
+                "type": "object",
+                "properties": {
+                    "codigo": {
+                        "type": "string",
+                        "example": "P1"
+                    },
+                    "titulo": {
+                        "type": "string",
+                        "example": "Inception"
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "example": "pelicula"
+                    },
+                    "cantidad": {
+                        "type": "integer",
+                        "example": 8
+                    }
+                }
+            },
+            "Response400ErrorLista": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "Se alcanzó el límite máximo de 20 contenidos en la lista"
+                    }
+                }
+            },
+            "Response404ErrorLista": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "Usuario inexistente"
                     }
                 }
             }
