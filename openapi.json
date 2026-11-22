@@ -684,7 +684,8 @@
                                     "codigo": "P1",
                                     "titulo": "Inception",
                                     "tipo": "pelicula",
-                                    "cantidad": 8
+                                    "cantidad": 8,
+                                    "agregado": true
                                 }
                             }
                         }
@@ -697,7 +698,8 @@
                                     "$ref": "#/components/schemas/Response400ErrorLista"
                                 },
                                 "example": {
-                                    "error": "Se alcanzó el límite máximo de 20 contenidos en la lista"
+                                    "error": "Se alcanzó el límite máximo de 20 contenidos en la lista",
+                                    "codigo_error": "lista_llena"
                                 }
                             }
                         }
@@ -710,7 +712,8 @@
                                     "$ref": "#/components/schemas/Response404ErrorLista"
                                 },
                                 "example": {
-                                    "error": "Usuario inexistente"
+                                    "error": "Contenido inexistente en el catálogo",
+                                    "codigo_error": "contenido_inexistente"
                                 }
                             }
                         }
@@ -1527,6 +1530,11 @@
                     "cantidad": {
                         "type": "integer",
                         "example": 8
+                    },
+                    "agregado": {
+                        "type": "boolean",
+                        "description": "Indica si el contenido se agregó o si ya estaba en la lista",
+                        "example": true
                     }
                 }
             },
@@ -1536,6 +1544,10 @@
                     "error": {
                         "type": "string",
                         "example": "Se alcanzó el límite máximo de 20 contenidos en la lista"
+                    },
+                    "codigo_error": {
+                        "type": "string",
+                        "example": "lista_llena"
                     }
                 }
             },
@@ -1544,7 +1556,11 @@
                 "properties": {
                     "error": {
                         "type": "string",
-                        "example": "Usuario inexistente"
+                        "example": "Contenido inexistente en el catálogo"
+                    },
+                    "codigo_error": {
+                        "type": "string",
+                        "example": "contenido_inexistente"
                     }
                 }
             }
