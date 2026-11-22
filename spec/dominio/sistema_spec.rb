@@ -508,6 +508,17 @@ describe 'Sistema' do
     end
   end
 
+  describe '#obtener_novedades' do
+    it 'delega en catalogo con el limite de novedades configurado' do
+      novedades_mock = instance_double('Novedades')
+      allow(catalogo).to receive(:obtener_novedades)
+        .with(Sistema::LIMITE_NOVEDADES)
+        .and_return(novedades_mock)
+
+      expect(sistema.obtener_novedades).to eq(novedades_mock)
+    end
+  end
+
   describe '#reporte_calificaciones' do
     it 'deberia instanciar y devolver ReporteCalificaciones' do
       reporte_mock = instance_double(ReporteCalificaciones)

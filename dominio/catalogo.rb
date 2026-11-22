@@ -1,5 +1,5 @@
 require_relative './errores'
-require_relative './contenidos'
+require_relative './novedades'
 require_relative './capitulo_nuevo'
 require_relative './pelicula'
 require_relative './miniserie'
@@ -68,10 +68,12 @@ class Catalogo
     @repositorio_peliculas.all + @repositorio_miniseries.all + @repositorio_series.all
   end
 
-  def obtener_novedades
-    contenidos = Contenidos.new
-    todos_los_contenidos.each { |contenido| contenidos.agregar(contenido) }
-    contenidos.mas_recientes
+  def obtener_novedades(cantidad)
+    recientes = todos_los_contenidos
+                .sort_by(&:fecha_hora_actualizacion)
+                .reverse
+                .first(cantidad)
+    Novedades.new(recientes)
   end
 
   def reset

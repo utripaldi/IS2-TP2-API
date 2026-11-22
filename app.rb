@@ -350,15 +350,7 @@ end
 get '/novedades' do
   novedades = sistema.obtener_novedades
   status 200
-  datos = novedades.map do |contenido|
-    {
-      codigo: contenido.codigo,
-      titulo: contenido.titulo,
-      anio: contenido.anio,
-      tipo: contenido.class.name.downcase
-    }
-  end
-  json(datos)
+  json MapeadorNovedades.to_json(novedades)
 end
 
 get '/reportes/calificaciones' do

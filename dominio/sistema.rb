@@ -9,6 +9,7 @@ require_relative './reporte_calificaciones'
 
 class Sistema
   LIMITE_SUGERENCIAS = 5
+  LIMITE_NOVEDADES = 5
 
   attr_reader :notificador, :sugerencias_likes, :sugerencias_clima,
               :proveedor_clima, :algoritmos_sugerencias, :catalogo, :interacciones
@@ -112,7 +113,7 @@ class Sistema
   end
 
   def obtener_novedades
-    @catalogo.obtener_novedades
+    @catalogo.obtener_novedades(LIMITE_NOVEDADES)
   end
 
   def reporte_calificaciones

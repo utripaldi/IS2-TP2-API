@@ -123,11 +123,11 @@ describe Catalogo do
       allow(contenido).to receive(:fecha_hora_actualizacion).and_return(fecha_actual - (index * 60))
     end
 
-    novedades = catalogo.obtener_novedades
+    novedades = catalogo.obtener_novedades(5)
 
     esperados = contenidos.first(5)
-    esperados.each { |contenido| expect(novedades.siguiente).to eq(contenido) }
-    expect(novedades.hay_siguiente?).to be(false)
+    expect(novedades).to be_a(Novedades)
+    expect(novedades.to_a).to eq(esperados)
   end
 
   describe '#buscar_por_titulo' do
