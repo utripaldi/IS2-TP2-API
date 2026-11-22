@@ -84,6 +84,10 @@ class Sistema
     @catalogo.repositorio_miniseries.all
   end
 
+  def series
+    @catalogo.repositorio_series.all
+  end
+
   def detalle_contenido(codigo)
     @catalogo.detalle_contenido(codigo)
   end

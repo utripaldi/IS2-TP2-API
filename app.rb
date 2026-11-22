@@ -254,6 +254,19 @@ post '/series' do
   end
 end
 
+get '/series' do
+  series = sistema.series
+
+  status 200
+  json(series.map do |s|
+    { :codigo => s.codigo, :titulo => s.titulo, :genero => s.genero, :año => s.anio,
+      :temporadas => s.temporadas.values.map do |t|
+        capitulos = t.capitulos.values.map { |c| { :numero => c.numero, :codigo => c.codigo } }
+        { :numero => t.numero, :capitulos => capitulos }
+      end }
+  end)
+end
+
 post '/visualizaciones' do
   sistema.registrar_visualizacion(@params[:email], @params[:codigo])
   status 201

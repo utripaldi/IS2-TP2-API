@@ -432,6 +432,27 @@
                         }
                     }
                 }
+            },
+            "get": {
+                "summary": "Obtener todas las series",
+                "description": "Obtiene la lista de todas las series disponibles en el catálogo, incluyendo sus temporadas y capítulos",
+                "parameters": [],
+                "operationId": "Obtener series",
+                "responses": {
+                    "200": {
+                        "description": "Lista de series obtenida exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response200TodasSeries"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "series"
+                ]
             }
         },
         "/visualizaciones": {
@@ -1175,6 +1196,58 @@
                         "año": {
                             "type": "integer",
                             "example": 2019
+                        }
+                    }
+                }
+            },
+            "Response200TodasSeries": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "codigo": {
+                            "type": "string",
+                            "example": "S1"
+                        },
+                        "titulo": {
+                            "type": "string",
+                            "example": "Stranger Things"
+                        },
+                        "genero": {
+                            "type": "string",
+                            "example": "Ficción"
+                        },
+                        "año": {
+                            "type": "integer",
+                            "example": 2016
+                        },
+                        "temporadas": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "numero": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "capitulos": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "numero": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "codigo": {
+                                                    "type": "string",
+                                                    "example": "EP1"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
