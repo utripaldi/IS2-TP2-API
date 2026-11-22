@@ -1,5 +1,4 @@
 # language: es
-@wip
 Característica: Sugerencia detallada (US 3.3)
   Como usuario
   Quiero recibir una sugerencia detallada con información enriquecida y sinopsis
@@ -28,6 +27,9 @@ Característica: Sugerencia detallada (US 3.3)
   Escenario: SD2 - Contenido ya visualizado por el usuario no se sugiere
     Dado que existe la película "P1" titulada "Inception"
     Y existe la película "P2" titulada "Interstellar"
+    Y que OMDB contiene los datos de "Interstellar":
+      | Director          | Actores                            | Sinopsis                                                          |
+      | Christopher Nolan | Matthew McConaughey, Anne Hathaway | Un grupo de científicos viaja al espacio para salvar a la humanidad. |
     Y el usuario "juan@test.com" ya visualizó "P1"
     Cuando el usuario "juan@test.com" solicita sugerencias
     Entonces la sugerencia es "Interstellar"
