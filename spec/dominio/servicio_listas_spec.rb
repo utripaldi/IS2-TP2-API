@@ -16,7 +16,7 @@ describe ServicioListas do
   subject(:servicio) { described_class.new(repositorio_usuarios, catalogo, repositorio_listas) }
 
   describe '#agregar_a_mi_lista' do
-    it 'agrega contenido a la lista del usuario, la guarda y devuelve el contenido' do
+    it 'agrega contenido a la lista, la guarda y devuelve el resultado' do
       allow(repositorio_usuarios).to receive(:buscar_por_email)
         .with('juan@test.com').and_return(usuario)
       allow(catalogo).to receive(:buscar_por_titulo).with('Inception').and_return(pelicula)
@@ -25,9 +25,21 @@ describe ServicioListas do
 
       resultado = servicio.agregar_a_mi_lista('juan@test.com', 'Inception')
 
-      expect(resultado).to eq(pelicula)
-      expect(lista.contiene?(pelicula)).to be true
-      expect(lista.cantidad).to eq(1)
+      expect(resultado).to have_attributes(contenido: pelicula, cantidad: 1)
+      expect(resultado.agregado?).to be true
+    end
+
+    it 'informa que un contenido repetido no fue agregado ni vuelve a guardar la lista' do
+      lista.agregar(pelicula)
+      allow(repositorio_usuarios).to receive(:buscar_por_email).and_return(usuario)
+      allow(catalogo).to receive(:buscar_por_titulo).and_return(pelicula)
+      allow(repositorio_listas).to receive(:buscar_por_usuario).and_return(lista)
+      expect(repositorio_listas).not_to receive(:save)
+
+      resultado = servicio.agregar_a_mi_lista('juan@test.com', 'Inception')
+
+      expect(resultado.agregado?).to be false
+      expect(resultado.cantidad).to eq(1)
     end
 
     it 'lanza UsuarioInexistenteError si el usuario no existe' do

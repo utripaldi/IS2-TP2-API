@@ -15,11 +15,12 @@ class Lista
 
   def agregar(contenido)
     validar_contenido(contenido)
-    return if contiene?(contenido)
+    return false if contiene?(contenido)
 
     raise LimiteListaSuperadoError if @contenidos.size >= LIMITE_MAXIMO
 
     @contenidos << contenido
+    true
   end
 
   def contiene?(contenido_o_codigo)

@@ -289,22 +289,27 @@ rescue UsuarioInexistenteError
 end
 
 post '/lista' do
-  contenido = servicio_listas.agregar_a_mi_lista(@params[:email], @params[:titulo])
-  lista = servicio_listas.obtener_lista(@params[:email])
+  resultado = servicio_listas.agregar_a_mi_lista(@params[:email], @params[:titulo])
+  contenido = resultado.contenido
 
   status 201
   {
     codigo: contenido.codigo, titulo: contenido.titulo,
-    tipo: contenido.tipo, cantidad: lista.cantidad
+    tipo: contenido.tipo, cantidad: resultado.cantidad,
+    agregado: resultado.agregado?
   }.to_json
 rescue UsuarioInexistenteError
-  halt 404, { error: 'Usuario inexistente' }.to_json
+  halt 404, { error: 'Usuario inexistente', codigo_error: 'usuario_inexistente' }.to_json
 rescue ContenidoInexistenteError
-  halt 404, { error: 'Contenido inexistente en el catálogo' }.to_json
+  halt 404,
+       { error: 'Contenido inexistente en el catálogo',
+         codigo_error: 'contenido_inexistente' }.to_json
 rescue LimiteListaSuperadoError
-  halt 400, { error: 'Se alcanzó el límite máximo de 20 contenidos en la lista' }.to_json
+  halt 400,
+       { error: 'Se alcanzó el límite máximo de 20 contenidos en la lista',
+         codigo_error: 'lista_llena' }.to_json
 rescue DatoInvalidoError => e
-  halt 400, { error: e.message }.to_json
+  halt 400, { error: e.message, codigo_error: 'datos_invalidos' }.to_json
 end
 
 post '/forzar-sugerencias' do

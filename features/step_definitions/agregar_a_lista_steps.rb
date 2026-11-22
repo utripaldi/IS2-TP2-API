@@ -6,8 +6,13 @@ def servicio_listas_test
   Sinatra::Application.settings.servicio_listas
 end
 
-def verificar_contenido_en_lista(titulo, email)
+def verificar_respuesta_de_agregado
   expect(last_response.status).to eq(201)
+  expect(JSON.parse(last_response.body)['agregado']).to be true
+end
+
+def verificar_contenido_en_lista(titulo, email)
+  verificar_respuesta_de_agregado
   lista = servicio_listas_test.obtener_lista(email)
   expect(lista.contenidos.any? { |c| c.titulo == titulo }).to be true
 end
@@ -71,6 +76,7 @@ end
 
 Entonces('la película {string} no se duplica en la lista de {string}') do |titulo, email|
   expect(last_response.status).to eq(201)
+  expect(JSON.parse(last_response.body)['agregado']).to be false
   lista = servicio_listas_test.obtener_lista(email)
   coincidencias = lista.contenidos.count { |c| c.titulo == titulo }
   expect(coincidencias).to eq(1)

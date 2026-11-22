@@ -26,8 +26,9 @@ describe Lista do
   end
 
   it 'permite agregar una película a la lista' do
-    lista.agregar(pelicula)
+    resultado = lista.agregar(pelicula)
 
+    expect(resultado).to be true
     expect(lista.contenidos.size).to eq(1)
     expect(lista.contiene?(pelicula)).to be true
   end
@@ -43,8 +44,9 @@ describe Lista do
 
   it 'no duplica un contenido si ya se encuentra en la lista' do
     lista.agregar(pelicula)
-    lista.agregar(pelicula)
+    resultado = lista.agregar(pelicula)
 
+    expect(resultado).to be false
     expect(lista.contenidos.size).to eq(1)
   end
 

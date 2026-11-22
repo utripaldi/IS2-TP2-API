@@ -1,5 +1,6 @@
 require_relative './errores'
 require_relative './lista'
+require_relative './resultado_agregar_lista'
 
 class ServicioListas
   def initialize(repositorio_usuarios, catalogo, repositorio_listas)
@@ -16,9 +17,9 @@ class ServicioListas
     raise ContenidoInexistenteError if contenido.nil?
 
     lista = @repositorio_listas.buscar_por_usuario(usuario)
-    lista.agregar(contenido)
-    @repositorio_listas.save(lista)
-    contenido
+    agregado = lista.agregar(contenido)
+    @repositorio_listas.save(lista) if agregado
+    ResultadoAgregarLista.new(contenido, lista.cantidad, agregado)
   end
 
   def obtener_lista(email)
