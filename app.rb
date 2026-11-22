@@ -301,9 +301,9 @@ rescue DatoInvalidoError
 end
 
 get '/sugerencias' do
-  sugerencias = sistema.obtener_sugerencias(params[:email])
+  sugerencias = servicio_sugerencias.obtener_sugerencias(params[:email])
   status 200
-  json(sugerencias)
+  json MapeadorSugerencias.to_json(sugerencias)
 rescue UsuarioInexistenteError
   halt 404, { error: 'Usuario inexistente' }.to_json
 end

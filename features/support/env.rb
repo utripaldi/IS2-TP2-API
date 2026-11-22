@@ -20,7 +20,11 @@ interacciones = Interacciones.new(RepositorioVisualizaciones.new,
                                   RepositorioCalificaciones.new)
 Sinatra::Application.set :sistema,
                          Sistema.new(RepositorioUsuarios.new, catalogo, interacciones,
-                                     NotificadorMock.new, ProveedorClimaMock.new)
+                                     NotificadorMock.new)
+Sinatra::Application.set :servicio_sugerencias,
+                         ServicioSugerencias.new(RepositorioUsuarios.new, catalogo, interacciones,
+                                                 ProveedorClimaMock.new,
+                                                 ProveedorOmdbApi.new(Configuration.omdb_api_key))
 
 class TestAuthHelperMiddleware
   ADMIN_PREFIXES = ['/peliculas', '/series', '/miniseries', '/visualizaciones',

@@ -59,4 +59,3 @@ describe ProveedorOmdbApi do
     expect(proveedor.obtener_detalles('Invalida')).to be_nil
   end
 end
-

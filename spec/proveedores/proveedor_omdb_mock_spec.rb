@@ -20,4 +20,3 @@ describe ProveedorOmdbMock do
     expect(detalles.sinopsis).to eq('Robo de sueños')
   end
 end
-
