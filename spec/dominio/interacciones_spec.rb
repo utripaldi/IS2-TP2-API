@@ -1,5 +1,4 @@
 require 'spec_helper'
-require_relative '../../dominio/contenidos'
 require_relative '../../dominio/interacciones'
 require_relative '../../dominio/usuario'
 require_relative '../../dominio/pelicula'
@@ -103,15 +102,10 @@ describe Interacciones do
         allow(contenido2).to receive(:usuario_dio_dislike?).with([calif1]).and_return(false)
         allow(contenido2).to receive(:usuario_dio_dislike?).with([calif2]).and_return(false)
 
-        contenidos = Contenidos.new
-        contenidos.agregar(contenido)
-        contenidos.agregar(contenido2)
-        metricas = interacciones.metricas_por_contenidos(contenidos)
+        metricas = interacciones.metricas_por_contenidos([contenido, contenido2])
 
-        expect(metricas['P1'].likes).to eq(1)
-        expect(metricas['P1'].dislikes).to eq(1)
-        expect(metricas['P2'].likes).to eq(0)
-        expect(metricas['P2'].dislikes).to eq(0)
+        expect(metricas['P1']).to eq({ likes: 1, dislikes: 1 })
+        expect(metricas['P2']).to eq({ likes: 0, dislikes: 0 })
       end
     end
   end

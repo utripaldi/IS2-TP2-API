@@ -1,19 +1,25 @@
 class ContenidoCalificado
-  attr_reader :codigo, :titulo, :genero, :anio, :metrica
+  attr_reader :contenido, :likes, :dislikes
 
-  def initialize(codigo:, titulo:, genero:, anio:, metrica:)
-    @codigo = codigo
-    @titulo = titulo
-    @genero = genero
-    @anio = anio
-    @metrica = metrica
+  def initialize(contenido, likes: 0, dislikes: 0)
+    @contenido = contenido
+    @likes = likes
+    @dislikes = dislikes
   end
 
-  def likes
-    @metrica.likes
+  def codigo
+    @contenido.codigo
   end
 
-  def dislikes
-    @metrica.dislikes
+  def titulo
+    @contenido.titulo
+  end
+
+  def genero
+    @contenido.genero
+  end
+
+  def anio
+    @contenido.anio
   end
 end

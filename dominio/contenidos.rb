@@ -1,9 +1,14 @@
 class Contenidos
+  include Enumerable
   NOVEDADES_CANTIDAD = 5
 
   def initialize
     @contenidos = []
     @indice = 0
+  end
+
+  def each(&block)
+    @contenidos.each(&block)
   end
 
   def agregar(contenido)

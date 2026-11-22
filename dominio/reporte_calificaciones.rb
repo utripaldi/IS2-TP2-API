@@ -2,49 +2,35 @@ require_relative './pelicula'
 require_relative './serie'
 require_relative './miniserie'
 require_relative './contenido_calificado'
-require_relative './contenidos_calificados'
-require_relative './metrica_contenido'
 
 class ReporteCalificaciones
+  attr_reader :peliculas, :series, :miniseries
+
   def initialize(catalogo, interacciones)
     @catalogo = catalogo
     @interacciones = interacciones
-  end
-
-  def peliculas
-    contenidos_calificados(Pelicula)
-  end
-
-  def series
-    contenidos_calificados(Serie)
-  end
-
-  def miniseries
-    contenidos_calificados(Miniserie)
+    construir_reporte
   end
 
   private
 
-  def contenidos_calificados(clase)
-    contenidos = @catalogo.contenidos
+  def construir_reporte
+    contenidos = @catalogo.todos_los_contenidos
     metricas = @interacciones.metricas_por_contenidos(contenidos)
-    seleccionados = contenidos.de_tipo(clase)
-    calificados = ContenidosCalificados.new
-    while seleccionados.hay_siguiente?
-      calificados.agregar(calificado(seleccionados.siguiente, metricas))
-    end
 
-    calificados
+    @peliculas = armar_grupo(contenidos.select { |c| c.is_a?(Pelicula) }, metricas)
+    @series = armar_grupo(contenidos.select { |c| c.is_a?(Serie) }, metricas)
+    @miniseries = armar_grupo(contenidos.select { |c| c.is_a?(Miniserie) }, metricas)
   end
 
-  def calificado(contenido, metricas)
-    metrica = metricas[contenido.codigo] || MetricaContenido.new(likes: 0, dislikes: 0)
-    ContenidoCalificado.new(
-      codigo: contenido.codigo,
-      titulo: contenido.titulo,
-      genero: contenido.genero,
-      anio: contenido.anio,
-      metrica: metrica
-    )
+  def armar_grupo(contenidos, metricas)
+    contenidos.map do |c|
+      m = metricas[c.codigo]
+      ContenidoCalificado.new(
+        c,
+        likes: m ? m[:likes] : 0,
+        dislikes: m ? m[:dislikes] : 0
+      )
+    end
   end
 end

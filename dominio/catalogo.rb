@@ -68,12 +68,6 @@ class Catalogo
     @repositorio_peliculas.all + @repositorio_miniseries.all + @repositorio_series.all
   end
 
-  def contenidos
-    contenidos = Contenidos.new
-    todos_los_contenidos.each { |contenido| contenidos.agregar(contenido) }
-    contenidos
-  end
-
   def obtener_novedades
     contenidos = Contenidos.new
     todos_los_contenidos.each { |contenido| contenidos.agregar(contenido) }
