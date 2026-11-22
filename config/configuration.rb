@@ -38,4 +38,8 @@ class Configuration
   def self.admin_api_key
     ENV['ADMIN_API_KEY'] || (ENV['APP_MODE'] == 'production' ? nil : 'test_admin_api_key')
   end
+
+  def self.omdb_api_key
+    ENV['OMDB_API_KEY'] || (ENV['APP_MODE'] == 'production' ? nil : 'test_omdb_key')
+  end
 end
