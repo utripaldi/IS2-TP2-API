@@ -3,18 +3,14 @@ require_relative './catalogo'
 require_relative './interacciones'
 require_relative './errores'
 require_relative './gestor_visualizaciones'
-require_relative './sugerencias_likes'
-require_relative './sugerencias_clima'
 require_relative './reporte_calificaciones'
 
 class Sistema
-  LIMITE_SUGERENCIAS = 5
   LIMITE_NOVEDADES = 5
 
-  attr_reader :notificador, :sugerencias_likes, :sugerencias_clima,
-              :proveedor_clima, :algoritmos_sugerencias, :catalogo, :interacciones
+  attr_reader :notificador, :catalogo, :interacciones
 
-  def initialize(repositorio_usuarios, catalogo, interacciones, notificador, proveedor_clima)
+  def initialize(repositorio_usuarios, catalogo, interacciones, notificador)
     @repositorio_usuarios = repositorio_usuarios
     @catalogo = catalogo
     @interacciones = interacciones
@@ -22,19 +18,12 @@ class Sistema
     @gestor_visualizaciones = GestorVisualizaciones.new(
       repositorio_usuarios, catalogo, interacciones.visualizaciones, notificador
     )
-    @sugerencias_likes = SugerenciasLikes.new(@catalogo, interacciones.visualizaciones,
-                                              interacciones)
-    @sugerencias_clima = SugerenciasClima.new(@catalogo, interacciones.visualizaciones,
-                                              proveedor_clima)
-    @algoritmos_sugerencias = { 'likes' => @sugerencias_likes, 'clima' => @sugerencias_clima }
-    @algoritmo_forzado = nil
   end
 
   def reset
     @repositorio_usuarios.delete_all
     @catalogo.reset
     @interacciones.reset
-    @algoritmo_forzado = nil
   end
 
   def crear_usuario(email, nombre, chat_id, username)
@@ -92,28 +81,8 @@ class Sistema
     @catalogo.detalle_contenido(codigo)
   end
 
-  def forzar_algoritmo_sugerencias(algoritmo)
-    @algoritmo_forzado = algoritmo
-  end
-
-  def forzar_clima(proveedor_clima)
-    @sugerencias_clima.proveedor_clima = proveedor_clima
-  end
-
   def forzar_fecha_hora(proveedor_fecha)
     @catalogo.proveedor_fecha = proveedor_fecha
-  end
-
-  def obtener_sugerencias(email)
-    usuario = @repositorio_usuarios.buscar_por_email(email)
-    raise UsuarioInexistenteError if usuario.nil?
-
-    sugerencias = []
-    algoritmos_sugerencias_ordenados.each do |algoritmo|
-      sugerencias = algoritmo.sugerir(usuario, LIMITE_SUGERENCIAS)
-      break if sugerencias.any?
-    end
-    sugerencias
   end
 
   def obtener_novedades
@@ -122,14 +91,5 @@ class Sistema
 
   def reporte_calificaciones
     ReporteCalificaciones.new(@catalogo, @interacciones)
-  end
-
-  private
-
-  def algoritmos_sugerencias_ordenados
-    return @algoritmos_sugerencias.values.shuffle unless @algoritmo_forzado
-
-    elegido = @algoritmos_sugerencias.fetch(@algoritmo_forzado)
-    [elegido] + (@algoritmos_sugerencias.values - [elegido])
   end
 end

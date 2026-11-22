@@ -33,9 +33,12 @@ configure do
   interacciones = Interacciones.new(RepositorioVisualizaciones.new,
                                     RepositorioCalificaciones.new)
   repo_usuarios = RepositorioUsuarios.new
-  set :sistema, Sistema.new(repo_usuarios, catalogo, interacciones,
-                            notificador, ProveedorClimaOpenMeteo.new)
+  proveedor_omdb = ProveedorOmdbApi.new(Configuration.omdb_api_key)
+  set :sistema, Sistema.new(repo_usuarios, catalogo, interacciones, notificador)
   set :servicio_listas, ServicioListas.new(repo_usuarios, catalogo, RepositorioListas.new)
+  set :servicio_sugerencias, ServicioSugerencias.new(repo_usuarios, catalogo, interacciones,
+                                                     ProveedorClimaOpenMeteo.new,
+                                                     proveedor_omdb)
   use LogMiddleware
   use AuthMiddleware
   customer_logger.info('Iniciando sistema...')
@@ -76,6 +79,10 @@ end
 
 def servicio_listas
   settings.servicio_listas
+end
+
+def servicio_sugerencias
+  settings.servicio_sugerencias
 end
 
 def registrar_peliculas_desde_json(lista)
@@ -167,8 +174,8 @@ post '/reset' do
   requerir_ambiente_test
   sistema.reset
   servicio_listas.reset
+  servicio_sugerencias.reset
   sistema.forzar_fecha_hora(ProveedorFechaHoraReal.new)
-  sistema.forzar_clima(ProveedorClimaOpenMeteo.new)
   status 200
 end
 
@@ -329,7 +336,7 @@ post '/forzar-sugerencias' do
   requerir_ambiente_test
 
   algoritmo = @params ? @params[:algoritmo] : nil
-  sistema.forzar_algoritmo_sugerencias(algoritmo)
+  servicio_sugerencias.forzar_algoritmo(algoritmo)
   status 200
   { status: 'ok', algoritmo_fijado: algoritmo }.to_json
 end
@@ -346,7 +353,7 @@ post '/forzar-clima' do
                       mock.forzar(clima)
                       mock
                     end
-  sistema.forzar_clima(proveedor_clima)
+  servicio_sugerencias.forzar_clima(proveedor_clima)
   status 200
   { status: 'ok', clima_fijado: clima }.to_json
 end
