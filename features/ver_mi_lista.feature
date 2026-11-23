@@ -31,13 +31,12 @@ Característica: Ver mi lista (US 5.2)
       | Series     | Stranger Things  | Terror          | 2016 |
       | Miniseries | Band of Brothers | Bélico          | 2001 |
       | Miniseries | Chernobyl        | Drama           | 2019 |
-  @wip
+
   Escenario: VL2 - Consulta de lista sin contenidos
     Dado que el usuario "juan@test.com" no tiene contenidos en su lista
     Cuando el usuario "juan@test.com" consulta su lista
     Entonces se devuelve una lista vacía
 
-  @wip
   Escenario: VL3 - Rechazar consulta de lista para un usuario inexistente
     Dado que no existe ningún usuario con mail "inexistente@test.com"
     Cuando el usuario "inexistente@test.com" consulta su lista

@@ -336,6 +336,8 @@ get '/lista' do
   lista = servicio_listas.obtener_lista(params[:email])
   status 200
   json MapeadorLista.to_json(lista)
+rescue UsuarioInexistenteError
+  halt 404, { error: 'Usuario inexistente', codigo_error: 'usuario_inexistente' }.to_json
 end
 
 post '/forzar-sugerencias' do
