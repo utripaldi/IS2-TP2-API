@@ -75,12 +75,16 @@ describe ServicioListas do
   end
 
   describe '#obtener_lista' do
-    it 'devuelve la lista del usuario' do
+    it 'devuelve la lista con los contenidos del usuario' do
+      lista.agregar(pelicula)
       allow(repositorio_usuarios).to receive(:buscar_por_email)
         .with('juan@test.com').and_return(usuario)
       allow(repositorio_listas).to receive(:buscar_por_usuario).with(usuario).and_return(lista)
 
-      expect(servicio.obtener_lista('juan@test.com')).to eq(lista)
+      resultado = servicio.obtener_lista('juan@test.com')
+
+      expect(resultado).to eq(lista)
+      expect(resultado.contenidos).to contain_exactly(pelicula)
     end
 
     it 'lanza UsuarioInexistenteError si el usuario no existe' do
