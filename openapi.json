@@ -689,6 +689,76 @@
             }
         },
         "/lista": {
+            "get": {
+                "summary": "Ver mi lista",
+                "description": "Devuelve los contenidos guardados por el usuario, agrupados por tipo y ordenados alfabéticamente por título.",
+                "operationId": "Ver mi lista",
+                "tags": [
+                    "lista"
+                ],
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "query",
+                        "required": true,
+                        "description": "Email del usuario cuya lista se desea consultar",
+                        "schema": {
+                            "type": "string",
+                            "format": "email"
+                        },
+                        "example": "juan@test.com"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista del usuario agrupada por tipo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response200VerLista"
+                                },
+                                "example": {
+                                    "peliculas": [
+                                        {
+                                            "titulo": "Avatar",
+                                            "genero": "Ciencia Ficción",
+                                            "anio": 2009
+                                        }
+                                    ],
+                                    "series": [
+                                        {
+                                            "titulo": "Breaking Bad",
+                                            "genero": "Drama",
+                                            "anio": 2008
+                                        }
+                                    ],
+                                    "miniseries": [
+                                        {
+                                            "titulo": "Chernobyl",
+                                            "genero": "Drama",
+                                            "anio": 2019
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Usuario inexistente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response404ErrorLista"
+                                },
+                                "example": {
+                                    "error": "Usuario inexistente",
+                                    "codigo_error": "usuario_inexistente"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
             "post": {
                 "summary": "Agregar contenido a mi lista",
                 "description": "Agrega una película, serie o miniserie completa a la lista personal del usuario a partir de su título.",
@@ -1576,6 +1646,56 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/ItemReporteCalificaciones"
+                        }
+                    }
+                }
+            },
+            "ItemLista": {
+                "type": "object",
+                "required": [
+                    "titulo",
+                    "genero",
+                    "anio"
+                ],
+                "properties": {
+                    "titulo": {
+                        "type": "string",
+                        "example": "Avatar"
+                    },
+                    "genero": {
+                        "type": "string",
+                        "example": "Ciencia Ficción"
+                    },
+                    "anio": {
+                        "type": "integer",
+                        "example": 2009
+                    }
+                }
+            },
+            "Response200VerLista": {
+                "type": "object",
+                "required": [
+                    "peliculas",
+                    "series",
+                    "miniseries"
+                ],
+                "properties": {
+                    "peliculas": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ItemLista"
+                        }
+                    },
+                    "series": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ItemLista"
+                        }
+                    },
+                    "miniseries": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ItemLista"
                         }
                     }
                 }
