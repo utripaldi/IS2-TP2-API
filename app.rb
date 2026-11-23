@@ -332,6 +332,12 @@ rescue DatoInvalidoError => e
   halt 400, { error: e.message, codigo_error: 'datos_invalidos' }.to_json
 end
 
+get '/lista' do
+  lista = servicio_listas.obtener_lista(params[:email])
+  status 200
+  json MapeadorLista.to_json(lista)
+end
+
 post '/forzar-sugerencias' do
   requerir_ambiente_test
 
