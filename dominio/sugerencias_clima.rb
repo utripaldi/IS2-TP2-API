@@ -1,5 +1,6 @@
 require_relative './estrategia_sugerencias'
 require_relative './errores'
+require_relative './sugerencia_clima'
 
 class SugerenciasClima < EstrategiaSugerencias
   attr_accessor :proveedor_clima
@@ -15,12 +16,7 @@ class SugerenciasClima < EstrategiaSugerencias
     candidatos = contenidos_elegibles(usuario).select { |c| c.is_a?(tipo_clase) }
 
     sugerencias = candidatos.map do |c|
-      {
-        codigo: c.codigo,
-        titulo: c.titulo,
-        tipo: c.tipo,
-        clima: pronostico.situacion
-      }
+      SugerenciaClima.new(c, pronostico.situacion)
     end
 
     limite ? sugerencias.first(limite) : sugerencias

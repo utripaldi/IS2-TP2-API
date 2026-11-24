@@ -1,5 +1,6 @@
 require_relative './estrategia_sugerencias'
 require_relative './interacciones'
+require_relative './sugerencia_likes'
 
 class SugerenciasLikes < EstrategiaSugerencias
   def initialize(catalogo, repositorio_visualizaciones, interacciones)
@@ -12,12 +13,11 @@ class SugerenciasLikes < EstrategiaSugerencias
     likes_map = @interacciones.likes_por_contenidos(candidatos)
 
     con_likes = candidatos.map do |contenido|
-      { codigo: contenido.codigo, titulo: contenido.titulo,
-        likes: likes_map[contenido.codigo] }
+      SugerenciaLikes.new(contenido, likes_map[contenido.codigo])
     end
 
-    ordenados = con_likes.select { |c| c[:likes].positive? }
-                         .sort_by { |c| -c[:likes] }
+    ordenados = con_likes.select { |sug| sug.likes.positive? }
+                         .sort_by { |sug| -sug.likes }
 
     limite ? ordenados.first(limite) : ordenados
   end

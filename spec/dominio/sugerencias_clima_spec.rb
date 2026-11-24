@@ -29,9 +29,10 @@ describe SugerenciasClima do
     sugerencias = sugerencias_clima.sugerir(usuario)
 
     expect(sugerencias.size).to eq(1)
-    expect(sugerencias.first[:titulo]).to eq('Inception')
-    expect(sugerencias.first[:tipo]).to eq(:pelicula)
-    expect(sugerencias.first[:clima]).to eq(:lluvia_hoy)
+    expect(sugerencias.first).to be_a(SugerenciaClima)
+    expect(sugerencias.first.titulo).to eq('Inception')
+    expect(sugerencias.first.tipo).to eq(:pelicula)
+    expect(sugerencias.first.clima).to eq(:lluvia_hoy)
   end
 
   it 'sugiere miniseries cuando el pronostico indica lluvia dos dias' do
@@ -39,9 +40,10 @@ describe SugerenciasClima do
     sugerencias = sugerencias_clima.sugerir(usuario)
 
     expect(sugerencias.size).to eq(1)
-    expect(sugerencias.first[:titulo]).to eq('Chernobyl')
-    expect(sugerencias.first[:tipo]).to eq(:miniserie)
-    expect(sugerencias.first[:clima]).to eq(:lluvia_2_dias)
+    expect(sugerencias.first).to be_a(SugerenciaClima)
+    expect(sugerencias.first.titulo).to eq('Chernobyl')
+    expect(sugerencias.first.tipo).to eq(:miniserie)
+    expect(sugerencias.first.clima).to eq(:lluvia_2_dias)
   end
 
   it 'sugiere series cuando el pronostico indica lluvia tres dias' do
@@ -49,9 +51,10 @@ describe SugerenciasClima do
     sugerencias = sugerencias_clima.sugerir(usuario)
 
     expect(sugerencias.size).to eq(1)
-    expect(sugerencias.first[:titulo]).to eq('Breaking Bad')
-    expect(sugerencias.first[:tipo]).to eq(:serie)
-    expect(sugerencias.first[:clima]).to eq(:lluvia_3_dias)
+    expect(sugerencias.first).to be_a(SugerenciaClima)
+    expect(sugerencias.first.titulo).to eq('Breaking Bad')
+    expect(sugerencias.first.tipo).to eq(:serie)
+    expect(sugerencias.first.clima).to eq(:lluvia_3_dias)
   end
 
   it 'sugiere peliculas cuando el pronostico indica despejado' do
@@ -59,9 +62,10 @@ describe SugerenciasClima do
     sugerencias = sugerencias_clima.sugerir(usuario)
 
     expect(sugerencias.size).to eq(1)
-    expect(sugerencias.first[:titulo]).to eq('Inception')
-    expect(sugerencias.first[:tipo]).to eq(:pelicula)
-    expect(sugerencias.first[:clima]).to eq(:despejado)
+    expect(sugerencias.first).to be_a(SugerenciaClima)
+    expect(sugerencias.first.titulo).to eq('Inception')
+    expect(sugerencias.first.tipo).to eq(:pelicula)
+    expect(sugerencias.first.clima).to eq(:despejado)
   end
 
   it 'no sugiere contenidos que el usuario ya vio totalmente' do

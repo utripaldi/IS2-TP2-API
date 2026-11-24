@@ -36,8 +36,9 @@ describe SugerenciasLikes do
 
     sugerencias = sugerencias_likes.sugerir(usuario)
     expect(sugerencias.size).to eq(1)
-    expect(sugerencias.first[:titulo]).to eq('Matrix')
-    expect(sugerencias.first[:likes]).to eq(1)
+    expect(sugerencias.first).to be_a(SugerenciaLikes)
+    expect(sugerencias.first.titulo).to eq('Matrix')
+    expect(sugerencias.first.likes).to eq(1)
   end
 
   it 'ordena sugerencias por cantidad de likes de mayor a menor y permite limitar' do
@@ -58,7 +59,7 @@ describe SugerenciasLikes do
 
     titulos_esperados = ['Titulo 6', 'Titulo 5', 'Titulo 4', 'Titulo 3', 'Titulo 2']
     expect(sugerencias.size).to eq(5)
-    expect(sugerencias.map { |s| s[:titulo] }).to eq(titulos_esperados)
-    expect(sugerencias.map { |s| s[:likes] }).to eq([6, 5, 4, 3, 2])
+    expect(sugerencias.map(&:titulo)).to eq(titulos_esperados)
+    expect(sugerencias.map(&:likes)).to eq([6, 5, 4, 3, 2])
   end
 end
