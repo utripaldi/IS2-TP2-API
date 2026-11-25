@@ -92,4 +92,11 @@ class Sistema
   def reporte_calificaciones
     ReporteCalificaciones.new(@catalogo, @interacciones)
   end
+
+  def consultar_likes(email)
+    usuario = @repositorio_usuarios.buscar_por_email(email)
+    raise UsuarioInexistenteError if usuario.nil?
+
+    @interacciones.consultar_likes(usuario)
+  end
 end

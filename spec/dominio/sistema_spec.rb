@@ -397,4 +397,30 @@ describe 'Sistema' do
       expect(sistema.reporte_calificaciones).to eq(reporte_mock)
     end
   end
+
+  describe '#consultar_likes' do
+    it 'deberia devolver los likes del usuario si existe' do
+      usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
+      interacciones_likes = double('Interacciones', visualizaciones: visualizacion_repositorio)
+      sistema_likes = Sistema.new(usuario_repositorio, catalogo, interacciones_likes, notificador)
+      allow(usuario_repositorio).to receive(:buscar_por_email)
+        .with('carlos@test.com')
+        .and_return(usuario)
+      allow(interacciones_likes).to receive(:consultar_likes)
+        .with(usuario)
+        .and_return(%i[like1 like2])
+
+      expect(sistema_likes.consultar_likes('carlos@test.com')).to eq(%i[like1 like2])
+    end
+
+    it 'deberia rechazar la consulta si el usuario no existe' do
+      allow(usuario_repositorio).to receive(:buscar_por_email)
+        .with('inexistente@test.com')
+        .and_return(nil)
+
+      expect do
+        sistema.consultar_likes('inexistente@test.com')
+      end.to raise_error(UsuarioInexistenteError)
+    end
+  end
 end
