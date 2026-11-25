@@ -9,7 +9,7 @@ class SugerenciasDetallada < EstrategiaSugerencias
     @proveedor_omdb = proveedor_omdb
   end
 
-  def sugerir(usuario, _limite)
+  def sugerir(usuario, _limite = nil)
     candidatos = contenidos_elegibles(usuario)
     return [] if candidatos.empty?
 
