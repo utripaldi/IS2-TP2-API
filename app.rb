@@ -310,14 +310,9 @@ end
 
 post '/lista' do
   resultado = servicio_listas.agregar_a_mi_lista(@params[:email], @params[:titulo])
-  contenido = resultado.contenido
 
   status 201
-  {
-    codigo: contenido.codigo, titulo: contenido.titulo,
-    tipo: contenido.tipo, cantidad: resultado.cantidad,
-    agregado: resultado.agregado?
-  }.to_json
+  json MapeadorResultadoLista.to_json(resultado)
 rescue UsuarioInexistenteError
   halt 404, { error: 'Usuario inexistente', codigo_error: 'usuario_inexistente' }.to_json
 rescue ContenidoInexistenteError
@@ -342,13 +337,9 @@ end
 
 delete '/lista' do
   resultado = servicio_listas.quitar_de_mi_lista(@params[:email], @params[:titulo])
-  contenido = resultado.contenido
 
   status 200
-  {
-    codigo: contenido.codigo, titulo: contenido.titulo,
-    tipo: contenido.tipo, cantidad: resultado.cantidad
-  }.to_json
+  json MapeadorResultadoLista.to_json(resultado)
 rescue UsuarioInexistenteError
   halt 404, { error: 'Usuario inexistente', codigo_error: 'usuario_inexistente' }.to_json
 rescue ContenidoNoEnListaError
