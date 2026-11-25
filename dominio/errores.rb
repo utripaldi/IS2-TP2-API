@@ -6,6 +6,8 @@ class UsuarioExistenteError < StandardError; end
 
 class ContenidoInexistenteError < StandardError; end
 
+class ContenidoNoEnListaError < StandardError; end
+
 class UsuarioInexistenteError < StandardError; end
 
 class CalificacionExistenteError < StandardError; end
