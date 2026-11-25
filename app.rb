@@ -220,12 +220,8 @@ post '/peliculas' do
 end
 
 get '/peliculas' do
-  peliculas = sistema.peliculas
-
   status 200
-  json(peliculas.map do |p|
-    { :codigo => p.codigo, :titulo => p.titulo, :genero => p.genero, :año => p.anio }
-  end)
+  json MapeadorCatalogo.peliculas(sistema.peliculas)
 end
 
 post '/miniseries' do
@@ -241,13 +237,8 @@ post '/miniseries' do
 end
 
 get '/miniseries' do
-  miniseries = sistema.miniseries
-
   status 200
-  json(miniseries.map do |m|
-    { :codigo => m.codigo, :titulo => m.titulo, :genero => m.genero, :año => m.anio,
-      :capitulos => m.capitulos.values.map { |c| { :numero => c.numero, :codigo => c.codigo } } }
-  end)
+  json MapeadorCatalogo.miniseries(sistema.miniseries)
 end
 
 post '/series' do
@@ -263,16 +254,8 @@ post '/series' do
 end
 
 get '/series' do
-  series = sistema.series
-
   status 200
-  json(series.map do |s|
-    { :codigo => s.codigo, :titulo => s.titulo, :genero => s.genero, :año => s.anio,
-      :temporadas => s.temporadas.values.map do |t|
-        capitulos = t.capitulos.values.map { |c| { :numero => c.numero, :codigo => c.codigo } }
-        { :numero => t.numero, :capitulos => capitulos }
-      end }
-  end)
+  json MapeadorCatalogo.series(sistema.series)
 end
 
 post '/visualizaciones' do

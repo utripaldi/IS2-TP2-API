@@ -1315,7 +1315,7 @@
                             "type": "string",
                             "example": "Ficción"
                         },
-                        "año": {
+                        "anio": {
                             "type": "integer",
                             "example": 2010
                         }
@@ -1412,7 +1412,7 @@
                             "type": "string",
                             "example": "Drama"
                         },
-                        "año": {
+                        "anio": {
                             "type": "integer",
                             "example": 2019
                         }
@@ -1436,7 +1436,7 @@
                             "type": "string",
                             "example": "Ficción"
                         },
-                        "año": {
+                        "anio": {
                             "type": "integer",
                             "example": 2016
                         },

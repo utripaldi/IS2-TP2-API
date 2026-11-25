@@ -1,4 +1,5 @@
 require_relative '../../notificacion/notificador'
+require_relative '../../notificacion/presentador_notificacion_telegram'
 
 class NotificadorMock < Notificador
   attr_reader :mensajes_enviados
@@ -6,11 +7,12 @@ class NotificadorMock < Notificador
   def initialize
     super()
     @mensajes_enviados = []
+    @presentador = PresentadorNotificacionTelegram.new
   end
 
   def notificar_visualizacion(usuario, descripcion, codigo_contenido = nil)
     @mensajes_enviados << { chat_id: usuario.chat_id,
-                            mensaje: mensaje_visualizacion(usuario, descripcion),
+                            mensaje: @presentador.mensaje_visualizacion(usuario, descripcion),
                             codigo_contenido: codigo_contenido }
   end
 
