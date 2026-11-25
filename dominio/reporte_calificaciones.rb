@@ -25,11 +25,11 @@ class ReporteCalificaciones
 
   def armar_grupo(contenidos, metricas)
     contenidos.map do |c|
-      m = metricas[c.codigo]
+      metrica = metricas.para(c.codigo)
       ContenidoCalificado.new(
         c,
-        likes: m ? m[:likes] : 0,
-        dislikes: m ? m[:dislikes] : 0
+        likes: metrica.likes,
+        dislikes: metrica.dislikes
       )
     end
   end

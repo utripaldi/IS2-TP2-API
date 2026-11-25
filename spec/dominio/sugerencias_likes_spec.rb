@@ -1,7 +1,14 @@
 require 'spec_helper'
 require_relative '../../dominio/sugerencias_likes'
+require_relative '../../dominio/metricas_contenidos'
 
 describe SugerenciasLikes do
+  def metricas_con(likes_por_codigo)
+    likes_por_codigo.each_with_object(MetricasContenidos.new) do |(codigo, likes), metricas|
+      metricas.agregar(MetricaContenido.new(codigo, likes: likes))
+    end
+  end
+
   let(:catalogo) { instance_double('Catalogo') }
   let(:repositorio_visualizaciones) { instance_double('RepositorioVisualizaciones') }
   let(:interacciones) { instance_double('Interacciones') }
@@ -14,7 +21,8 @@ describe SugerenciasLikes do
   it 'devuelve lista vacia si el catalogo no tiene contenidos' do
     allow(repositorio_visualizaciones).to receive(:buscar_por_usuario).with(usuario).and_return([])
     allow(catalogo).to receive(:todos_los_contenidos).and_return([])
-    allow(interacciones).to receive(:likes_por_contenidos).with([]).and_return({})
+    allow(interacciones).to receive(:metricas_por_contenidos).with([])
+                                                             .and_return(MetricasContenidos.new)
 
     expect(sugerencias_likes.sugerir(usuario)).to eq([])
   end
@@ -31,8 +39,8 @@ describe SugerenciasLikes do
     allow(peli_no_vista).to receive(:totalmente_visualizada_por?).with(['P1']).and_return(false)
 
     allow(catalogo).to receive(:todos_los_contenidos).and_return([peli_vista, peli_no_vista])
-    allow(interacciones).to receive(:likes_por_contenidos).with([peli_no_vista])
-                                                          .and_return({ 'P2' => 1 })
+    allow(interacciones).to receive(:metricas_por_contenidos).with([peli_no_vista])
+                                                             .and_return(metricas_con('P2' => 1))
 
     sugerencias = sugerencias_likes.sugerir(usuario)
     expect(sugerencias.size).to eq(1)
@@ -53,7 +61,8 @@ describe SugerenciasLikes do
     allow(catalogo).to receive(:todos_los_contenidos).and_return(contenidos)
 
     likes_mock = { 'C1' => 1, 'C2' => 2, 'C3' => 3, 'C4' => 4, 'C5' => 5, 'C6' => 6 }
-    allow(interacciones).to receive(:likes_por_contenidos).with(contenidos).and_return(likes_mock)
+    allow(interacciones).to receive(:metricas_por_contenidos).with(contenidos)
+                                                             .and_return(metricas_con(likes_mock))
 
     sugerencias = sugerencias_likes.sugerir(usuario, 5)
 

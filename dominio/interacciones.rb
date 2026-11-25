@@ -1,5 +1,7 @@
 require_relative './calificacion'
 require_relative './errores'
+require_relative './metrica_contenido'
+require_relative './metricas_contenidos'
 
 class Interacciones
   attr_reader :visualizaciones, :calificaciones
@@ -22,13 +24,6 @@ class Interacciones
     calificacion
   end
 
-  def likes_por_contenidos(contenidos)
-    agrupadas = calificaciones_por_usuario
-    contenidos.each_with_object({}) do |contenido, hash|
-      hash[contenido.codigo] = calcular_likes(contenido, agrupadas)
-    end
-  end
-
   def consultar_likes(usuario, contenidos)
     calificaciones = calificaciones_por_usuario.fetch(usuario.email, [])
     contenidos.select { |contenido| contenido.usuario_dio_like?(calificaciones) }
@@ -36,11 +31,14 @@ class Interacciones
 
   def metricas_por_contenidos(contenidos)
     agrupadas = calificaciones_por_usuario
-    contenidos.each_with_object({}) do |contenido, metricas|
-      metricas[contenido.codigo] = {
-        likes: calcular_likes(contenido, agrupadas),
-        dislikes: calcular_dislikes(contenido, agrupadas)
-      }
+    contenidos.each_with_object(MetricasContenidos.new) do |contenido, metricas|
+      metricas.agregar(
+        MetricaContenido.new(
+          contenido.codigo,
+          likes: calcular_likes(contenido, agrupadas),
+          dislikes: calcular_dislikes(contenido, agrupadas)
+        )
+      )
     end
   end
 

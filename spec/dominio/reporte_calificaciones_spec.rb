@@ -5,8 +5,17 @@ require_relative '../../dominio/interacciones'
 require_relative '../../dominio/pelicula'
 require_relative '../../dominio/serie'
 require_relative '../../dominio/miniserie'
+require_relative '../../dominio/metricas_contenidos'
 
 describe ReporteCalificaciones do
+  def metricas_con(metricas_por_codigo)
+    metricas_por_codigo.each_with_object(MetricasContenidos.new) do |(codigo, valores), metricas|
+      metricas.agregar(
+        MetricaContenido.new(codigo, likes: valores[:likes], dislikes: valores[:dislikes])
+      )
+    end
+  end
+
   let(:catalogo) { instance_double(Catalogo) }
   let(:interacciones) { instance_double(Interacciones) }
   let(:pelicula) { Pelicula.new('P1', 'Inception', 'Ficción', 2010) }
@@ -18,7 +27,8 @@ describe ReporteCalificaciones do
   describe 'contenidos calificados' do
     it 'devuelve listas vacias cuando no hay contenidos en el catalogo' do
       allow(catalogo).to receive(:todos_los_contenidos).and_return([])
-      allow(interacciones).to receive(:metricas_por_contenidos).with([]).and_return({})
+      allow(interacciones).to receive(:metricas_por_contenidos).with([])
+                                                               .and_return(MetricasContenidos.new)
 
       expect(reporte.peliculas).to be_empty
       expect(reporte.series).to be_empty
@@ -27,7 +37,8 @@ describe ReporteCalificaciones do
 
     it 'devuelve contenidos con metricas por defecto en cero si no fueron calificados' do
       allow(catalogo).to receive(:todos_los_contenidos).and_return([pelicula])
-      allow(interacciones).to receive(:metricas_por_contenidos).with([pelicula]).and_return({})
+      allow(interacciones).to receive(:metricas_por_contenidos).with([pelicula])
+                                                               .and_return(MetricasContenidos.new)
 
       expect(reporte.peliculas.first).to have_attributes(
         codigo: 'P1', titulo: 'Inception', genero: 'Ficción', anio: 2010,
@@ -45,7 +56,8 @@ describe ReporteCalificaciones do
         'MS1' => { likes: 0, dislikes: 2 }
       }
       allow(catalogo).to receive(:todos_los_contenidos).and_return(todos)
-      allow(interacciones).to receive(:metricas_por_contenidos).with(todos).and_return(metricas)
+      allow(interacciones).to receive(:metricas_por_contenidos).with(todos)
+                                                               .and_return(metricas_con(metricas))
 
       expect(reporte.peliculas.first).to have_attributes(
         codigo: 'P1', titulo: 'Inception', genero: 'Ficción', anio: 2010,

@@ -10,10 +10,10 @@ class SugerenciasLikes < EstrategiaSugerencias
 
   def sugerir(usuario, limite = nil)
     candidatos = contenidos_elegibles(usuario)
-    likes_map = @interacciones.likes_por_contenidos(candidatos)
+    metricas = @interacciones.metricas_por_contenidos(candidatos)
 
     con_likes = candidatos.map do |contenido|
-      SugerenciaLikes.new(contenido, likes_map[contenido.codigo])
+      SugerenciaLikes.new(contenido, metricas.para(contenido.codigo).likes)
     end
 
     ordenados = con_likes.select { |sug| sug.likes.positive? }
