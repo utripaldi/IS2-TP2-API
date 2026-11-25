@@ -889,6 +889,78 @@
                 }
             }
         },
+        "/likes": {
+            "get": {
+                "summary": "Consultar mis likes",
+                "description": "Devuelve las películas, series y miniseries likeadas por el usuario, agrupadas por tipo. Las series y miniseries se presentan completas, sin listar capítulos.",
+                "operationId": "Consultar mis likes",
+                "tags": [
+                    "likes"
+                ],
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "query",
+                        "required": true,
+                        "description": "Email del usuario cuyos likes se desean consultar",
+                        "schema": {
+                            "type": "string",
+                            "format": "email"
+                        },
+                        "example": "juan@test.com"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Likes del usuario agrupados por tipo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response200ConsultarLikes"
+                                },
+                                "example": {
+                                    "peliculas": [
+                                        {
+                                            "titulo": "Inception",
+                                            "genero": "Ciencia Ficción",
+                                            "anio": 2010
+                                        }
+                                    ],
+                                    "series": [
+                                        {
+                                            "titulo": "Breaking Bad",
+                                            "genero": "Crimen, Drama",
+                                            "anio": 2008
+                                        }
+                                    ],
+                                    "miniseries": [
+                                        {
+                                            "titulo": "Chernobyl",
+                                            "genero": "Drama, Historia",
+                                            "anio": 2019
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Usuario inexistente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response404ErrorLikes"
+                                },
+                                "example": {
+                                    "error": "Usuario inexistente",
+                                    "codigo_error": "usuario_inexistente"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/novedades": {
             "get": {
                 "summary": "Obtener novedades del catálogo",
@@ -1759,6 +1831,73 @@
                         "items": {
                             "$ref": "#/components/schemas/ItemLista"
                         }
+                    }
+                }
+            },
+            "ItemLike": {
+                "type": "object",
+                "required": [
+                    "titulo",
+                    "genero",
+                    "anio"
+                ],
+                "properties": {
+                    "titulo": {
+                        "type": "string",
+                        "example": "Inception"
+                    },
+                    "genero": {
+                        "type": "string",
+                        "example": "Ciencia Ficción"
+                    },
+                    "anio": {
+                        "type": "integer",
+                        "example": 2010
+                    }
+                }
+            },
+            "Response200ConsultarLikes": {
+                "type": "object",
+                "required": [
+                    "peliculas",
+                    "series",
+                    "miniseries"
+                ],
+                "properties": {
+                    "peliculas": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ItemLike"
+                        }
+                    },
+                    "series": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ItemLike"
+                        }
+                    },
+                    "miniseries": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ItemLike"
+                        }
+                    }
+                }
+            },
+            "Response404ErrorLikes": {
+                "type": "object",
+                "required": [
+                    "error",
+                    "codigo_error"
+                ],
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "example": "Usuario inexistente"
+                    },
+                    "codigo_error": {
+                        "type": "string",
+                        "example": "usuario_inexistente"
                     }
                 }
             },
