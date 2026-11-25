@@ -38,6 +38,11 @@ class Lista
     @contenidos.size
   end
 
+  def quitar(titulo)
+    contenido = @contenidos.find { |item| item.titulo.casecmp?(titulo.to_s.strip) }
+    @contenidos.delete(contenido)
+  end
+
   private
 
   def validar_usuario(usuario)
