@@ -264,6 +264,8 @@ post '/visualizaciones' do
   {}.to_json
 rescue UsuarioInexistenteError, ContenidoInexistenteError
   halt 404, { error: 'No se encontró el usuario o el contenido' }.to_json
+rescue NotificacionFallidaError
+  halt 502, { error: 'No se pudo notificar la visualización' }.to_json
 rescue StandardError => e
   logger.error("Error al registrar visualización: #{e.message}")
   halt 400, { error: 'No se pudo cargar la visualización' }.to_json

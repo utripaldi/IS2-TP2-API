@@ -24,9 +24,9 @@ class GestorVisualizaciones
   def registrar_visualizacion(usuario, contenido, codigo)
     elemento = contenido.elemento_visualizado(codigo)
     visualizacion = Visualizacion.new(usuario, elemento)
-    @repositorio_visualizaciones.save(visualizacion)
     descripcion = contenido.detalle(codigo).descripcion
     @notificador.notificar_visualizacion(usuario, descripcion, elemento.codigo)
+    @repositorio_visualizaciones.save(visualizacion)
     visualizacion
   end
 end

@@ -1,6 +1,7 @@
 require 'faraday'
 require 'json'
 require 'semantic_logger'
+require_relative '../dominio/errores'
 require_relative './notificador'
 require_relative './presentador_notificacion_telegram'
 
@@ -26,5 +27,6 @@ class NotificadorTelegram < Notificador
     logger.info("Notificación Telegram enviada exitosamente (status #{response&.status})")
   rescue StandardError => e
     SemanticLogger['NotificadorTelegram'].error("Error al enviar notificación: #{e.message}")
+    raise NotificacionFallidaError, "No se pudo enviar la notificación: #{e.message}"
   end
 end

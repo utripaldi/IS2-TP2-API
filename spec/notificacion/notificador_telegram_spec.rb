@@ -1,4 +1,5 @@
 require 'spec_helper'
+require_relative '../../dominio/errores'
 require_relative '../../dominio/usuario'
 require_relative '../../notificacion/notificador_telegram'
 require_relative '../../notificacion/presentador_notificacion_telegram'
@@ -21,13 +22,13 @@ describe NotificadorTelegram do
     notificador.notificar_visualizacion(usuario, 'Inception', 'P1')
   end
 
-  it 'no propaga el error de envío' do
+  it 'propaga un error de notificación cuando falla el envío' do
     allow(presentador).to receive(:payload_visualizacion).and_return({ chat_id: '1', text: 'x' })
     allow(client).to receive(:post).and_raise(StandardError.new('sin conexión'))
 
     expect do
       notificador.notificar_visualizacion(usuario, 'Inception')
-    end.not_to raise_error
+    end.to raise_error(NotificacionFallidaError, /sin conexión/)
   end
 
   it 'no envía si el usuario no tiene chat_id' do
