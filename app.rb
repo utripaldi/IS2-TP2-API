@@ -340,6 +340,23 @@ rescue UsuarioInexistenteError
   halt 404, { error: 'Usuario inexistente', codigo_error: 'usuario_inexistente' }.to_json
 end
 
+delete '/lista' do
+  resultado = servicio_listas.quitar_de_mi_lista(@params[:email], @params[:titulo])
+  contenido = resultado.contenido
+
+  status 200
+  {
+    codigo: contenido.codigo, titulo: contenido.titulo,
+    tipo: contenido.tipo, cantidad: resultado.cantidad
+  }.to_json
+rescue UsuarioInexistenteError
+  halt 404, { error: 'Usuario inexistente', codigo_error: 'usuario_inexistente' }.to_json
+rescue ContenidoNoEnListaError
+  halt 404,
+       { error: 'El contenido no se encontraba en la lista',
+         codigo_error: 'contenido_no_en_lista' }.to_json
+end
+
 post '/forzar-sugerencias' do
   requerir_ambiente_test
 
