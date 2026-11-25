@@ -64,10 +64,8 @@ describe Interacciones do
 
   describe '#consultar_likes' do
     it 'devuelve los contenidos likeados segun las calificaciones del usuario' do
-      otro_usuario = double('Usuario', email: 'otro@test.com')
-      calificacion_usuario = double('Calificacion', visualizacion: visualizacion)
-      otra_visualizacion = double('Visualizacion', usuario: otro_usuario)
-      otra_calificacion = double('Calificacion', visualizacion: otra_visualizacion)
+      calificacion_usuario = double('Calificacion', de_usuario?: true)
+      otra_calificacion = double('Calificacion', de_usuario?: false)
       contenido_likeado = double('Contenido likeado')
       contenido_no_likeado = double('Contenido no likeado')
       allow(repositorio_calificaciones).to receive(:all)

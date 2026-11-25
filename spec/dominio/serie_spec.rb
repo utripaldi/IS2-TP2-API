@@ -1,6 +1,8 @@
 require 'spec_helper'
 require_relative '../../proveedores/proveedor_fecha_hora_real'
+require_relative '../../dominio/calificacion'
 require_relative '../../dominio/serie'
+require_relative '../../dominio/visualizacion'
 require_relative '../../dominio/errores'
 require_relative '../../proveedores/proveedor_fecha_hora_fija'
 
@@ -73,8 +75,9 @@ describe Serie do
     def crear_calificacion_serie(cod_capitulo, puntaje, num_temporada = 1)
       capitulo = Capitulo.new(cod_capitulo, 1)
       serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.obtener_fecha_hora)
-      visualizacion = double('Visualizacion', contenido: capitulo)
-      double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
+      usuario = double('Usuario', email: 'u@test.com')
+      visualizacion = Visualizacion.new(usuario, capitulo)
+      Calificacion.new(visualizacion, puntaje)
     end
 
     it 'es false si el usuario califico menos de 5 capitulos aunque todos tengan 5' do
@@ -98,8 +101,9 @@ describe Serie do
     it 'ignora calificaciones de capitulos que no pertenecen a esta serie' do
       calificaciones_propias = (1..4).map { |i| crear_calificacion_serie("CAP#{i}", 5) }
       contenido_ajeno = double('Contenido', codigo: 'CAP_AJENO')
-      vis_ajena = double('Visualizacion', contenido: contenido_ajeno)
-      calificacion_ajena = double('Calificacion', visualizacion: vis_ajena, puntaje: 5)
+      usuario = double('Usuario', email: 'u@test.com')
+      vis_ajena = Visualizacion.new(usuario, contenido_ajeno)
+      calificacion_ajena = Calificacion.new(vis_ajena, 5)
 
       calificaciones = calificaciones_propias + [calificacion_ajena]
 
@@ -125,8 +129,9 @@ describe Serie do
     def crear_calificacion_serie(cod_capitulo, puntaje, num_temporada = 1)
       capitulo = Capitulo.new(cod_capitulo, 1)
       serie.agregar_capitulo(capitulo, num_temporada, proveedor_fecha.obtener_fecha_hora)
-      visualizacion = double('Visualizacion', contenido: capitulo)
-      double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
+      usuario = double('Usuario', email: 'u@test.com')
+      visualizacion = Visualizacion.new(usuario, capitulo)
+      Calificacion.new(visualizacion, puntaje)
     end
 
     it 'es false si el usuario califico menos de 5 capitulos aunque todos tengan 1' do
@@ -150,8 +155,9 @@ describe Serie do
     it 'ignora calificaciones de capitulos que no pertenecen a esta serie' do
       calificaciones_propias = (1..4).map { |i| crear_calificacion_serie("CAP#{i}", 1) }
       contenido_ajeno = double('Contenido', codigo: 'CAP_AJENO')
-      vis_ajena = double('Visualizacion', contenido: contenido_ajeno)
-      calificacion_ajena = double('Calificacion', visualizacion: vis_ajena, puntaje: 1)
+      usuario = double('Usuario', email: 'u@test.com')
+      vis_ajena = Visualizacion.new(usuario, contenido_ajeno)
+      calificacion_ajena = Calificacion.new(vis_ajena, 1)
 
       calificaciones = calificaciones_propias + [calificacion_ajena]
 

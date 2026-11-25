@@ -22,4 +22,28 @@ describe Visualizacion do
   it 'deberia lanzar DatoInvalidoError si el contenido es nulo' do
     expect { Visualizacion.new(usuario, nil) }.to raise_error(DatoInvalidoError)
   end
+
+  describe '#contenido?' do
+    it 'es true si el codigo coincide con el del contenido visualizado' do
+      expect(Visualizacion.new(usuario, contenido).contenido?('P1')).to be true
+    end
+
+    it 'es false si el codigo no coincide' do
+      expect(Visualizacion.new(usuario, contenido).contenido?('P2')).to be false
+    end
+  end
+
+  describe '#pertenece_a?' do
+    it 'es true si el usuario tiene el mismo email' do
+      otro = Usuario.new('carlos@test.com', 'Otro Carlos', '654321', '@otro_carlos')
+
+      expect(Visualizacion.new(usuario, contenido).pertenece_a?(otro)).to be true
+    end
+
+    it 'es false si el email es distinto' do
+      otro = Usuario.new('otro@test.com', 'Otro', '654321', '@otro')
+
+      expect(Visualizacion.new(usuario, contenido).pertenece_a?(otro)).to be false
+    end
+  end
 end

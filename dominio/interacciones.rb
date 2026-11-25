@@ -25,7 +25,7 @@ class Interacciones
   end
 
   def consultar_likes(usuario, contenidos)
-    calificaciones = calificaciones_por_usuario.fetch(usuario.email, [])
+    calificaciones = calificaciones_de_usuario(usuario)
     contenidos.select { |contenido| contenido.usuario_dio_like?(calificaciones) }
   end
 
@@ -48,6 +48,10 @@ class Interacciones
   end
 
   private
+
+  def calificaciones_de_usuario(usuario)
+    @calificaciones.all.select { |calificacion| calificacion.de_usuario?(usuario) }
+  end
 
   def calificaciones_por_usuario
     @calificaciones.all.group_by { |calificacion| calificacion.visualizacion.usuario.email }

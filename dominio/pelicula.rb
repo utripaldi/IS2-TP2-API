@@ -7,14 +7,14 @@ class Pelicula < Contenido
     calificacion = calificacion_de(calificaciones_usuario)
     return false if calificacion.nil?
 
-    calificacion.puntaje >= 4
+    calificacion.like?
   end
 
   def usuario_dio_dislike?(calificaciones_usuario)
     calificacion = calificacion_de(calificaciones_usuario)
     return false if calificacion.nil?
 
-    calificacion.puntaje <= 2
+    calificacion.dislike?
   end
 
   def tipo
@@ -40,8 +40,6 @@ class Pelicula < Contenido
   private
 
   def calificacion_de(calificaciones_usuario)
-    calificaciones_usuario.find do |c|
-      c.visualizacion.contenido.codigo == codigo
-    end
+    calificaciones_usuario.find { |calificacion| calificacion.visualizacion.contenido?(codigo) }
   end
 end

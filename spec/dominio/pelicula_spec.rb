@@ -1,5 +1,7 @@
 require 'spec_helper'
+require_relative '../../dominio/calificacion'
 require_relative '../../dominio/pelicula'
+require_relative '../../dominio/visualizacion'
 require_relative '../../dominio/errores'
 
 describe Pelicula do
@@ -34,8 +36,9 @@ describe Pelicula do
 
   def crear_calificacion(cod_contenido, puntaje)
     contenido = double('Contenido', codigo: cod_contenido)
-    visualizacion = double('Visualizacion', contenido: contenido)
-    double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
+    usuario = double('Usuario', email: 'u@test.com')
+    visualizacion = Visualizacion.new(usuario, contenido)
+    Calificacion.new(visualizacion, puntaje)
   end
 
   describe '#usuario_dio_like?' do

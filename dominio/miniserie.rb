@@ -1,4 +1,5 @@
 require_relative './errores'
+require_relative './calificacion'
 require_relative './contenido'
 require_relative './detalle_miniserie'
 require_relative './temporada'
@@ -34,14 +35,14 @@ class Miniserie < Contenido
     promedio = promedio_calificaciones(calificaciones_usuario)
     return false if promedio.nil?
 
-    promedio >= 4.0
+    Calificacion.like?(promedio)
   end
 
   def usuario_dio_dislike?(calificaciones_usuario)
     promedio = promedio_calificaciones(calificaciones_usuario)
     return false if promedio.nil?
 
-    promedio <= 2.0
+    Calificacion.dislike?(promedio)
   end
 
   def totalmente_visualizada_por?(codigos_vistos)
@@ -67,8 +68,8 @@ class Miniserie < Contenido
   private
 
   def promedio_calificaciones(calificaciones_usuario)
-    califs = calificaciones_usuario.select do |c|
-      capitulos.key?(c.visualizacion.contenido.codigo)
+    califs = calificaciones_usuario.select do |calificacion|
+      capitulos.keys.any? { |codigo| calificacion.visualizacion.contenido?(codigo) }
     end
     return nil if califs.size < MINIMO_CAPITULOS_CALIFICADOS
 

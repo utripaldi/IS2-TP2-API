@@ -41,4 +41,24 @@ describe 'Usuario' do
                   '@juan')
     end.to raise_error(EmailInvalidoError)
   end
+
+  describe '#mismo_email?' do
+    let(:usuario) { Usuario.new('juan@mail.com', 'Juan', '123456', '@juan') }
+
+    it 'es true si ambos usuarios tienen el mismo email' do
+      otro = Usuario.new('juan@mail.com', 'Otro Juan', '999', '@otro_juan')
+
+      expect(usuario.mismo_email?(otro)).to be true
+    end
+
+    it 'es false si tienen distinto email' do
+      otro = Usuario.new('otro@mail.com', 'Otro', '999', '@otro')
+
+      expect(usuario.mismo_email?(otro)).to be false
+    end
+
+    it 'es false si el otro usuario es nulo' do
+      expect(usuario.mismo_email?(nil)).to be false
+    end
+  end
 end

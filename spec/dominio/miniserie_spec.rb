@@ -1,6 +1,8 @@
 require 'spec_helper'
 require_relative '../../proveedores/proveedor_fecha_hora_real'
+require_relative '../../dominio/calificacion'
 require_relative '../../dominio/miniserie'
+require_relative '../../dominio/visualizacion'
 require_relative '../../dominio/errores'
 require_relative '../../proveedores/proveedor_fecha_hora_fija'
 
@@ -47,8 +49,9 @@ describe Miniserie do
       unless miniserie.capitulos.key?(cod_capitulo)
         miniserie.agregar_capitulo(capitulo, proveedor_fecha.obtener_fecha_hora)
       end
-      visualizacion = double('Visualizacion', contenido: capitulo)
-      double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
+      usuario = double('Usuario', email: 'u@test.com')
+      visualizacion = Visualizacion.new(usuario, capitulo)
+      Calificacion.new(visualizacion, puntaje)
     end
 
     it 'es false si el usuario califico menos de 2 capitulos aunque tenga un 5' do
@@ -67,8 +70,9 @@ describe Miniserie do
     it 'ignora calificaciones de capitulos que no pertenecen a esta miniserie' do
       calificacion_propia = crear_calificacion_capitulo('CAP1', 5)
       contenido_ajeno = double('Contenido', codigo: 'CAP_AJENO')
-      vis_ajena = double('Visualizacion', contenido: contenido_ajeno)
-      calificacion_ajena = double('Calificacion', visualizacion: vis_ajena, puntaje: 5)
+      usuario = double('Usuario', email: 'u@test.com')
+      vis_ajena = Visualizacion.new(usuario, contenido_ajeno)
+      calificacion_ajena = Calificacion.new(vis_ajena, 5)
 
       expect(miniserie.usuario_dio_like?([calificacion_propia, calificacion_ajena])).to be false
     end
@@ -89,8 +93,9 @@ describe Miniserie do
       unless miniserie.capitulos.key?(cod_capitulo)
         miniserie.agregar_capitulo(capitulo, proveedor_fecha.obtener_fecha_hora)
       end
-      visualizacion = double('Visualizacion', contenido: capitulo)
-      double('Calificacion', visualizacion: visualizacion, puntaje: puntaje)
+      usuario = double('Usuario', email: 'u@test.com')
+      visualizacion = Visualizacion.new(usuario, capitulo)
+      Calificacion.new(visualizacion, puntaje)
     end
 
     it 'es false si el usuario califico menos de 2 capitulos aunque tenga un 1' do
@@ -109,8 +114,9 @@ describe Miniserie do
     it 'ignora calificaciones de capitulos que no pertenecen a esta miniserie' do
       calificacion_propia = crear_calificacion_capitulo('CAP1', 1)
       contenido_ajeno = double('Contenido', codigo: 'CAP_AJENO')
-      vis_ajena = double('Visualizacion', contenido: contenido_ajeno)
-      calificacion_ajena = double('Calificacion', visualizacion: vis_ajena, puntaje: 1)
+      usuario = double('Usuario', email: 'u@test.com')
+      vis_ajena = Visualizacion.new(usuario, contenido_ajeno)
+      calificacion_ajena = Calificacion.new(vis_ajena, 1)
 
       expect(miniserie.usuario_dio_dislike?([calificacion_propia, calificacion_ajena])).to be false
     end

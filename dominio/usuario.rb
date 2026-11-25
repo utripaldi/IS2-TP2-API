@@ -16,6 +16,10 @@ class Usuario
     validar_parametros
   end
 
+  def mismo_email?(otro)
+    !otro.nil? && email == otro.email
+  end
+
   private
 
   def validar_email(email)

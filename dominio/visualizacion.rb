@@ -12,6 +12,14 @@ class Visualizacion
     validar_parametros
   end
 
+  def contenido?(codigo)
+    contenido.codigo == codigo
+  end
+
+  def pertenece_a?(usuario)
+    self.usuario.mismo_email?(usuario)
+  end
+
   private
 
   def validar_usuario(usuario)
