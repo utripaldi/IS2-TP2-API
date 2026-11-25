@@ -772,7 +772,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/RequestAgregarLista"
+                                "$ref": "#/components/schemas/RequestContenidoLista"
                             }
                         }
                     },
@@ -820,6 +820,68 @@
                                 "example": {
                                     "error": "Contenido inexistente en el catálogo",
                                     "codigo_error": "contenido_inexistente"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "summary": "Quitar contenido de mi lista",
+                "description": "Quita una película, serie o miniserie completa de la lista personal del usuario a partir de su título, sin distinguir mayúsculas y minúsculas.",
+                "operationId": "Quitar de mi lista",
+                "tags": [
+                    "lista"
+                ],
+                "parameters": [],
+                "requestBody": {
+                    "description": "Email del usuario y título del contenido a quitar",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestContenidoLista"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Contenido quitado exitosamente de la lista",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response200QuitarLista"
+                                },
+                                "example": {
+                                    "codigo": "P1",
+                                    "titulo": "Inception",
+                                    "tipo": "pelicula",
+                                    "cantidad": 7
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Usuario inexistente o contenido no guardado en la lista",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Response404ErrorLista"
+                                },
+                                "examples": {
+                                    "contenidoNoEnLista": {
+                                        "value": {
+                                            "error": "El contenido no se encontraba en la lista",
+                                            "codigo_error": "contenido_no_en_lista"
+                                        }
+                                    },
+                                    "usuarioInexistente": {
+                                        "value": {
+                                            "error": "Usuario inexistente",
+                                            "codigo_error": "usuario_inexistente"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -1700,7 +1762,7 @@
                     }
                 }
             },
-            "RequestAgregarLista": {
+            "RequestContenidoLista": {
                 "type": "object",
                 "required": [
                     "email",
@@ -1743,6 +1805,28 @@
                         "type": "boolean",
                         "description": "Indica si el contenido se agregó o si ya estaba en la lista",
                         "example": true
+                    }
+                }
+            },
+            "Response200QuitarLista": {
+                "type": "object",
+                "properties": {
+                    "codigo": {
+                        "type": "string",
+                        "example": "P1"
+                    },
+                    "titulo": {
+                        "type": "string",
+                        "example": "Inception"
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "example": "pelicula"
+                    },
+                    "cantidad": {
+                        "type": "integer",
+                        "description": "Cantidad de contenidos que permanecen guardados",
+                        "example": 7
                     }
                 }
             },
