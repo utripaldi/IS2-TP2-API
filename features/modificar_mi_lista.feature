@@ -1,5 +1,5 @@
 # language: es
-@wip
+
 Característica: Modificar mi lista (US 5.3)
   Como usuario
   Quiero quitar un contenido de mi lista personal

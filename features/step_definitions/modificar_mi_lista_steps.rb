@@ -16,6 +16,8 @@ def contenido_en_lista?(email, titulo)
 end
 
 Dado('el usuario {string} tiene {string} en su lista') do |email, titulo|
+  agregar_a_lista(email, titulo)
+  expect(last_response.status).to eq(201)
   expect(contenido_en_lista?(email, titulo)).to be true
 end
 
