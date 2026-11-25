@@ -1,6 +1,5 @@
 # language: es
 
-@wip
 Característica: Consultar mis likes (US11)
   Como usuario
   Quiero ver mis contenidos likeados

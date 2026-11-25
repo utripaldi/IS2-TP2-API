@@ -23,7 +23,12 @@ def payload_capitulos_likes(fila, codigo, puntajes, tipo)
       titulo: fila['Título'], genero: fila['Género'], anio: fila['Año'].to_i,
       codigo_capitulo: "CAP-#{codigo}-#{indice + 1}", numero: indice + 1
     }
-    tipo == :serie ? payload.merge(codigo_serie: codigo, temporada: 1) : payload.merge(codigo_miniserie: codigo)
+    if tipo == :serie
+      payload.merge(codigo_serie: codigo,
+                    temporada: 1)
+    else
+      payload.merge(codigo_miniserie: codigo)
+    end
   end
 end
 
@@ -92,7 +97,9 @@ end
 
 Entonces('las series y miniseries se presentan sin listar sus capítulos') do
   contenidos = @respuesta_likes[:series] + @respuesta_likes[:miniseries]
-  tiene_capitulos = contenidos.any? { |contenido| contenido.key?(:capitulos) || contenido.key?(:codigo_capitulo) }
+  tiene_capitulos = contenidos.any? do |contenido|
+    contenido.key?(:capitulos) || contenido.key?(:codigo_capitulo)
+  end
   expect(tiene_capitulos).to be false
 end
 
