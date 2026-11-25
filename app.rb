@@ -348,6 +348,14 @@ rescue ContenidoNoEnListaError
          codigo_error: 'contenido_no_en_lista' }.to_json
 end
 
+get '/likes' do
+  likes = sistema.consultar_likes(params[:email])
+  status 200
+  json MapeadorLikes.to_json(likes)
+rescue UsuarioInexistenteError
+  halt 404, { error: 'Usuario inexistente', codigo_error: 'usuario_inexistente' }.to_json
+end
+
 post '/forzar-sugerencias' do
   requerir_ambiente_test
 
