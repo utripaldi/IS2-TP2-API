@@ -31,10 +31,11 @@ Característica: Modificar mi lista (US 5.3)
     
   Escenario: ML4 - Intentar quitar un contenido con la lista vacía no altera la lista
     Dado que existe la película con código "P1" y título "Inception"
+    Y la lista del usuario "juan@test.com" está vacía
     Cuando el usuario "juan@test.com" intenta quitar "Inception" de su lista
     Entonces el sistema indica que el contenido no se encontraba en la lista
 
   Escenario: ML5 - Rechazar quitar de la lista para un usuario inexistente
     Dado que no existe ningún usuario con mail "inexistente@test.com"
     Cuando el usuario "inexistente@test.com" intenta quitar "Inception" de su lista
-    Entonces el sistema rechaza la solicitud indicando que el usuario no existe
+    Entonces el sistema rechaza la modificacion indicando que el usuario no existe
