@@ -15,6 +15,12 @@ describe ServicioListas do
 
   subject(:servicio) { described_class.new(repositorio_usuarios, catalogo, repositorio_listas) }
 
+  def configurar_repositorios_para_quitar
+    allow(repositorio_usuarios).to receive(:buscar_por_email)
+      .with('juan@test.com').and_return(usuario)
+    allow(repositorio_listas).to receive(:buscar_por_usuario).with(usuario).and_return(lista)
+  end
+
   describe '#agregar_a_mi_lista' do
     it 'agrega contenido a la lista, la guarda y devuelve el resultado' do
       allow(repositorio_usuarios).to receive(:buscar_por_email)
@@ -93,6 +99,33 @@ describe ServicioListas do
 
       expect do
         servicio.obtener_lista('inexistente@test.com')
+      end.to raise_error(UsuarioInexistenteError)
+    end
+  end
+
+  describe '#quitar_de_mi_lista' do
+    it 'quita el contenido, guarda la lista y devuelve el resultado' do
+      lista.agregar(pelicula)
+      configurar_repositorios_para_quitar
+      expect(repositorio_listas).to receive(:save).with(lista)
+      resultado = servicio.quitar_de_mi_lista('juan@test.com', 'INCEPTION')
+      expect(resultado).to have_attributes(contenido: pelicula, cantidad: 0)
+    end
+
+    it 'lanza ContenidoNoEnListaError y no guarda si el contenido no estaba' do
+      configurar_repositorios_para_quitar
+      expect(repositorio_listas).not_to receive(:save)
+      expect do
+        servicio.quitar_de_mi_lista('juan@test.com', 'Inception')
+      end.to raise_error(ContenidoNoEnListaError)
+    end
+
+    it 'lanza UsuarioInexistenteError si el usuario no existe' do
+      allow(repositorio_usuarios).to receive(:buscar_por_email)
+        .with('inexistente@test.com').and_return(nil)
+      expect do
+        servicio.quitar_de_mi_lista('inexistente@test.com',
+                                    'Inception')
       end.to raise_error(UsuarioInexistenteError)
     end
   end

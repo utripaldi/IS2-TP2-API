@@ -91,4 +91,23 @@ describe Lista do
     lista.agregar(pelicula)
     expect(lista.cantidad).to eq(1)
   end
+
+  it 'permite quitar un contenido por título' do
+    lista.agregar(pelicula)
+    contenido = lista.quitar('Inception')
+    expect(contenido).to eq(pelicula)
+    expect(lista.contenidos).to be_empty
+  end
+
+  it 'quita un contenido por titulo sin distinguir mayusculas' do
+    lista.agregar(pelicula)
+    contenido = lista.quitar('INCEPTION')
+    expect(contenido).to eq(pelicula)
+    expect(lista.contenidos).to be_empty
+  end
+
+  it 'devuelve nil si el contenido no esta en la lista' do
+    expect(lista.quitar('Inception')).to be_nil
+    expect(lista.contenidos).to be_empty
+  end
 end
