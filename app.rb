@@ -174,7 +174,8 @@ post '/reset' do
   requerir_ambiente_test
   sistema.reset
   servicio_listas.reset
-  servicio_sugerencias.reset
+  servicio_sugerencias.reset(ProveedorClimaOpenMeteo.new,
+                             ProveedorOmdbApi.new(Configuration.omdb_api_key))
   sistema.forzar_fecha_hora(ProveedorFechaHoraReal.new)
   status 200
 end

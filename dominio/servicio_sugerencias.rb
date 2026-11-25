@@ -2,8 +2,6 @@ require_relative './errores'
 require_relative './sugerencias_likes'
 require_relative './sugerencias_clima'
 require_relative './sugerencias_detallada'
-require_relative '../proveedores/proveedor_clima_open_meteo'
-require_relative '../proveedores/proveedor_omdb_api'
 
 class ServicioSugerencias
   LIMITE_SUGERENCIAS = 5
@@ -47,10 +45,10 @@ class ServicioSugerencias
     @sugerencias_detallada.proveedor_omdb = proveedor_omdb
   end
 
-  def reset
+  def reset(proveedor_clima, proveedor_omdb)
     @algoritmo_forzado = nil
-    @proveedor_clima = ProveedorClimaOpenMeteo.new
-    @proveedor_omdb = ProveedorOmdbApi.new(Configuration.omdb_api_key)
+    forzar_clima(proveedor_clima)
+    forzar_omdb(proveedor_omdb)
   end
 
   private

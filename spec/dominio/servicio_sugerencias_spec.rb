@@ -132,12 +132,17 @@ describe ServicioSugerencias do
   end
 
   describe '#reset' do
-    it 'restaura los proveedores reales y limpia algoritmo forzado' do
-      servicio.forzar_algoritmo('likes')
-      servicio.reset
+    it 'restaura los proveedores recibidos y limpia el algoritmo forzado' do
+      nuevo_clima = instance_double('ProveedorClima')
+      nuevo_omdb = instance_double('ProveedorOmdb')
 
-      expect(servicio.proveedor_clima).to be_a(ProveedorClimaOpenMeteo)
-      expect(servicio.proveedor_omdb).to be_a(ProveedorOmdbApi)
+      servicio.forzar_algoritmo('likes')
+      servicio.reset(nuevo_clima, nuevo_omdb)
+
+      expect(servicio.proveedor_clima).to eq(nuevo_clima)
+      expect(servicio.proveedor_omdb).to eq(nuevo_omdb)
+      expect(servicio.sugerencias_clima.proveedor_clima).to eq(nuevo_clima)
+      expect(servicio.sugerencias_detallada.proveedor_omdb).to eq(nuevo_omdb)
     end
   end
 end
