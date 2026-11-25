@@ -401,13 +401,15 @@ describe 'Sistema' do
   describe '#consultar_likes' do
     it 'deberia devolver los likes del usuario si existe' do
       usuario = Usuario.new('carlos@test.com', 'Carlos', '123456', '@carlos')
+      contenidos = %i[contenido1 contenido2]
       interacciones_likes = double('Interacciones', visualizaciones: visualizacion_repositorio)
       sistema_likes = Sistema.new(usuario_repositorio, catalogo, interacciones_likes, notificador)
       allow(usuario_repositorio).to receive(:buscar_por_email)
         .with('carlos@test.com')
         .and_return(usuario)
+      allow(catalogo).to receive(:todos_los_contenidos).and_return(contenidos)
       allow(interacciones_likes).to receive(:consultar_likes)
-        .with(usuario)
+        .with(usuario, contenidos)
         .and_return(%i[like1 like2])
 
       expect(sistema_likes.consultar_likes('carlos@test.com')).to eq(%i[like1 like2])

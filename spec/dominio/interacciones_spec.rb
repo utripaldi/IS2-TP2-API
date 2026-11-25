@@ -62,6 +62,29 @@ describe Interacciones do
     end
   end
 
+  describe '#consultar_likes' do
+    it 'devuelve los contenidos likeados segun las calificaciones del usuario' do
+      otro_usuario = double('Usuario', email: 'otro@test.com')
+      calificacion_usuario = double('Calificacion', visualizacion: visualizacion)
+      otra_visualizacion = double('Visualizacion', usuario: otro_usuario)
+      otra_calificacion = double('Calificacion', visualizacion: otra_visualizacion)
+      contenido_likeado = double('Contenido likeado')
+      contenido_no_likeado = double('Contenido no likeado')
+      allow(repositorio_calificaciones).to receive(:all)
+        .and_return([calificacion_usuario, otra_calificacion])
+      allow(contenido_likeado).to receive(:usuario_dio_like?)
+        .with([calificacion_usuario]).and_return(true)
+      allow(contenido_no_likeado).to receive(:usuario_dio_like?)
+        .with([calificacion_usuario]).and_return(false)
+
+      resultado = interacciones.consultar_likes(
+        usuario, [contenido_likeado, contenido_no_likeado]
+      )
+
+      expect(resultado).to eq([contenido_likeado])
+    end
+  end
+
   describe 'metricas de contenidos' do
     let(:contenido) { double('Contenido', codigo: 'P1') }
     let(:contenido2) { double('Contenido', codigo: 'P2') }

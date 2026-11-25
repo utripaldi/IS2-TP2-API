@@ -29,6 +29,11 @@ class Interacciones
     end
   end
 
+  def consultar_likes(usuario, contenidos)
+    calificaciones = calificaciones_por_usuario.fetch(usuario.email, [])
+    contenidos.select { |contenido| contenido.usuario_dio_like?(calificaciones) }
+  end
+
   def metricas_por_contenidos(contenidos)
     agrupadas = calificaciones_por_usuario
     contenidos.each_with_object({}) do |contenido, metricas|

@@ -97,6 +97,6 @@ class Sistema
     usuario = @repositorio_usuarios.buscar_por_email(email)
     raise UsuarioInexistenteError if usuario.nil?
 
-    @interacciones.consultar_likes(usuario)
+    @interacciones.consultar_likes(usuario, @catalogo.todos_los_contenidos)
   end
 end
