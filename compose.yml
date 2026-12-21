@@ -1,6 +1,8 @@
 services:
   web:
-    image: registry.gitlab.com/fiuba-memo2/ejemplos/restapi/restapi-dev:3.3.6
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
     command: "/bin/bash"
     stdin_open: true
     tty: true
